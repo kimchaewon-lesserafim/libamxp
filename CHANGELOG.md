@@ -1,0 +1,192 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+
+## Release 0.1.15 - 2020-06-30(07:45:20 +0000)
+
+### Changes
+
+- Scrubs Component.* files
+
+## Release 0.1.14 - 2020-06-29(16:22:08 +0000)
+
+### New 
+
+- Support for legacy SAH build system
+
+## Release 0.1.13 - 2020-06-29(10:55:21 +0000)
+
+### New 
+
+- Timer implementation
+
+## Release 0.1.12 - 2020-06-26(16:58:07 +0000)
+
+### Changes
+
+- Install libraries into target specific output directory
+
+### New
+
+- Copybara file
+
+## Release 0.1.11 - 2020-06-16(10:50:51 +0000)
+
+### Changes
+
+- Update license to BSD+patent
+
+## Release 0.1.10 - 2020-06-10(06:15:13 +0000)
+
+### Fixes
+
+- Triggers filtered slots when signal has no data
+
+### New
+
+- Unit test data collection for ELK
+
+## Release 0.1.9 - 2020-05-28(06:29:32 +0000)
+
+### New
+
+- Makes it possible to disable signal handling of a signal manager
+- Adds function `amxp_sigmngr_enable`
+
+## Release 0.1.8 - 2020-05-27(08:02:30 +0000)
+
+### Changes 
+
+- Regexp matching for slots uses extended regexps
+
+## Release 0.1.7 - 2020-04-03(16:39:31 +0000)
+
+### Changes
+
+- Trigger matching regexp slots when no signal with name is found
+
+## Release 0.1.6 - 2020-03-31(08:31:42 +0000)
+
+### New
+
+- Slot filtering using regular expressions
+- Slot connect using regular expression
+
+### Update
+
+- Documentation
+
+## Release 0.1.5 - 2020-03-25(14:35:10 +0000)
+
+### New
+
+- Connect slots to signals using regular expression (Posix BRE)
+- Trigger slots depending on filter on singal data (only composite variants)
+
+## Release 0.1.4 - 2020-03-04(11:38:04 +0000)
+
+### Changes
+
+- Make it possible to create signal managers on the stack
+
+## Release 0.1.3 - 2020-03-01(21:37:03 +0000)
+
+### Changes
+
+- DOC - doxygen documentation for signal and slots
+- CI/CD - Support ELK reporting
+- CI/CD - Documentation generation
+- CI/CD - Push HTML scan build and coverage reports to HTTP server
+
+### Fixes
+
+- Subproc status and sigchild handling
+- Fix reaping zombie processes using sigchld for complex multithreaded applications
+- Fix include for Yocto compilation
+
+## Release 0.1.2 - 2020-02-24(19:47:50 +0000)
+
+### New
+
+- subproc_wait functions and synchronous start wrappers
+- tests for subproc_wait and synchronous start wrappers
+
+### Changes
+
+- makefile - add major version in so name
+- exmaples
+
+## Release 0.1.1 - 2020-02-24(10:43:37 +0000)
+
+### Changes
+
+- .gitignore - ignores core file from tests
+- .gitlab-ci - use templates 
+- makefile -Wl,-soname in linking, no version in soname
+
+## Release 0.1.0 - 2020-02-18(10:47:08 +0000)
+
+### Fixes
+
+- Compiler error when building with yocto - use <sys/wait.h> instead of <wait.h>
+- Test coverage - more tests added
+
+### Changes
+
+- README.md is updated
+- Signal/slots - opaque handle cna be passed as private data to slots
+- Example applications updated 
+
+### New
+
+- Function `amxp_sigmnr_find_signal`
+- Function `amxp_signal_has_slots`
+
+## Release 0.0.5 - 2020-01-21(08:19:18 +0000)
+
+### Fixes
+
+- Symbolic link in debian package
+- Makefiles for archlinux pkgbuild support
+
+## Release 0.0.4 - 2020-01-09(09:45:27 +0000)
+
+### New
+
+- Adds sub-process launcher and observer (child processes)
+- System signals available through amxp signal/slot mechanism
+
+### Changes
+
+- Header file include clean-up
+
+## Release 0.0.3 - 2019-11-24(21:29:34 +0000)
+
+### Fixes
+
+- Issue 3 signal improvements and refactoring
+
+### Changes
+
+- Make amxp_slot_t type private
+- Removed dependency to amxj
+- Use queue to asynchronous trigger signals (emit)
+- Add (all) signal, make it possible to connect to all
+
+## Release 0.0.2 - 2019-10-25(17:24:33 +0000)
+
+### Fixes
+
+- Debian packaging
+  - Package name
+  - Create symbolic link to so file in deb package
+
+## Release 0.0.1 - 2019-10-19(16:29:17 +0000)
+
+- observer pattern - signal & slot

@@ -1,0 +1,68 @@
+stages:
+  - check
+  - build
+  - test
+  - package
+  - deploy
+ 
+variables:
+  BLD_BUILD_DIR: build/gnumake
+  BLD_ARTIFACTS_FILTER: libamxp.*
+  SA_CLANG_OUTPUT: build/gnumake/output/analyses/scan-build/
+  UTEST_TEST_DIR: tests
+  UTEST_TEST_CMD: "make clean run"
+  UTEST_TEST_COV_CMD: "make coverage"
+  UNCRUST_CONFIG: uncrust.conf
+
+clang-scan-build:
+  image: registry.gitlab.com/peter.deherdt01/lib_amxc/amx_builder:latest
+  tags: [docker]
+  stage: check
+  only:
+    - tags
+    - branches
+    - merge_requests
+  script:
+    - scan-build -v -plist-html -o $SA_CLANG_OUTPUT -analyzer-config stable-report-filename=true make -C $CI_PROJECT_DIR/$BLD_BUILD_DIR
+  artifacts:
+      paths:
+        - $CI_PROJECT_DIR/$SA_CLANG_OUTPUT/*
+
+unit-test:
+  image: registry.gitlab.com/peter.deherdt01/lib_amxc/amx_builder:latest
+  tags: [docker]
+  stage: check
+  only:
+    - tags
+    - branches
+    - merge_requests
+  script:
+    - cd $CI_PROJECT_DIR/$UTEST_TEST_DIR
+    - $UTEST_TEST_CMD
+    - $UTEST_TEST_COV_CMD
+
+uncrustify-code-style:
+  image: registry.gitlab.com/peter.deherdt01/lib_amxc/amx_builder:latest
+  tags: [docker]
+  stage: check
+  only:
+    - tags
+    - branches
+    - merge_requests
+  script:
+    - find . -name "*.c" > files.txt; find . -name "*.h" >> files.txt
+    - uncrustify -c $CI_PROJECT_DIR/$UNCRUST_CONFIG -F files.txt --check -l C
+
+gnu-make:
+  image: registry.gitlab.com/peter.deherdt01/lib_amxc/amx_builder:latest
+  tags: [docker]
+  stage: build
+  only:
+    - tags
+    - branches
+    - merge_requests
+  script:
+    - make -C $CI_PROJECT_DIR/$BLD_BUILD_DIR
+  artifacts:
+      paths:
+        - $CI_PROJECT_DIR/$BLD_BUILD_DIR/$BLD_ARTIFACTS_FILTER
