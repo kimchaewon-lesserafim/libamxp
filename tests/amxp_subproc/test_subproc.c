@@ -142,7 +142,7 @@ void test_subproc_vstart(UNUSED void **state) {
     assert_int_equal(amxp_subproc_new(&subproc), 0);
     assert_ptr_not_equal(subproc, NULL);
 
-    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc), "stop", slot_test_subproc_stop, NULL);
+    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc), "stop", NULL, slot_test_subproc_stop, NULL);
     assert_int_equal(amxp_subproc_vstart(subproc, cmd), 0);
     subproc_is_running = true;
     assert_true(amxp_subproc_is_running(subproc));
@@ -174,7 +174,7 @@ void test_subproc_vstart_read_stdout(UNUSED void **state) {
 
     fd = amxp_subproc_open_fd(subproc, STDOUT_FILENO);
     assert_int_not_equal(fd, -1);
-    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc), "stop", slot_test_subproc_stop, NULL);
+    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc), "stop", NULL, slot_test_subproc_stop, NULL);
 
     for(int i = 0; i < 2; i++) {
         assert_int_equal(amxp_subproc_vstart(subproc, cmd), 0);
@@ -204,7 +204,7 @@ void test_subproc_start_read_stdout(UNUSED void **state) {
 
     fd = amxp_subproc_open_fd(subproc, STDOUT_FILENO);
     assert_int_not_equal(fd, -1);
-    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc), "stop", slot_test_subproc_stop, NULL);
+    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc), "stop", NULL, slot_test_subproc_stop, NULL);
 
     assert_ptr_equal(amxp_subproc_find(subproc->pid - 1), NULL);
 
@@ -232,7 +232,7 @@ void test_subproc_start_crashing_app(UNUSED void **state) {
     assert_int_equal(amxp_subproc_new(&subproc), 0);
     assert_ptr_not_equal(subproc, NULL);
 
-    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc), "stop", slot_test_subproc_stop, NULL);
+    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc), "stop", NULL, slot_test_subproc_stop, NULL);
 
     assert_int_equal(amxp_subproc_start(subproc, "test_app/a.out", "crash", NULL), 0);
     subproc_is_running = true;
@@ -254,7 +254,7 @@ void test_subproc_kill(UNUSED void **state) {
     assert_int_equal(amxp_subproc_new(&subproc), 0);
     assert_ptr_not_equal(subproc, NULL);
 
-    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc), "stop", slot_test_subproc_stop, NULL);
+    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc), "stop", NULL, slot_test_subproc_stop, NULL);
 
     assert_int_equal(amxp_subproc_start(subproc, "test_app/a.out", "wsignal", NULL), 0);
     subproc_is_running = true;

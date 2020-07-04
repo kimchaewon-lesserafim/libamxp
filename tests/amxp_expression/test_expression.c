@@ -1,0 +1,448 @@
+/****************************************************************************
+**
+** Copyright (c) 2020 SoftAtHome
+**
+** Redistribution and use in source and binary forms, with or
+** without modification, are permitted provided that the following
+** conditions are met:
+**
+** 1. Redistributions of source code must retain the above copyright
+** notice, this list of conditions and the following disclaimer.
+**
+** 2. Redistributions in binary form must reproduce the above
+** copyright notice, this list of conditions and the following
+** disclaimer in the documentation and/or other materials provided
+** with the distribution.
+**
+** Subject to the terms and conditions of this license, each
+** copyright holder and contributor hereby grants to those receiving
+** rights under this license a perpetual, worldwide, non-exclusive,
+** no-charge, royalty-free, irrevocable (except for failure to
+** satisfy the conditions of this license) patent license to make,
+** have made, use, offer to sell, sell, import, and otherwise
+** transfer this software, where such license applies only to those
+** patent claims, already acquired or hereafter acquired, licensable
+** by such copyright holder or contributor that are necessarily
+** infringed by:
+**
+** (a) their Contribution(s) (the licensed copyrights of copyright
+** holders and non-copyrightable additions of contributors, in
+** source or binary form) alone; or
+**
+** (b) combination of their Contribution(s) with the work of
+** authorship to which such Contribution(s) was added by such
+** copyright holder or contributor, if, at the time the Contribution
+** is added, such addition causes such combination to be necessarily
+** infringed. The patent license shall not apply to any other
+** combinations which include the Contribution.
+**
+** Except as expressly stated above, no rights or licenses from any
+** copyright holder or contributor is granted under this license,
+** whether expressly, by implication, estoppel or otherwise.
+**
+** DISCLAIMER
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+** CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+** INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+** MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+** DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR
+** CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+** SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+** LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+** USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+** AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+** LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+** ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+** POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************/
+#include <sys/signalfd.h>
+#include <signal.h>
+#include <unistd.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <stdarg.h>
+#include <stddef.h>
+#include <setjmp.h>
+#include <fcntl.h>
+#include <cmocka.h>
+
+#include <amxc/amxc.h>
+#include <amxp/amxp_expression.h>
+
+#include "test_expression.h"
+
+typedef struct _evaluator {
+    bool result;
+    char text[512];
+} eval_t;
+
+#define UNUSED __attribute__((unused))
+
+void test_can_create_expression(UNUSED void **state) {
+    amxp_expr_t expression;
+    amxp_expr_t *expr = NULL;
+
+    assert_int_equal(amxp_expr_init(&expression, "true"), 0);
+    assert_string_equal(expression.expression, "true");
+    amxp_expr_clean(&expression);
+    assert_ptr_equal(expression.expression, NULL);
+
+    assert_int_equal(amxp_expr_new(&expr, "true"), 0);
+    assert_string_equal(expr->expression, "true");
+    amxp_expr_clean(expr);
+    assert_ptr_equal(expr->expression, NULL);
+    amxp_expr_delete(&expr);
+    assert_ptr_equal(expr, NULL);
+}
+
+void test_can_evaluate_expression(UNUSED void **state) {
+    amxp_expr_t expression;
+    amxp_expr_status_t status = 0;
+
+    eval_t evals[] = {
+        { true, "true" },
+        { false, "false"},
+        { false, "true && false" },
+        { true, "true || false" },
+        { true, "" }
+    };
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        assert_true(amxp_expr_eval(&expression, &status) == evals[i].result);
+        assert_int_equal(status, 0);
+        amxp_expr_clean(&expression);
+    }
+}
+
+void test_precedence_is_respected(UNUSED void **state) {
+    amxp_expr_t expression;
+    amxp_expr_status_t status = 0;
+
+    eval_t evals[] = {
+        { true, "true || false && true" },
+        { true, "(true || false) && true"},
+        { false, "false || true && false" },
+        { false, "(false || true) && false" },
+        { false, "false || false && false" },
+        { false, "true && false || true && false"},
+        { false, "false || false && true || false"},
+        { true, "!(false || false) && true || false"},
+        { true, "!false && true"},
+        { true, "!false || false"},
+        { true, "!false || true"},
+        { false, "!(false || true)"},
+    };
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        assert_true(amxp_expr_eval(&expression, &status) == evals[i].result);
+        assert_int_equal(status, 0);
+        amxp_expr_clean(&expression);
+    }
+}
+
+void test_comperators_are_correct(UNUSED void **state) {
+    amxp_expr_t expression;
+    amxp_expr_status_t status = 0;
+
+    eval_t evals[] = {
+        { true, "10 > 0" },
+        { false, "10 > 10" },
+        { false, "10 < 0"},
+        { false, "10 < 10"},
+        { true, "10 >= 10" },
+        { true, "10 <= 10" },
+        { true, "\"bagpipe\" >= \"b\"" },
+        { true, "\"bagpipe\" >= \"bagpipe\""},
+        { false, "\"bagpipe\" <= \"aardvark\"" },
+        { true, "\"bagpipe\" >= \"aardvark\""},
+        { true, "\"This is some tekst\" != \"Diferent & Also, Text\""},
+    };
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        assert_true(amxp_expr_eval(&expression, &status) == evals[i].result);
+        assert_int_equal(status, 0);
+        amxp_expr_clean(&expression);
+    }
+}
+
+void test_can_fetch_fields(UNUSED void **state) {
+    amxp_expr_t expression;
+    amxc_var_t data;
+    amxc_var_t *subtable;
+    amxc_var_t *subarray;
+    amxc_ts_t now;
+    amxp_expr_status_t status = 0;
+
+    eval_t evals[] = {
+        { true, "TextField == \"This is text\"" },
+        { true, "MyTable.Text == \"Hello World\"" },
+        { true, "MyTable.Number == 100" },
+        { true, "MyTable.Boolean" },
+        { true, "MyArray.0 == \"Item1\""},
+        { true, "MyArray.1 == \"-20000\""},
+        { true, "MyArray.2"},
+        { true, "MyArray.3 > \"1970-01-01T00:00:00Z\""},
+        { true, "\"This is text\" == TextField" },
+        { true, "\"Hello World\" == MyTable.Text;" },
+        { true, "100 == MyTable.Number" },
+        { true, "\"Item1\" == MyArray.0"},
+        { true, "\"-20000\" == MyArray.1;"},
+        { true, "\"1970-01-01T00:00:00Z\" < MyArray.3"},
+        { false, "MyTable.Number > MyArray.1" },
+        { true, "MyArray.1 < MyTable.Number" },
+        { true, "TextField matches \"This.*\""},
+        { false, "TextField matches \"Not This.*\""}
+    };
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_ts_now(&now);
+
+    amxc_var_add_key(cstring_t, &data, "TextField", "This is text");
+    subtable = amxc_var_add_key(amxc_htable_t, &data, "MyTable", NULL);
+    amxc_var_add_key(cstring_t, subtable, "Text", "Hello World");
+    amxc_var_add_key(uint32_t, subtable, "Number", 100);
+    amxc_var_add_key(bool, subtable, "Boolean", true);
+    subarray = amxc_var_add_key(amxc_llist_t, &data, "MyArray", NULL);
+    amxc_var_add(cstring_t, subarray, "Item1");
+    amxc_var_add(int64_t, subarray, -20000);
+    amxc_var_add(bool, subarray, true);
+    amxc_var_add(amxc_ts_t, subarray, &now);
+
+    printf("Test data = ");
+    fflush(stdout);
+    amxc_var_dump(&data, STDOUT_FILENO);
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        bool result = false;
+        printf("Evaluating \"%s\" (expecting %s - ", evals[i].text, evals[i].result ? "true" : "false");
+        assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        result = amxp_expr_eval_var(&expression, &data, &status);
+        assert_int_equal(status, 0);
+        printf("got %s)\n", result ? "true" : "false");
+        fflush(stdout);
+        assert_true(result == evals[i].result);
+        amxp_expr_clean(&expression);
+    }
+
+    amxc_var_clean(&data);
+}
+
+void test_invalid_field_names(UNUSED void **state) {
+    amxp_expr_t expression;
+    amxc_var_t data;
+    amxc_var_t *subtable;
+    amxc_var_t *subarray;
+    amxc_ts_t now;
+    amxp_expr_status_t status = 0;
+
+    eval_t evals[] = {
+        { false, "MyArray.NotExisting == \"Item1\""},
+        { false, "MyTable.0"},
+        { false, "Rubbish data and invalid data"},
+        { false, "\"TEXT\" matches Not.Existing.Field.0"},
+    };
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_ts_now(&now);
+
+    amxc_var_add_key(cstring_t, &data, "TextField", "This is text");
+    subtable = amxc_var_add_key(amxc_htable_t, &data, "MyTable", NULL);
+    amxc_var_add_key(cstring_t, subtable, "Text", "Hello World");
+    amxc_var_add_key(uint32_t, subtable, "Number", 100);
+    amxc_var_add_key(bool, subtable, "Boolean", true);
+    subarray = amxc_var_add_key(amxc_llist_t, &data, "MyArray", NULL);
+    amxc_var_add(cstring_t, subarray, "Item1");
+    amxc_var_add(int64_t, subarray, -20000);
+    amxc_var_add(bool, subarray, true);
+    amxc_var_add(amxc_ts_t, subarray, &now);
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        assert_false(amxp_expr_eval_var(&expression, &data, &status));
+        assert_int_not_equal(status, 0);
+        amxp_expr_clean(&expression);
+    }
+
+    amxc_var_clean(&data);
+}
+
+void test_invalid_syntax(UNUSED void **state) {
+    amxp_expr_t expression;
+    amxp_expr_t *expr = NULL;
+    eval_t evals[] = {
+        { false, "Hello <> Goobey"},
+        { false, "\"Text\"Field @ Hello World"},
+    };
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        assert_int_not_equal(amxp_expr_init(&expression, evals[i].text), 0);
+    }
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        assert_int_not_equal(amxp_expr_new(&expr, evals[i].text), 0);
+        assert_ptr_equal(expr, NULL);
+    }
+}
+
+static amxp_expr_status_t custom_field_fetcher(UNUSED amxp_expr_t *expr,
+                                               amxc_var_t *value,
+                                               const char *path,
+                                               void *priv) {
+    amxp_expr_status_t retval = amxp_expr_status_unknown_error;
+    amxc_var_t *data = (amxc_var_t *) priv;
+    amxc_var_t *field = amxc_var_get_path(data, path, AMXC_VAR_FLAG_DEFAULT);
+    if(amxc_var_is_null(field)) {
+        if(strcmp(path, "available") == 0) {
+            amxc_var_set(bool, value, true);
+        } else {
+            amxc_var_set(bool, value, false);
+        }
+        retval = amxp_expr_status_ok;
+    } else {
+        if(amxc_var_copy(value, field) == 0) {
+            retval = amxp_expr_status_ok;
+        }
+    }
+
+    return retval;
+}
+
+void test_can_use_custom_field_fetcher(UNUSED void **state) {
+    amxp_expr_t expression;
+    amxc_var_t data;
+    amxc_var_t *subtable;
+    amxc_var_t *subarray;
+    amxc_ts_t now;
+    amxp_expr_status_t status = 0;
+
+    eval_t evals[] = {
+        { true, "available"},
+        { false, "NOT_available"},
+    };
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_ts_now(&now);
+
+    amxc_var_add_key(cstring_t, &data, "TextField", "This is text");
+    subtable = amxc_var_add_key(amxc_htable_t, &data, "MyTable", NULL);
+    amxc_var_add_key(cstring_t, subtable, "Text", "Hello World");
+    amxc_var_add_key(uint32_t, subtable, "Number", 100);
+    amxc_var_add_key(bool, subtable, "Boolean", true);
+    subarray = amxc_var_add_key(amxc_llist_t, &data, "MyArray", NULL);
+    amxc_var_add(cstring_t, subarray, "Item1");
+    amxc_var_add(int64_t, subarray, -20000);
+    amxc_var_add(bool, subarray, true);
+    amxc_var_add(amxc_ts_t, subarray, &now);
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        assert_true(amxp_expr_evaluate(&expression, custom_field_fetcher, &data, &status) == evals[i].result);
+        assert_int_equal(status, 0);
+        amxp_expr_clean(&expression);
+    }
+
+    amxc_var_clean(&data);
+}
+
+void test_api_arguments_validation(UNUSED void **state) {
+    amxp_expr_t *expr = NULL;
+    amxp_expr_t expression;
+
+    assert_int_not_equal(amxp_expr_new(NULL, ""), 0);
+    assert_int_not_equal(amxp_expr_new(&expr, NULL), 0);
+    assert_ptr_equal(expr, NULL);
+
+    assert_int_equal(amxp_expr_new(&expr, "10 > 20"), 0);
+    assert_ptr_not_equal(expr, NULL);
+
+    amxp_expr_delete(&expr);
+    assert_ptr_equal(expr, NULL);
+    amxp_expr_delete(&expr);
+    amxp_expr_delete(NULL);
+
+    assert_int_not_equal(amxp_expr_init(NULL, "20 < 10"), 0);
+    assert_int_not_equal(amxp_expr_init(&expression, NULL), 0);
+    amxp_expr_clean(NULL);
+}
+
+void test_selects_first_in_one_of_value(UNUSED void **state) {
+    amxp_expr_t expression;
+    amxc_var_t data;
+    amxc_var_t *subtable;
+    amxc_var_t *subarray;
+    amxc_ts_t now;
+    amxp_expr_status_t status = 0;
+
+    eval_t evals[] = {
+        { false, "(MyTable.Text or MyArray.0) == \"Item1\""},
+        { true, "(MyTable.Text or MyArray.0) == \"Hello World\""},
+        { true, "(MyTable.NotExistingText or MyArray.0) == \"Item1\""},
+    };
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_ts_now(&now);
+
+    amxc_var_add_key(cstring_t, &data, "TextField", "This is text");
+    subtable = amxc_var_add_key(amxc_htable_t, &data, "MyTable", NULL);
+    amxc_var_add_key(cstring_t, subtable, "Text", "Hello World");
+    amxc_var_add_key(uint32_t, subtable, "Number", 100);
+    amxc_var_add_key(bool, subtable, "Boolean", true);
+    subarray = amxc_var_add_key(amxc_llist_t, &data, "MyArray", NULL);
+    amxc_var_add(cstring_t, subarray, "Item1");
+    amxc_var_add(int64_t, subarray, -20000);
+    amxc_var_add(bool, subarray, true);
+    amxc_var_add(amxc_ts_t, subarray, &now);
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        assert_true(amxp_expr_eval_var(&expression, &data, &status) == evals[i].result);
+        assert_int_equal(status, 0);
+        amxp_expr_clean(&expression);
+    }
+
+    amxc_var_clean(&data);
+}
+
+void test_fails_with_invalid_regexp(UNUSED void **state) {
+    amxp_expr_t expression;
+    amxc_var_t data;
+    amxc_var_t *subtable;
+    amxc_var_t *subarray;
+    amxc_ts_t now;
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_ts_now(&now);
+
+    amxc_var_add_key(cstring_t, &data, "TextField", "This is text");
+    subtable = amxc_var_add_key(amxc_htable_t, &data, "MyTable", NULL);
+    amxc_var_add_key(cstring_t, subtable, "Text", "Hello World");
+    amxc_var_add_key(uint32_t, subtable, "Number", 100);
+    amxc_var_add_key(bool, subtable, "Boolean", true);
+    subarray = amxc_var_add_key(amxc_llist_t, &data, "MyArray", NULL);
+    amxc_var_add(cstring_t, subarray, "Item1");
+    amxc_var_add(int64_t, subarray, -20000);
+    amxc_var_add(bool, subarray, true);
+    amxc_var_add(amxc_ts_t, subarray, &now);
+
+    assert_int_not_equal(amxp_expr_init(&expression, "MyTable.Text matches == \"[(adadasd.[\""), 0);
+
+    amxc_var_clean(&data);
+}

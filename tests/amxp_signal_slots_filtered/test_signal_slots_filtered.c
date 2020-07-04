@@ -162,10 +162,9 @@ void test_slot_connect_filtered_signals(UNUSED void **state) {
 
     assert_int_equal(amxp_sigmngr_add_signal(&sigmngr, "test:filter-slot-1"), 0);
 
-    field1 = amxc_var_add_key(cstring_t, &filter_data, "field1", "test-.*-data");
-    assert_int_equal(amxp_slot_connect_filtered(&sigmngr, "test:filter-slot-1", &filter_data, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect_filtered(&sigmngr, "test:filter-slot-1", "field1 matches \"test-.*-data\"", test_slot1, NULL), 0);
 
-    amxc_var_set(cstring_t, field1, "test-extra-test-here-data");
+    field1 = amxc_var_add_key(cstring_t, &filter_data, "field1", "test-extra-test-here-data");
     slot_trigger_count = 0;
     expected_sig_name = "test:filter-slot-1";
     amxp_sigmngr_trigger_signal(&sigmngr, expected_sig_name, &filter_data);
@@ -179,8 +178,7 @@ void test_slot_connect_filtered_signals(UNUSED void **state) {
 
     assert_int_equal(amxp_slot_disconnect(&sigmngr, "test:filter-slot-1", test_slot1), 0);
 
-    field1 = amxc_var_add_key(cstring_t, &filter_data, "field1", "test-.*-data");
-    assert_int_equal(amxp_slot_connect_filtered(&sigmngr, "test:filter-slot-1", &filter_data, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect_filtered(&sigmngr, "test:filter-slot-1", "field1 matches \"test-.*-data\"", test_slot1, NULL), 0);
 
     amxc_var_set_type(&filter_data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &filter_data, "field2", "test-extra-test-here-data");
@@ -198,17 +196,15 @@ void test_slot_connect_filtered_signals(UNUSED void **state) {
 void test_slot_connect_filtered_signals_invalid_regexp(UNUSED void **state) {
     amxp_signal_mngr_t sigmngr;
     amxc_var_t filter_data;
-    amxc_var_t *field1 = NULL;
     amxp_sigmngr_init(&sigmngr);
     amxc_var_init(&filter_data);
     amxc_var_set_type(&filter_data, AMXC_VAR_ID_HTABLE);
 
     assert_int_equal(amxp_sigmngr_add_signal(&sigmngr, "test:filter-slot-1"), 0);
 
-    field1 = amxc_var_add_key(cstring_t, &filter_data, "field1", "test-([-data");
-    assert_int_not_equal(amxp_slot_connect_filtered(&sigmngr, "test:filter-slot-1", &filter_data, test_slot1, NULL), 0);
+    assert_int_not_equal(amxp_slot_connect_filtered(&sigmngr, "test-([-data", "field1 matches \".*\"", test_slot1, NULL), 0);
 
-    amxc_var_set(cstring_t, field1, "test-extra-test-here-data");
+    amxc_var_add_key(cstring_t, &filter_data, "field1", "test-extra-test-here-data");
     slot_trigger_count = 0;
     expected_sig_name = "test:filter-slot-1";
     amxp_sigmngr_trigger_signal(&sigmngr, expected_sig_name, &filter_data);
@@ -218,17 +214,17 @@ void test_slot_connect_filtered_signals_invalid_regexp(UNUSED void **state) {
     amxc_var_clean(&filter_data);
 }
 
-void test_slot_connect_filtered_signals_invalid_filter_type(UNUSED void **state) {
+void test_slot_connect_filtered_signals_invalid_expression(UNUSED void **state) {
     amxp_signal_mngr_t sigmngr;
     amxc_var_t filter_data;
-    amxc_var_t *field1 = NULL;
+
     amxp_sigmngr_init(&sigmngr);
     amxc_var_init(&filter_data);
+    amxc_var_set_type(&filter_data, AMXC_VAR_ID_HTABLE);
 
-    amxc_var_set(cstring_t, &filter_data, "some_test_data");
-    assert_int_not_equal(amxp_slot_connect_filtered(&sigmngr, "test:filter-slot-1", &filter_data, test_slot1, NULL), 0);
+    assert_int_not_equal(amxp_slot_connect_filtered(&sigmngr, "test:filter-slot-1", "A <> B && !\"Test\"", test_slot1, NULL), 0);
 
-    amxc_var_set(cstring_t, field1, "test-extra-test-here-data");
+    amxc_var_add_key(cstring_t, &filter_data, "field1", "test-extra-test-here-data");
     slot_trigger_count = 0;
     expected_sig_name = "test:filter-slot-1";
     amxp_sigmngr_trigger_signal(&sigmngr, expected_sig_name, &filter_data);
@@ -236,4 +232,18 @@ void test_slot_connect_filtered_signals_invalid_filter_type(UNUSED void **state)
 
     amxp_sigmngr_clean(&sigmngr);
     amxc_var_clean(&filter_data);
+}
+
+void test_trigger_not_registered_signal(UNUSED void **state) {
+    amxp_signal_mngr_t sigmngr;
+    amxp_sigmngr_init(&sigmngr);
+
+    assert_int_equal(amxp_slot_connect_filtered(&sigmngr, "my_.*", NULL, test_slot1, NULL), 0);
+
+    slot_trigger_count = 0;
+    expected_sig_name = "my_hallo";
+    amxp_sigmngr_trigger_signal(&sigmngr, expected_sig_name, NULL);
+    assert_int_equal(slot_trigger_count, 1);
+
+    amxp_sigmngr_clean(&sigmngr);
 }

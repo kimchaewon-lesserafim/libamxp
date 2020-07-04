@@ -65,9 +65,11 @@
 
 #include <amxc/amxc_variant.h>
 #include <amxc/amxc_lqueue.h>
+#include <amxc/amxc_rbuffer.h>
 
 #include <amxp/amxp_signal.h>
 #include <amxp/amxp_slot.h>
+#include <amxp/amxp_expression.h>
 #include <amxp_assert.h>
 
 #include <amxp_priv.h>
@@ -176,29 +178,16 @@ exit:
 static bool amxp_signal_can_trigger_slot(const amxc_var_t * const data,
                                          const amxp_slot_t * const slot) {
     bool retval = true;
+    amxp_expr_t expr;
+    amxp_expr_status_t status = amxp_expr_status_ok;
     when_null(data, exit);
-    amxc_htable_for_each(it, slot->filter) {
-        char *str_data = NULL;
-        const char *key = amxc_htable_it_get_key(it);
-        amxp_slot_filter_t *filter = amxc_htable_it_get_data(it,
-                                                             amxp_slot_filter_t,
-                                                             it);
-        const amxc_var_t *data_part = amxc_var_get_path(data,
-                                                        key,
-                                                        AMXC_VAR_FLAG_DEFAULT);
-        if(data_part == NULL) {
-            retval = false;
-            break;
-        }
 
-        str_data = amxc_var_dyncast(cstring_t, data_part);
-        if(regexec(&filter->regexp, str_data, 0, NULL, 0) != 0) {
-            free(str_data);
-            retval = false;
-            break;
-        }
-        free(str_data);
-    }
+    retval = false;
+    status = amxp_expr_init(&expr, slot->expression);
+    when_failed(status, exit);
+
+    retval = amxp_expr_eval_var(&expr, data, &status);
+    amxp_expr_clean(&expr);
 
 exit:
     return retval;
@@ -207,7 +196,7 @@ exit:
 static void amxp_slot_trigger(const amxp_slot_t * const slot,
                               const char *name,
                               const amxc_var_t * const data) {
-    if(slot->filter != NULL) {
+    if(slot->expression != NULL) {
         if(amxp_signal_can_trigger_slot(data, slot)) {
             slot->fn(name, data, slot->priv);
         }
@@ -298,7 +287,7 @@ int amxp_sigmngr_clean(amxp_signal_mngr_t *sig_mngr) {
     it = amxc_lqueue_remove(&sig_mngr->signal_queue);
     while(it) {
         amxp_free_queued_signals(it);
-        read(amxp_sigctrl.sigpipe[0], buffer, 1);
+        when_true(read(amxp_sigctrl.sigpipe[0], buffer, 1) == -1, exit);
         it = amxc_lqueue_remove(&sig_mngr->signal_queue);
     }
     amxc_llist_clean(&sig_mngr->regexp_slots, amxp_free_slots);
@@ -384,7 +373,7 @@ void amxp_sigmngr_trigger_signal(const amxp_signal_mngr_t * const sig_mngr,
     } else {
         amxc_llist_for_each(it, (&sig_mngr->regexp_slots)) {
             amxp_slot_t *slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
-            if(regexec(slot->regexp, signal->name, 0, NULL, 0) == 0) {
+            if(regexec(slot->regexp, name, 0, NULL, 0) == 0) {
                 amxp_slot_trigger(slot, name, data);
             }
         }
@@ -418,7 +407,7 @@ exit:
 
 int amxp_sigmngr_enable(amxp_signal_mngr_t * const sig_mngr,
                         bool enable) {
-    int retval = -1;
+    int retval = 0;
     amxp_signal_mngr_t *mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
 
     mngr->enabled = enable;
@@ -454,7 +443,7 @@ int amxp_signal_new(amxp_signal_mngr_t *sig_mngr,
 
     amxc_llist_for_each(it, (&amxp_sigctrl.sigall->slots)) {
         amxp_slot_t *slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
-        amxp_slot_connect(sig_mngr, name, slot->fn, slot->priv);
+        amxp_slot_connect(sig_mngr, name, slot->expression, slot->fn, slot->priv);
     }
 
     retval = 0;
@@ -493,8 +482,8 @@ void amxp_signal_trigger(const amxp_signal_t * const signal,
                          const amxc_var_t * const data) {
     amxp_signal_mngr_t *sig_mngr = NULL;
     when_null(signal, exit);
+    when_null(signal->mngr, exit);
     sig_mngr = signal->mngr;
-    when_true(amxc_htable_is_empty(&sig_mngr->signals), exit);
     when_true(!sig_mngr->enabled, exit);
 
     amxc_llist_for_each(it, (&signal->slots)) {
@@ -519,8 +508,8 @@ int amxp_signal_emit(const amxp_signal_t * const signal,
     int write_length = 0;
     amxp_signal_mngr_t *sig_mngr = NULL;
     when_null(signal, exit);
+    when_null(signal->mngr, exit);
     sig_mngr = signal->mngr;
-    when_true(amxc_htable_is_empty(&sig_mngr->signals), exit);
 
     when_true(!sig_mngr->enabled, exit);
 

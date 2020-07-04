@@ -148,7 +148,7 @@ static bool amxp_timer_update(amxp_timer_t *timer, struct timeval *elapsed) {
 void amxp_timers_calculate(void) {
     struct timeval elapsed = { 0, 0 };
     bool active_timer = false;
-
+    struct itimerval ti;
     elapsed = amxp_timer_get_elapsed_time();
 
     amxp_timer_update_current(&elapsed);
@@ -168,15 +168,17 @@ void amxp_timers_calculate(void) {
         active_timer |= amxp_timer_update(timer, &elapsed);
     }
 
+    timerclear(&ti.it_interval);
     if(active_timer) {
-        struct itimerval ti;
         if(!timerisset(&current)) {
             current.tv_usec = 100000; /* 100 ms */
         }
-        timerclear(&ti.it_interval);
         ti.it_value = current;
-        setitimer(ITIMER_REAL, &ti, NULL);
+    } else {
+        ti.it_value.tv_sec = 0;
+        ti.it_value.tv_usec = 0;
     }
+    setitimer(ITIMER_REAL, &ti, NULL);
 }
 
 void amxp_timers_check(void) {

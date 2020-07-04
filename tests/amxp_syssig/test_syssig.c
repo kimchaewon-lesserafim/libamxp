@@ -152,7 +152,7 @@ void test_syssig_read(UNUSED void **state) {
 
     count = 0;
     assert_int_equal(amxp_syssig_enable(SIGCHLD, true), 0);
-    assert_int_equal(amxp_slot_connect(NULL, strsignal(SIGCHLD), test_slot_sigchld, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, strsignal(SIGCHLD), NULL, test_slot_sigchld, NULL), 0);
     assert_int_equal(write(sig_pipe[1], &siginfo, sizeof(amxp_siginfo_t)), sizeof(amxp_siginfo_t));
     assert_int_equal(amxp_syssig_read(), 0);
     assert_int_equal(count, 1);

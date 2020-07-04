@@ -1,4 +1,0 @@
-**/output/*
-**/run_test
-build/**/lib*.a
-build/**/lib*.so

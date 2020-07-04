@@ -307,6 +307,7 @@ int amxp_subproc_vstart(amxp_subproc_t * const subproc,
         amxp_syssig_enable(SIGCHLD, true);
         amxp_slot_connect(NULL,
                           strsignal(SIGCHLD),
+                          NULL,
                           amxp_subproc_sigchild,
                           NULL);
         subproc->pid = pid;

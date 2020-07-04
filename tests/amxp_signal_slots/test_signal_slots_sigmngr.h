@@ -74,5 +74,7 @@ void test_sigmngr_crash_connect_not_existing_signal(void **state);
 void test_sigmngr_find_signal(void **state);
 void test_signal_has_slots(void **state);
 void test_slot_disconnect_priv(void **state);
+void test_does_not_crash_with_rogue_signal(void **state);
+void test_sigmngr_disable(void **state);
 
 #endif // __TEST_SIGNAL_SLOTS_SIGMNGR_H__

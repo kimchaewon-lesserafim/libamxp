@@ -118,11 +118,16 @@ typedef void (*amxp_slot_fn_t) (const char * const sig_name,
    new added signals (signals that were not existing at the time of call to this
    function).
 
+   When a valid expression is added the slot is only called when expression
+   evaluates to true, using the signal data as input. If the signal has not data
+   the slot is also called even when an expression is provided.
+
    Use @ref amxp_slot_disconnect or @ref amxp_slot_disconnect_all to disconnect
    the slot fron signals.
 
    @param sig_mngr the signal manager, or null for the global signal manager
    @param sig_name the signal you want to connect to
+   @param expression Null or a string containing a valid expression
    @param fn the slot function (callback function)
    @param priv a pointer to some data, will be passed to the slot function
                when the signal is triggered
@@ -132,6 +137,7 @@ typedef void (*amxp_slot_fn_t) (const char * const sig_name,
  */
 int amxp_slot_connect(amxp_signal_mngr_t * const sig_mngr,
                       const char * const sig_name,
+                      const char * const expression,
                       amxp_slot_fn_t fn,
                       void * const priv);
 
@@ -145,19 +151,17 @@ int amxp_slot_connect(amxp_signal_mngr_t * const sig_mngr,
    signal is also matching the regular expression the slot will be
    automatically connected to the new signal as well.
 
-   Optionally a data filter can be added. The filter works only on signals
-   the provide a composite variant. The filter must be a htable variant, where
-   the key is the field path in the composite variant and the value is a
-   regular expression. The slot is only called when the field is present and
-   the value is matching the regular expression.
+   Optionally a expression can be added. The expression works only on signals
+   the provide a data. The slot is only called when the expression evalutes to
+   true or when the signal has no data.
 
    Use @ref amxp_slot_disconnect or @ref amxp_slot_disconnect_all to disconnect
-   the slot fron signals.
+   the slot from signals.
 
    @param sig_mngr the signal manager, or null for the global signal manager
    @param sig_reg_exp a regular expression, the slot is connected to all signals
                       matching the regular expression
-   @param filter Null or a pointer to variant containing a htable
+   @param expression Null or a string containing a valid expression
    @param fn the slot function (callback function)
    @param priv a pointer to some data, will be passed to the slot function
                when the signal is triggered
@@ -167,7 +171,7 @@ int amxp_slot_connect(amxp_signal_mngr_t * const sig_mngr,
  */
 int amxp_slot_connect_filtered(amxp_signal_mngr_t * const sig_mngr,
                                const char * const sig_reg_exp,
-                               const amxc_var_t * const filter,
+                               const char * const expression,
                                amxp_slot_fn_t fn,
                                void * const priv);
 /**
@@ -176,8 +180,15 @@ int amxp_slot_connect_filtered(amxp_signal_mngr_t * const sig_mngr,
    Connects a slot to all existing and future signals
 
    This function does exaclty the same as @ref amxp_slot_connect where sig_name
-   is "*" and sig_mngr is NULL
+   is "*" and sig_mngr is NULL, if no signal regualar expression is
+   provided (NULL).
 
+   If a regular expression is provided the slot is connected to all known and
+   future signals that matches the regular expression.
+
+   @param sig_reg_exp a regular expression, the slot is connected to all signals
+                      matching the regular expression
+   @param expression Null or a string containing a valid expression
    @param fn the slot function (callback function)
    @param priv a pointer to some data, will be passed to the slot function
                when the signal is triggered
@@ -185,7 +196,9 @@ int amxp_slot_connect_filtered(amxp_signal_mngr_t * const sig_mngr,
    @return
    0 when connection was successful, otherwise an error occured
  */
-int amxp_slot_connect_all(amxp_slot_fn_t fn,
+int amxp_slot_connect_all(const char * const sig_reg_exp,
+                          const char * const expression,
+                          amxp_slot_fn_t fn,
                           void * const priv);
 
 /**

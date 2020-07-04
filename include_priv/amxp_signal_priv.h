@@ -75,21 +75,14 @@ extern "C"
 #include <amxp/amxp_slot.h>
 #include <amxp_priv.h>
 
-typedef struct _amxp_slot_filter {
-    amxc_htable_it_t it;
-    regex_t regexp;
-} amxp_slot_filter_t;
-
 typedef struct _amxp_slot {
     amxc_llist_it_t it;
     amxp_slot_fn_t fn;
-    amxc_htable_t *filter;
-    regex_t *regexp;
     void *priv;
+    char *expression;
+    regex_t *regexp;
 } amxp_slot_t;
 
-void AMXP_PRIVATE amxp_slot_delete_filter_it(AMXP_UNUSED const char *key,
-                                             amxc_htable_it_t *it);
 void AMXP_PRIVATE amxp_slot_delete(amxp_slot_t **slot);
 
 void AMXP_PRIVATE amxp_get_sigmngrs(amxc_llist_t **sigmngrs,

@@ -191,24 +191,24 @@ void test_slot_connect(UNUSED void **state) {
     assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
     assert_int_equal(amxp_signal_new(NULL, &sig3, "test:signal3"), 0);
 
-    assert_int_not_equal(amxp_slot_connect(NULL, "not_existing", test_slot1, NULL), 0);
-    assert_int_not_equal(amxp_slot_connect(NULL, NULL, test_slot1, NULL), 0);
-    assert_int_not_equal(amxp_slot_connect(NULL, "", test_slot1, NULL), 0);
-    assert_int_not_equal(amxp_slot_connect(NULL, "test:signal1", NULL, NULL), 0);
+    assert_int_not_equal(amxp_slot_connect(NULL, "not_existing", NULL, test_slot1, NULL), 0);
+    assert_int_not_equal(amxp_slot_connect(NULL, NULL, NULL, test_slot1, NULL), 0);
+    assert_int_not_equal(amxp_slot_connect(NULL, "", NULL, test_slot1, NULL), 0);
+    assert_int_not_equal(amxp_slot_connect(NULL, "test:signal1", NULL, NULL, NULL), 0);
 
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);
     assert_int_equal(amxc_llist_size(&sig1->slots), 1);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);
     assert_int_equal(amxc_llist_size(&sig1->slots), 1);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot2, NULL), 0);
     assert_int_equal(amxc_llist_size(&sig1->slots), 2);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot2, NULL), 0);
     assert_int_equal(amxc_llist_size(&sig1->slots), 2);
 
     assert_int_equal(amxc_llist_size(&sig3->slots), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal3", test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal3", NULL, test_slot1, NULL), 0);
     assert_int_equal(amxc_llist_size(&sig3->slots), 1);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal3", test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal3", NULL, test_slot2, NULL), 0);
     assert_int_equal(amxc_llist_size(&sig3->slots), 2);
     assert_int_equal(amxc_llist_size(&sig1->slots), 2);
 
@@ -226,15 +226,15 @@ void test_slot_connect_all(UNUSED void **state) {
     assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
     assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);
 
-    assert_int_not_equal(amxp_slot_connect_all(NULL, NULL), 0);
-    assert_int_equal(amxp_slot_connect_all(test_slot1, NULL), 0);
+    assert_int_not_equal(amxp_slot_connect_all(NULL, NULL, NULL, NULL), 0);
+    assert_int_equal(amxp_slot_connect_all(NULL, NULL, test_slot1, NULL), 0);
     assert_int_equal(amxc_llist_size(&sig1->slots), 1);
     assert_int_equal(amxc_llist_size(&sig2->slots), 1);
 
     assert_int_equal(amxp_signal_new(NULL, &sig3, "test:signal3"), 0);
     assert_int_equal(amxc_llist_size(&sig3->slots), 1);
 
-    assert_int_equal(amxp_slot_connect_all(test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect_all(NULL, NULL, test_slot2, NULL), 0);
     assert_int_equal(amxc_llist_size(&sig1->slots), 2);
     assert_int_equal(amxc_llist_size(&sig2->slots), 2);
     assert_int_equal(amxc_llist_size(&sig3->slots), 2);
@@ -247,7 +247,7 @@ void test_slot_connect_all(UNUSED void **state) {
     amxp_slot_disconnect_all(test_slot1);
     amxp_slot_disconnect_all(test_slot2);
 
-    assert_int_equal(amxp_slot_connect(NULL, "*", test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "*", NULL, test_slot1, NULL), 0);
     assert_int_equal(amxc_llist_size(&sig1->slots), 1);
     assert_int_equal(amxc_llist_size(&sig2->slots), 1);
     assert_int_equal(amxc_llist_size(&sig3->slots), 1);
@@ -274,10 +274,10 @@ void test_signal_trigger(UNUSED void **state) {
     assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);
     assert_int_equal(amxp_signal_new(NULL, &sig3, "test:signal3"), 0);
 
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot1, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot2, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", test_slot1, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal3", test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal3", NULL, test_slot2, NULL), 0);
 
     count1 = 0;
     count2 = 0;
@@ -332,10 +332,10 @@ void test_signal_emit(UNUSED void **state) {
     assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);
     assert_int_equal(amxp_signal_new(NULL, &sig3, "test:signal3"), 0);
 
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot1, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot2, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", test_slot1, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal3", test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal3", NULL, test_slot2, NULL), 0);
 
     count1 = 0;
     count2 = 0;
@@ -409,8 +409,8 @@ void test_slot_disconnect(UNUSED void **state) {
 
     assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
 
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot1, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot2, NULL), 0);
 
     expected_sig_name = NULL;
     count1 = 0;
@@ -457,9 +457,9 @@ void test_signal_disconnect_all(UNUSED void **state) {
     assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
     assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);
 
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot1, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot2, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", NULL, test_slot1, NULL), 0);
 
     expected_sig_name = NULL;
     count1 = 0;
@@ -483,9 +483,9 @@ void test_signal_disconnect_all(UNUSED void **state) {
     assert_int_equal(count1, 2);
     assert_int_equal(count2, 1);
 
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot1, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot2, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", NULL, test_slot1, NULL), 0);
 
     assert_int_not_equal(amxp_signal_disconnect_all(NULL), 0);
 
@@ -505,9 +505,9 @@ void test_slot_disconnect_all(UNUSED void **state) {
     assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
     assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);
 
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot1, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot2, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", NULL, test_slot1, NULL), 0);
 
     expected_sig_name = NULL;
     count1 = 0;
@@ -555,9 +555,9 @@ void test_slot_disconnect_all2(UNUSED void **state) {
     assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
     assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);
 
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot1, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot2, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", NULL, test_slot1, NULL), 0);
 
     expected_sig_name = NULL;
     count1 = 0;
@@ -601,9 +601,9 @@ void test_signal_slot_verify_cleanup(UNUSED void **state) {
     amxp_signal_t *sig2 = NULL;
     assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
     assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot1, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", test_slot2, NULL), 0);
-    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", NULL, test_slot1, NULL), 0);
 
     assert_int_equal(amxp_signal_emit(sig1, NULL), 0);
     assert_int_equal(amxp_signal_emit(sig2, NULL), 0);

@@ -8,6 +8,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.3.1 - 2020-07-13(05:20:18 +0000)
+
+### Changes
+
+- Update makefiles for SAH legacy build systems
+- Updates API documentation
+
+### Fixes
+
+- amxp main header file
+- Reset timerval to 0 when no active timers available
+
+### New
+
+- signal/slot documentation
+
+## Release 0.3.0 - 2020-07-06(07:22:28 +0000)
+
+### Changes
+
+- Expression parser support for long text between quotes 
+- Adds support for expression filtering when connecting to named signals
+
+## Release 0.2.0 - 2020-07-05(15:03:09 +0000)
+
+### New
+
+- Logical expression parser and evaluator
+- Logical expression evaluator status codes in enum
+
+### Changes
+
+- Slot filtering uses logical expression evaluator instead of regexp filtering
+- Uses std=gnu11 instead of std=gnu18 to support older toolchains and compilers
+
 ## Release 0.1.15 - 2020-06-30(07:45:20 +0000)
 
 ### Changes

@@ -15,7 +15,8 @@ TARGET_A = $(OBJDIR)/$(TARGET)-$(VERSION).a
 SRCDIR = ./src
 INCDIR_PUB = ./include
 INCDIR_PRIV = ./include_priv
-INCDIRS = $(INCDIR_PUB) $(INCDIR_PRIV)
+INCDIRS = $(INCDIR_PUB) $(INCDIR_PRIV) $(if $(STAGINGDIR), $(STAGINGDIR)/include)
+LIBDIR = $(if $(STAGINGDIR), -L$(STAGINGDIR)/lib)
 
 # files
 HEADERS = $(wildcard $(INCDIR_PUB)/$(TARGET_NAME)/*.h)
@@ -23,15 +24,19 @@ SOURCES = $(wildcard $(SRCDIR)/*.c)
 VARIANTS = $(wildcard $(SRCDIR)/variants/*.c)
 OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
 OBJECTS += $(addprefix $(OBJDIR)/,$(notdir $(VARIANTS:.c=.o)))
-		
+OBJECTS += $(OBJDIR)/lex.amxp_expr.o \
+           $(OBJDIR)/amxp_expr.tab.o \
+
 # compilation and linking flags
 CFLAGS += -Werror -Wall -Wextra \
           -Wformat=2 -Wno-unused-parameter -Wshadow \
           -Wwrite-strings -Wstrict-prototypes -Wold-style-definition \
           -Wredundant-decls -Wnested-externs -Wmissing-include-dirs \
-          -fPIC --std=gnu11 -g3 -Wmissing-declarations $(addprefix -I ,$(INCDIRS)) \
+		  -Wpedantic \
+          -fPIC --std=gnu11 -g3 -Wmissing-declarations  \
+		  $(addprefix -I ,$(INCDIRS)) -I$(OBJDIR) \
 		  -pthread
-LDFLAGS += -pthread -shared -fPIC -lamxc -lpthread
+LDFLAGS += $(LIBDIR) -pthread -shared -fPIC -Wl,--version-script=libamxp.version -lamxc -lpthread
 
 # helper functions - used in multiple targets
 define install_to
@@ -67,7 +72,15 @@ $(TARGET_A): $(OBJECTS)
 
 -include $(OBJECTS:.o=.d)
 
-$(OBJDIR)/%.o: $(SRCDIR)/%.c | $(OBJDIR)/
+$(OBJDIR)/lex.amxp_expr.o $(OBJDIR)/lex.amxp_expr.c: $(OBJDIR)/amxp_expr.tab.h src/amxp_expression.l | $(OBJDIR)/
+	flex --header-file=$(OBJDIR)/amxp_expr_flex.h -o $(OBJDIR)/lex.amxp_expr.c src/amxp_expression.l
+	$(CC) $(CFLAGS) -Wno-sign-compare -c -o $(OBJDIR)/lex.amxp_expr.o $(OBJDIR)/lex.amxp_expr.c
+
+$(OBJDIR)/amxp_expr.tab.o $(OBJDIR)/amxp_expr.tab.c $(OBJDIR)/amxp_expr.tab.h: src/amxp_expression.y | $(OBJDIR)/
+	bison -d --verbose -o $(OBJDIR)/amxp_expr.tab.c src/amxp_expression.y
+	$(CC) $(CFLAGS) -c -o $(OBJDIR)/amxp_expr.tab.o $(OBJDIR)/amxp_expr.tab.c
+
+$(OBJDIR)/%.o: $(SRCDIR)/%.c $(OBJDIR)/amxp_expr.tab.h | $(OBJDIR)/
 	$(CC) $(CFLAGS) -c -o $@ $<
 	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
 

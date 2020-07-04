@@ -72,7 +72,8 @@ int main(void) {
         cmocka_unit_test(test_slot_connect_regexp_invalid_args),
         cmocka_unit_test(test_slot_connect_filtered_signals),
         cmocka_unit_test(test_slot_connect_filtered_signals_invalid_regexp),
-        cmocka_unit_test(test_slot_connect_filtered_signals_invalid_filter_type),
+        cmocka_unit_test(test_slot_connect_filtered_signals_invalid_expression),
+        cmocka_unit_test(test_trigger_not_registered_signal),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }
