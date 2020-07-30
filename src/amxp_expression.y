@@ -171,10 +171,7 @@ primary
     | OPENBRACKET expr CLOSEBRACKET {
         $$ = $2;
       }
-    | value {
-        $$ = amxc_var_dyncast(bool, &$1);
-        amxc_var_clean(&$1);
-      }
+    | BOOL 
     | LNOT primary {
         $$ = !($2);
       }

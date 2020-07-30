@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.3.6 - 2020-08-03(06:17:09 +0000)
+
+### Fixes
+
+- Issue #8 - expression containing constants without comparison are invalid
+
+### Changes
+
+- Update contributing guide
+
 ## Release 0.3.5 - 2020-07-27(11:24:07 +0000)
 
 ### Changes
