@@ -69,7 +69,7 @@
 #include <sys/resource.h>
 #include <signal.h>
 
-#include <amxc/amxc_variant.h>
+#include <amxc/amxc.h>
 #include <amxc/amxc_llist.h>
 #include <amxp/amxp_subproc.h>
 #include <amxp/amxp_signal.h>
@@ -98,7 +98,6 @@ static void slot_child_proc_stopped(const char * const sig_name,
 
 int main(void) {
     int err;
-    uint8_t retcode;
 
     amxp_subproc_t *subproc1 = NULL;
     amxp_subproc_t *subproc2 = NULL;
@@ -110,11 +109,12 @@ int main(void) {
     err = amxp_subproc_new(&subproc2);
     printf("amxp_subproc_new: %d\n", err);
 
-    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc1), "stop", slot_child_proc_stopped, subproc1);
-    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc2), "stop", slot_child_proc_stopped, subproc2);
+    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc1), "stop", NULL, slot_child_proc_stopped, subproc1);
+    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc2), "stop", NULL, slot_child_proc_stopped, subproc2);
 
     amxp_slot_connect(NULL,
                       strsignal(SIGCHLD),
+                      NULL,
                       slot_sigchild_recieved,
                       NULL);
 
@@ -126,7 +126,7 @@ int main(void) {
     printf("Started process pid = %d\n", subproc2->pid);
     printf("amxp_subproc_vstart: %d\n", err);
 
-    err = amxp_subproc_wait(subproc2, &retcode, 100);
+    err = amxp_subproc_wait(subproc2, 100);
     printf("amxp_subproc_wait: %d\n", err);
 
 

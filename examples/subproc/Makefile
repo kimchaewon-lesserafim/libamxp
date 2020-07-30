@@ -3,7 +3,7 @@ TARGET = ambiorix_subproc
 SOURCES = $(wildcard *.c)
 OBJECTS = $(SOURCES:.c=.o)
 
-CFLAGS += -Werror -Wall -Wextra -g
+CFLAGS += -Werror -Wall -Wextra -g 
 LDFLAGS += -levent -lamxp -lamxc
 
 all: $(TARGET)

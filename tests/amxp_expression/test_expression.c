@@ -331,6 +331,10 @@ void test_can_use_custom_field_fetcher(UNUSED void **state) {
     eval_t evals[] = {
         { true, "available"},
         { false, "NOT_available"},
+        { true, ".MyTable.Number > 100 || available"},
+        { true, "MyTable.Number > 100 || available"},
+        { false, ".MyTable.Number > 100 || !available"},
+        { false, "MyTable.Number > 100 || !available"},
     };
 
     amxc_var_init(&data);
@@ -389,9 +393,9 @@ void test_selects_first_in_one_of_value(UNUSED void **state) {
     amxp_expr_status_t status = 0;
 
     eval_t evals[] = {
-        { false, "(MyTable.Text or MyArray.0) == \"Item1\""},
+        { false, "(MyTable.Text or .MyArray.0) == \"Item1\""},
         { true, "(MyTable.Text or MyArray.0) == \"Hello World\""},
-        { true, "(MyTable.NotExistingText or MyArray.0) == \"Item1\""},
+        { true, "(.MyTable.NotExistingText or MyArray.0) == \"Item1\""},
     };
 
     amxc_var_init(&data);

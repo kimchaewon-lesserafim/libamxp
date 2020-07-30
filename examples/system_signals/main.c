@@ -64,8 +64,8 @@
 
 #include <event2/event.h>
 
-#include <amxc/amxc_variant_type.h>
-#include <amxc/amxc_variant.h>
+#include <amxc/amxc.h>
+
 #include <amxp/amxp_signal.h>
 #include <amxp/variant_siginfo.h>
 #include <amxp/amxp_syssig.h>
@@ -130,11 +130,11 @@ int main(void) {
     amxp_syssig_enable(SIGINT, true);
     amxp_syssig_enable(SIGTERM, true);
 
-    amxp_slot_connect(NULL, strsignal(SIGINT), slot_system_signal, NULL);
-    amxp_slot_connect(NULL, strsignal(SIGTERM), slot_system_signal, NULL);
+    amxp_slot_connect(NULL, strsignal(SIGINT), NULL, slot_system_signal, NULL);
+    amxp_slot_connect(NULL, strsignal(SIGTERM), NULL, slot_system_signal, NULL);
 
-    amxp_slot_connect(NULL, strsignal(SIGINT), slot_sigint, NULL);
-    amxp_slot_connect(NULL, strsignal(SIGTERM), slot_sigterm, NULL);
+    amxp_slot_connect(NULL, strsignal(SIGINT), NULL, slot_sigint, NULL);
+    amxp_slot_connect(NULL, strsignal(SIGTERM), NULL, slot_sigterm, NULL);
 
     event_add(sig_event, NULL);
 

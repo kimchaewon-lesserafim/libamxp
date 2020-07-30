@@ -66,7 +66,6 @@
 
 %{
     #define GNU_SOURCE
-    #include <stdio.h>
     #include <string.h>
     #include <sys/types.h>
     #include <dlfcn.h>
@@ -180,6 +179,9 @@ or                        { return LOR; }
 matches                   { yylval->integer = amxp_expr_comp_matches;
                             return COMPERATOR; 
                           }
+"starts\ with"            { yylval->integer = amxp_expr_comp_starts_with;
+                            return COMPERATOR; 
+                          }
 
 true                      { yylval->boolean = true;
                             return BOOL;
@@ -200,7 +202,7 @@ false                     { yylval->boolean = false;
                             return DIGIT; 
                           }
 
-[a-zA-Z0-9\-_]+         { yylval->cptr.txt = yytext;
+\.?[a-zA-Z0-9\-_]+        { yylval->cptr.txt = yytext;
                             yylval->cptr.length = yyleng;
                             return STRING;
                           }

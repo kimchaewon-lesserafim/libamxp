@@ -102,7 +102,7 @@ exit:
 }
 
 static amxp_slot_t *amxp_slot_new(amxp_slot_fn_t fn,
-                                  regex_t *regexp,
+                                  const char *regexp,
                                   const char *expression,
                                   void * const priv) {
     int retval = -1;
@@ -110,7 +110,7 @@ static amxp_slot_t *amxp_slot_new(amxp_slot_fn_t fn,
     when_null(slot, exit);
     slot->fn = fn;
     slot->priv = priv;
-    slot->regexp = regexp;
+    slot->regexp = regexp == NULL ? NULL : strdup(regexp);
     if(expression != NULL) {
         amxp_expr_t expr;
         slot->expression = strdup(expression);
@@ -123,6 +123,7 @@ static amxp_slot_t *amxp_slot_new(amxp_slot_fn_t fn,
 exit:
     if((retval != 0) && (slot != NULL)) {
         free(slot->expression);
+        free(slot->regexp);
         free(slot);
         slot = NULL;
     }
@@ -160,25 +161,22 @@ static int amxp_slot_connnect_all_of(amxp_signal_mngr_t * const sigmngr,
                                      const char *expression,
                                      void * const priv) {
     int retval = -1;
-    regex_t *regexp = NULL;
     bool use_reg_exp = false;
     const amxc_htable_t *signals = amxp_get_signals(sigmngr);
 
     if((regexp_str != NULL) && (regexp_str[0] != 0)) {
-        regexp = calloc(1, sizeof(regex_t));
-        retval = regcomp(regexp, regexp_str, REG_NOSUB | REG_EXTENDED);
+        regex_t regexp;
+        retval = regcomp(&regexp, regexp_str, REG_NOSUB | REG_EXTENDED);
         if(retval != 0) {
-            free(regexp);
             goto exit;
         }
+        regfree(&regexp);
         use_reg_exp = true;
     }
 
     if(use_reg_exp) {
-        amxp_slot_t *slot = amxp_slot_new(fn, regexp, expression, priv);
+        amxp_slot_t *slot = amxp_slot_new(fn, regexp_str, expression, priv);
         if(slot == NULL) {
-            regfree(regexp);
-            free(regexp);
             retval = -1;
             goto exit;
         }
@@ -280,13 +278,16 @@ static int amxp_slot_disconnect_name(amxp_signal_mngr_t *sig_mngr,
         amxc_llist_it_t *it = amxc_llist_get_first(&sig_mngr->regexp_slots);
         amxc_llist_it_t *next = NULL;
         while(it) {
+            regex_t regexp;
             slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
             next = amxc_llist_it_get_next(it);
+            regcomp(&regexp, slot->regexp, REG_NOSUB | REG_EXTENDED);
             if((slot->fn == fn) &&
-               ( regexec(slot->regexp, sig_name, 0, NULL, 0) == 0)) {
+               ( regexec(&regexp, sig_name, 0, NULL, 0) == 0)) {
                 amxp_slot_delete(&slot);
                 retval = 0;
             }
+            regfree(&regexp);
             it = next;
         }
     }
@@ -297,10 +298,7 @@ static int amxp_slot_disconnect_name(amxp_signal_mngr_t *sig_mngr,
 void AMXP_PRIVATE amxp_slot_delete(amxp_slot_t **slot) {
     amxc_llist_it_take(&(*slot)->it);
     free((*slot)->expression);
-    if((*slot)->regexp != NULL) {
-        regfree((*slot)->regexp);
-        free((*slot)->regexp);
-    }
+    free((*slot)->regexp);
     free((*slot));
     *slot = NULL;
 }

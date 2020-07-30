@@ -63,7 +63,6 @@ In this example the error handling is left-out of the code, in real life (produc
 
 ```C
 #include <stdlib.h>
-#include <stdio.h>
 #include <string.h>
 
 #include <event2/event.h>

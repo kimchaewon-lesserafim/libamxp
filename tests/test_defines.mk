@@ -9,7 +9,7 @@ SOURCES = $(wildcard $(SRCDIR)/amxp_*.c) \
 		  $(wildcard $(SRCDIR)/variant_*.c)
 
 CFLAGS += -Werror -Wall -Wextra \
-          --std=gnu99 -g3 -Wmissing-declarations \
+          --std=gnu99 -g3 -Wmissing-declarations -Wno-format-nonliteral \
 		  $(addprefix -I ,$(INCDIR))  -I$(OBJDIR)/.. \
 		  -fkeep-inline-functions -fkeep-static-functions \
 		  $(shell pkg-config --cflags cmocka) -pthread

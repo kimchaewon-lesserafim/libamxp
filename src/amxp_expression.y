@@ -65,7 +65,6 @@
 %lex-param {void *ctx}
 
 %{
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
@@ -134,10 +133,6 @@
 
     #define scanner x->scanner
     #define parser_ctx ((amxp_expr_t *)yyget_extra(ctx))
-    #define YY_ASSERT_ACTION(c,m,a) if(c) { yyerror(&yylloc, ctx, m); a; YYERROR; }
-    #define YY_ASSERT(c,m) if(c) { yyerror(&yylloc, ctx, m); YYERROR; }
-    #define YY_WARNING(c,m) if(c) { yywarning(&yylloc, ctx, m); }
-    #define NOOP
 %}
 
 %start stream
@@ -293,12 +288,12 @@ fields
     ;
 
 path
-  : path '.' STRING  {
-      $3.txt[$3.length] = 0;
-      amxc_string_appendf($1, ".%s", $3.txt);
+  : path STRING  {
+      $2.txt[$2.length] = 0;
+      amxc_string_appendf($1, "%s", $2.txt);
     }
-  | path '.' DIGIT {
-      amxc_string_appendf($1, ".%" PRId64, $3);
+  | path DIGIT {
+      amxc_string_appendf($1, "%" PRId64, $2);
     }
   | STRING {
       amxc_string_new(&$$,0);

@@ -80,7 +80,7 @@ typedef struct _amxp_slot {
     amxp_slot_fn_t fn;
     void *priv;
     char *expression;
-    regex_t *regexp;
+    char *regexp;
 } amxp_slot_t;
 
 void AMXP_PRIVATE amxp_slot_delete(amxp_slot_t **slot);

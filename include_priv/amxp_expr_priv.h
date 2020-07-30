@@ -85,7 +85,8 @@ typedef enum _amxp_expr_comp {
     amxp_expr_comp_bigger,
     amxp_expr_comp_lesser_equal,
     amxp_expr_comp_bigger_equal,
-    amxp_expr_comp_matches
+    amxp_expr_comp_matches,
+    amxp_expr_comp_starts_with
 } amxp_expr_comp_t;
 
 void AMXP_PRIVATE amxp_expr_create_lex(amxp_expr_t *expr);
@@ -98,10 +99,6 @@ int AMXP_PRIVATE amxp_expr_printf(const char *format, ...) \
     __attribute__ ((format(printf, 1, 2)));
 
 bool AMXP_PRIVATE amxp_expr_comperator(int result, amxp_expr_comp_t type);
-
-bool AMXP_PRIVATE amxp_expr_match_regexp(amxp_expr_t *expr,
-                                         amxc_var_t *lvalue,
-                                         amxc_var_t *rvalue);
 
 bool AMXP_PRIVATE amxp_expr_compare(amxp_expr_t *expr,
                                     amxc_var_t *lvalue,

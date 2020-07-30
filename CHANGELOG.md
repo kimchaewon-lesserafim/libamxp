@@ -8,6 +8,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.3.5 - 2020-07-27(11:24:07 +0000)
+
+### Changes
+
+- Improves empty expression evaluation
+
+## Release 0.3.4 - 2020-07-24(11:16:09 +0000)
+
+### Changes
+
+- Refactor the use of regular expressions
+
+## Release 0.3.3 - 2020-07-22(18:27:42 +0000)
+
+### Changes
+
+- Adds RAW_VERSION to makefile.inc, VERSION must be X.Y.Z or X.Y.Z-HASH
+
+### Fixes 
+
+- Removes unused macros
+
+## Release 0.3.2 - 2020-07-17(19:01:18 +0000)
+
+### Changes
+
+- Expression fields (Paths ) can start with a dot '.'
+
+### Fixes
+
+- Fixes memory leak, when unloading
+- Fixes fortified compilation with musl
+
 ## Release 0.3.1 - 2020-07-13(05:20:18 +0000)
 
 ### Changes

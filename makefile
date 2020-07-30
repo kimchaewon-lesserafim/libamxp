@@ -32,7 +32,7 @@ CFLAGS += -Werror -Wall -Wextra \
           -Wformat=2 -Wno-unused-parameter -Wshadow \
           -Wwrite-strings -Wstrict-prototypes -Wold-style-definition \
           -Wredundant-decls -Wnested-externs -Wmissing-include-dirs \
-		  -Wpedantic \
+		  -Wpedantic -Wno-format-nonliteral \
           -fPIC --std=gnu11 -g3 -Wmissing-declarations  \
 		  $(addprefix -I ,$(INCDIRS)) -I$(OBJDIR) \
 		  -pthread

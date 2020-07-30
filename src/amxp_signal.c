@@ -205,6 +205,20 @@ static void amxp_slot_trigger(const amxp_slot_t * const slot,
     }
 }
 
+static void amxp_sigmngr_trigger_regexp(const amxp_signal_mngr_t * const sig_mngr,
+                                        const char *name,
+                                        const amxc_var_t * const data) {
+    amxc_llist_for_each(it, (&sig_mngr->regexp_slots)) {
+        regex_t regexp;
+        amxp_slot_t *slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
+        regcomp(&regexp, slot->regexp, REG_NOSUB | REG_EXTENDED);
+        if(regexec(&regexp, name, 0, NULL, 0) == 0) {
+            amxp_slot_trigger(slot, name, data);
+        }
+        regfree(&regexp);
+    }
+}
+
 amxp_signal_mngr_t *amxp_get_sigmngr(amxp_signal_mngr_t *sig_mngr) {
     return (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
 }
@@ -371,12 +385,7 @@ void amxp_sigmngr_trigger_signal(const amxp_signal_mngr_t * const sig_mngr,
     if(signal != NULL) {
         amxp_signal_trigger(signal, data);
     } else {
-        amxc_llist_for_each(it, (&sig_mngr->regexp_slots)) {
-            amxp_slot_t *slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
-            if(regexec(slot->regexp, name, 0, NULL, 0) == 0) {
-                amxp_slot_trigger(slot, name, data);
-            }
-        }
+        amxp_sigmngr_trigger_regexp(sig_mngr, name, data);
     }
 
 exit:
@@ -491,12 +500,7 @@ void amxp_signal_trigger(const amxp_signal_t * const signal,
         amxp_slot_trigger(slot, signal->name, data);
     }
 
-    amxc_llist_for_each(it, (&sig_mngr->regexp_slots)) {
-        amxp_slot_t *slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
-        if(regexec(slot->regexp, signal->name, 0, NULL, 0) == 0) {
-            amxp_slot_trigger(slot, signal->name, data);
-        }
-    }
+    amxp_sigmngr_trigger_regexp(sig_mngr, signal->name, data);
 
 exit:
     return;
@@ -589,11 +593,11 @@ AMXP_CONSTRUCTOR(101) static void amxp_signals_init(void) {
 }
 
 AMXP_DESTRUCTOR(101) static void amxp_signals_cleanup(void) {
+    amxp_sigmngr_clean(&amxp_sigmngr);
     if(amxp_sigctrl.sigpipe[0] != -1) {
         close(amxp_sigctrl.sigpipe[0]);
     }
     if(amxp_sigctrl.sigpipe[1] != -1) {
         close(amxp_sigctrl.sigpipe[1]);
     }
-    amxp_sigmngr_clean(&amxp_sigmngr);
 }

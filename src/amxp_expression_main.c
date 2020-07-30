@@ -98,6 +98,61 @@ int amxp_expr_printf(const char *format, ...) {
     return 0;
 }
 
+static bool amxp_expr_match_regexp(amxp_expr_t *expr,
+                                   amxc_var_t *lvalue,
+                                   amxc_var_t *rvalue) {
+    bool retval = false;
+    regex_t regexp;
+    char *regexp_str = NULL;
+    char *value_str = NULL;
+
+    regexp_str = amxc_var_dyncast(cstring_t, rvalue);
+    if(regexp_str == NULL) {
+        expr->status = amxp_expr_status_invalid_regexp;
+        goto exit;
+    }
+
+    value_str = amxc_var_dyncast(cstring_t, lvalue);
+    if(value_str == NULL) {
+        expr->status = amxp_expr_status_invalid_value;
+        goto exit;
+    }
+
+    printf("regexp = %s\n", regexp_str);
+    if(regcomp(&regexp, regexp_str, REG_EXTENDED) != 0) {
+        expr->status = amxp_expr_status_invalid_regexp;
+        goto exit;
+    }
+
+    if(regexec(&regexp, value_str, 0, NULL, 0) == 0) {
+        retval = true;
+    }
+
+    regfree(&regexp);
+
+exit:
+    free(regexp_str);
+    free(value_str);
+
+    return retval;
+}
+
+static bool amxp_expr_string_compare(amxc_var_t *lvalue,
+                                     amxc_var_t *rvalue,
+                                     amxp_expr_comp_t comperator) {
+    bool retval = false;
+    char *lstr = amxc_var_dyncast(cstring_t, lvalue);
+    char *rstr = amxc_var_dyncast(cstring_t, rvalue);
+    int length = strlen(rstr);
+    if(comperator == amxp_expr_comp_starts_with) {
+        retval = strncmp(lstr, rstr, length) == 0;
+    }
+
+    free(lstr);
+    free(rstr);
+    return retval;
+}
+
 bool amxp_expr_comperator(int result, amxp_expr_comp_t type) {
     bool retval = false;
     switch(type) {
@@ -125,44 +180,6 @@ bool amxp_expr_comperator(int result, amxp_expr_comp_t type) {
     return retval;
 }
 
-bool amxp_expr_match_regexp(amxp_expr_t *expr,
-                            amxc_var_t *lvalue,
-                            amxc_var_t *rvalue) {
-    bool retval = false;
-    regex_t regexp;
-    char *regexp_str = NULL;
-    char *value_str = NULL;
-
-    regexp_str = amxc_var_dyncast(cstring_t, rvalue);
-    if(regexp_str == NULL) {
-        expr->status = amxp_expr_status_invalid_regexp;
-        goto exit;
-    }
-
-    value_str = amxc_var_dyncast(cstring_t, lvalue);
-    if(value_str == NULL) {
-        expr->status = amxp_expr_status_invalid_value;
-        goto exit;
-    }
-
-    if(regcomp(&regexp, regexp_str, REG_EXTENDED) != 0) {
-        expr->status = amxp_expr_status_invalid_regexp;
-        goto exit;
-    }
-
-    if(regexec(&regexp, value_str, 0, NULL, 0) == 0) {
-        retval = true;
-    }
-
-    regfree(&regexp);
-
-exit:
-    free(regexp_str);
-    free(value_str);
-
-    return retval;
-}
-
 bool amxp_expr_compare(amxp_expr_t *expr,
                        amxc_var_t *lvalue,
                        amxc_var_t *rvalue,
@@ -173,6 +190,9 @@ bool amxp_expr_compare(amxp_expr_t *expr,
     switch(comperator) {
     case amxp_expr_comp_matches:
         retval = amxp_expr_match_regexp(expr, lvalue, rvalue);
+        break;
+    case amxp_expr_comp_starts_with:
+        retval = amxp_expr_string_compare(lvalue, rvalue, comperator);
         break;
     default: {
         int amxc_rv = amxc_var_compare(lvalue, rvalue, &result);
@@ -300,15 +320,17 @@ bool amxp_expr_evaluate(amxp_expr_t *expr,
     int length = 0;
     when_null(expr, exit);
 
+    expr->status = amxp_expr_status_ok;
     length = strlen(expr->expression);
+    if(length == 0) {
+        rv = true;
+        goto exit;
+    }
     amxc_rbuffer_write(&expr->rbuffer,
                        expr->expression,
                        length);
-    if((length == 0) ||
-       ( expr->expression[length - 1] != ';')) {
+    if(expr->expression[length - 1] != ';') {
         amxc_rbuffer_write(&expr->rbuffer, ";", 2);
-    } else {
-        amxc_rbuffer_write(&expr->rbuffer, "", 1);
     }
     expr->reader = amxp_expr_string_reader;
     expr->get_field = fn;
@@ -324,14 +346,14 @@ bool amxp_expr_evaluate(amxp_expr_t *expr,
         expr->result = false;
         expr->status = amxp_expr_status_syntax_error;
     }
-    if(status != NULL) {
-        *status = expr->status;
-    }
 
     amxc_rbuffer_clean(&expr->rbuffer);
     rv = expr->result;
 
 exit:
+    if((status != NULL) && (expr != NULL)) {
+        *status = expr->status;
+    }
     return rv;
 }
 
@@ -358,8 +380,13 @@ amxp_expr_status_t amxp_expr_get_field_var(AMXP_UNUSED amxp_expr_t *expr,
                                            void *priv) {
     amxp_expr_status_t status = amxp_expr_status_unknown_error;
     amxc_var_t *data = (amxc_var_t *) priv;
-    amxc_var_t *field = amxc_var_get_path(data, path, AMXC_VAR_FLAG_DEFAULT);
+    amxc_var_t *field = NULL;
 
+    if(path && (path[0] == '.')) {
+        field = amxc_var_get_path(data, path + 1, AMXC_VAR_FLAG_DEFAULT);
+    } else {
+        field = amxc_var_get_path(data, path, AMXC_VAR_FLAG_DEFAULT);
+    }
     if(amxc_var_copy(value, field) == 0) {
         status = amxp_expr_status_ok;
     }

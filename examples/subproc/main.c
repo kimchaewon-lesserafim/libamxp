@@ -65,7 +65,7 @@
 
 #include <event2/event.h>
 
-#include <amxc/amxc_variant.h>
+#include <amxc/amxc.h>
 #include <amxp/amxp_signal.h>
 #include <amxp/amxp_slot.h>
 #include <amxp/amxp_syssig.h>
@@ -116,7 +116,7 @@ int main(void) {
     if(amxp_subproc_new(&proc) != 0) {
         exit(1);
     }
-    amxp_slot_connect(amxp_subproc_get_sigmngr(proc), "stop", slot_proc_stop, NULL);
+    amxp_slot_connect(amxp_subproc_get_sigmngr(proc), "stop", NULL, slot_proc_stop, NULL);
 
     // allocate new eventloop
     base = event_base_new();
