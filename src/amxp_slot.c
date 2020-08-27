@@ -139,7 +139,7 @@ static int amxp_slot_connect_impl(amxp_signal_t *sig,
 
     slot = amxp_slot_find(sig, fn);
     if(slot != NULL) {
-        if((expression == NULL) && (slot->expression == NULL)) {
+        if((expression == NULL) && (slot->expression == NULL) && (priv == NULL)) {
             retval = 0;
             goto exit;
         }

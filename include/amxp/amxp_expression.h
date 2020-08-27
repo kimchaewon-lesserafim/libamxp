@@ -75,6 +75,7 @@ typedef enum _expr_status {
     amxp_expr_status_field_not_found,
     amxp_expr_status_invalid_regexp,
     amxp_expr_status_invalid_value,
+    amxp_expr_status_function_not_found,
 } amxp_expr_status_t;
 
 typedef ssize_t (*amxp_expr_reader_t) (amxp_expr_t *expr,
@@ -85,6 +86,13 @@ typedef  amxp_expr_status_t (*amxp_expr_get_field_t) (amxp_expr_t *expr,
                                                       amxc_var_t *value,
                                                       const char *path,
                                                       void *priv);
+
+typedef  amxp_expr_status_t (*amxp_expr_value_func_t) (amxp_expr_t *expr,
+                                                       amxc_var_t *args,
+                                                       amxc_var_t *ret);
+
+typedef  bool (*amxp_expr_bool_func_t) (amxp_expr_t *expr,
+                                        amxc_var_t *args);
 
 struct _amxp_expr {
     void *scanner;                   /**< Flex scanner */
@@ -97,6 +105,7 @@ struct _amxp_expr {
     amxp_expr_reader_t reader;       /**< Reader function */
 
     amxc_llist_t fields;             /**< internal use */
+    amxc_var_t *composite;           /**< internal use */
 
     amxp_expr_get_field_t get_field; /**< callback function */
     void *priv;
@@ -125,6 +134,12 @@ amxp_expr_status_t amxp_expr_get_field_var(amxp_expr_t *expr,
                                            amxc_var_t *value,
                                            const char *path,
                                            void *priv);
+
+int amxp_expr_add_value_fn(const char *fn_name,
+                           amxp_expr_value_func_t fn);
+
+int amxp_expr_add_bool_fn(const char *fn_name,
+                          amxp_expr_bool_func_t fn);
 
 #ifdef __cplusplus
 }

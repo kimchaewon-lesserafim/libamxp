@@ -92,7 +92,7 @@
                (YYSTYPE * yylval_param , UNUSED YYLTYPE* yylloc_param, yyscan_t yyscanner)
 %}
 
-%x MULTI_LINE_COMMENT SINGLE_LINE_COMMENT LONG_TEXT LONG_TEXT_SQ FUNC_RESOLVER
+%x MULTI_LINE_COMMENT SINGLE_LINE_COMMENT LONG_TEXT LONG_TEXT_SQ FIELD_PATH
 
 NEWLINE  \r?\n
 
@@ -143,6 +143,17 @@ NEWLINE  \r?\n
     .                { yymore(); }
 }
 
+"{"                                    { BEGIN(FIELD_PATH); }
+<FIELD_PATH>{
+    "*"              { yymore(); }
+    "}"              { yylval->cptr.txt = yytext;
+                       yylval->cptr.length = yyleng - 1;
+                       BEGIN(INITIAL);
+                       return FIELD;
+                     }
+    .                { yymore(); }
+}
+
 [ \t]                     { }
 [\n]                      { }
 
@@ -179,8 +190,14 @@ or                        { return LOR; }
 matches                   { yylval->integer = amxp_expr_comp_matches;
                             return COMPERATOR; 
                           }
-"starts\ with"            { yylval->integer = amxp_expr_comp_starts_with;
+starts[ \t]{1,}with              { yylval->integer = amxp_expr_comp_starts_with;
                             return COMPERATOR; 
+                          }
+in                        { yylval->integer = amxp_expr_comp_in;
+                            return COMPERATOR;
+                          }
+one_of                    { yylval->integer = 0;
+                            return ONE_OF;   
                           }
 
 true                      { yylval->boolean = true;
@@ -189,9 +206,6 @@ true                      { yylval->boolean = true;
 false                     { yylval->boolean = false;
                             return BOOL;
                           }
-
-"("                       { return OPENBRACKET; }
-")"                       { return CLOSEBRACKET; }
 
 [[:digit:]]+              { char *endptr = NULL;
                             yylval->integer = strtoll(yytext, &endptr, 0);
@@ -202,7 +216,7 @@ false                     { yylval->boolean = false;
                             return DIGIT; 
                           }
 
-\.?[a-zA-Z0-9\-_]+        { yylval->cptr.txt = yytext;
+[a-zA-Z0-9\-_]+           { yylval->cptr.txt = yytext;
                             yylval->cptr.length = yyleng;
                             return STRING;
                           }

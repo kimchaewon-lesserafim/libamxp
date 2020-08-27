@@ -1,0 +1,239 @@
+libamxp (0.4.2) unstable; urgency=medium
+
+  * set correct MAJOR number on libraries for internal builds
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 20 Aug 2020 12:39:45 +0000
+
+libamxp (0.4.1) unstable; urgency=medium
+
+  * Fixes issue #11 - segmentation fault in `amxp_sigmngr_trigger_signal`
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Sun, 16 Aug 2020 09:02:40 +0000
+
+libamxp (0.4.0) unstable; urgency=medium
+
+  * Adds bool functions support
+  * Adds value functions support
+  * Adda support for lists in expressions
+  * Adds in comperator
+  * Slots with different private data may connect
+  * Do not call functions when expression is being verified
+  * Solves most of the shift/reduce and reduce/reduce warnings
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 13 Aug 2020 10:53:53 +0000
+
+libamxp (0.3.6) unstable; urgency=medium
+
+  * Issue #8 - expression containing constants without comparison are invalid
+  * Update contributing guide
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 03 Aug 2020 06:17:14 +0000
+
+libamxp (0.3.5) unstable; urgency=medium
+
+  * Improves empty expression evaluation
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 27 Jul 2020 11:24:11 +0000
+
+libamxp (0.3.4) unstable; urgency=medium
+
+  * Refactor the use of regular expressions
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 24 Jul 2020 11:16:15 +0000
+
+libamxp (0.3.3) unstable; urgency=medium
+
+  * Adds RAW_VERSION to makefile.inc, VERSION must be X.Y.Z or X.Y.Z-HASH
+  * Removes unused macros
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Wed, 22 Jul 2020 18:27:46 +0000
+
+libamxp (0.3.2) unstable; urgency=medium
+
+  * Expression fields (Paths ) can start with a dot '.'
+  * Fixes memory leak, when unloading
+  * Fixes fortified compilation with musl
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Fri, 17 Jul 2020 19:01:23 +0000
+
+libamxp (0.3.1) unstable; urgency=medium
+
+  * Update makefiles for SAH legacy build systems
+  * Updates API documentation
+  * amxp main header file
+  * Reset timerval to 0 when no active timers available
+  * signal/slot documentation
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 13 Jul 2020 05:20:30 +0000
+
+libamxp (0.3.0) unstable; urgency=medium
+
+  * Expression parser support for long text between quotes 
+  * Adds support for expression filtering when connecting to named signals
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 06 Jul 2020 07:22:32 +0000
+
+libamxp (0.2.0) unstable; urgency=medium
+
+  * Logical expression parser and evaluator
+  * Logical expression evaluator status codes in enum
+  * Slot filtering uses logical expression evaluator instead of regexp filtering
+  * Uses std=gnu11 instead of std=gnu18 to support older toolchains and compilers
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Sun, 05 Jul 2020 15:03:17 +0000
+
+libamxp (0.1.15) unstable; urgency=medium
+
+  * Scrubs Component.* files
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Tue, 30 Jun 2020 07:48:10 +0000
+
+libamxp (0.1.14) unstable; urgency=medium
+
+  * Support for legacy SAH build system
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 29 Jun 2020 16:24:36 +0000
+
+libamxp (0.1.13) unstable; urgency=medium
+
+  * Timer implementation
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 29 Jun 2020 10:55:27 +0000
+
+libamxp (0.1.12) unstable; urgency=medium
+
+  * Install libraries into target specific output directory
+  * Copybara file
+
+ -- sah4009 <peter.deherdt@softathome.com>  Fri, 26 Jun 2020 16:58:10 +0000
+
+libamxp (0.1.11) unstable; urgency=medium
+
+  * Update license to BSD+patent
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 16 Jun 2020 10:50:55 +0000
+
+libamxp (0.1.10) unstable; urgency=medium
+
+  * Triggers filtered slots when signal has no data
+  * Unit test data collection for ELK
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 10 Jun 2020 06:15:26 +0000
+
+libamxp (0.1.9) unstable; urgency=medium
+
+  * Makes it possible to disable signal handling of a signal manager
+
+ -- sah4009 <peter.deherdt@softathome.com>  Thu, 28 May 2020 06:32:01 +0000
+
+libamxp (0.1.8) unstable; urgency=medium
+
+  * Regexp matching for slots uses extended regexps
+
+ -- sah4009 <peter.deherdt@softathome.com>  Wed, 27 May 2020 08:02:40 +0000
+
+libamxp (0.1.7) unstable; urgency=medium
+
+  * Trigger matching regexp slots when no signal with name is found
+
+ -- sah4009 <peter.deherdt@softathome.com>  Fri, 03 Apr 2020 16:39:43 +0000
+
+libamxp (0.1.6) unstable; urgency=medium
+
+  * Slot filtering using regular expressions
+  * Slot connect using regular expression
+  * API Documentation updated and extended
+
+ -- sah4009 <peter.deherdt@softathome.com>  Tue, 31 Mar 2020 08:31:50 +0000
+
+libamxp (0.1.5) unstable; urgency=medium
+
+  * Connect slots to signals using regular expression (Posix BRE)
+  * Trigger slots depending on filter on singal data (only composite variants)
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 25 Mar 2020 14:35:27 +0000
+
+libamxp (0.1.4) unstable; urgency=medium
+
+  * Make it possible to create signal managers on the stack
+
+ -- sah4009 <peter.deherdt@softathome.com>  Wed, 04 Mar 2020 11:38:47 +0000
+
+libamxp (0.1.3) unstable; urgency=medium
+
+  * DOC - doxygen documentation for signal and slots
+  * CI/CD - Support ELK reporting
+  * CI/CD - Documentation generation
+  * CI/CD - Push HTML scan build and coverage reports to HTTP server
+  * Subproc status and sigchild handling
+  * Fix reaping zombie processes using sigchld for complex multithreaded applications
+  * Fix include for Yocto compilation
+
+ -- sah4009 <peter.deherdt@softathome.com>  Sun, 01 Mar 2020 21:37:13 +0000
+
+libamxp (0.1.2) unstable; urgency=medium
+
+  * subproc_wait functions and synchronous start wrappers
+  * tests for subproc_wait and synchronous start wrappers
+  * makefile - add major version in so name
+  * exmaples
+
+ -- sah4009 <peter.deherdt@softathome.com>  Mon, 24 Feb 2020 19:48:18 +0000
+
+libamxp (0.1.1) unstable; urgency=medium
+
+  * .gitignore - ignores core file from tests
+  * .gitlab-ci - use templates 
+  * makefile -Wl,-soname in linking, no version in soname
+
+ -- sah4009 <peter.deherdt@softathome.com>  Mon, 24 Feb 2020 10:43:59 +0000
+
+libamxp (0.1.0) unstable; urgency=medium
+
+  * Compiler error when building with yocto - use <sys/wait.h> instead of <wait.h>
+  * Test coverage - more tests added
+  * README.md is updated
+  * Signal/slots - opaque handle cna be passed as private data to slots
+  * Example applications updated 
+  * Function `amxp_sigmnr_find_signal`
+  * Function `amxp_signal_has_slots`
+
+ -- sah4009 <peter.deherdt@softathome.com>  Tue, 18 Feb 2020 10:47:20 +0000
+
+libamxp (0.0.5) unstable; urgency=medium
+
+  * Fixes symbolic link in debian package
+  * Fixes makefiles for archlinux pkgbuild support
+
+ -- sah4009 <peter.deherdt@softathome.com>  Tue, 21 Jan 2020 08:19:23 +0000
+
+libamxp (0.0.4) unstable; urgency=medium
+
+  * Adds sub-process launcher and observer (child processes)
+  * Header file include clean-up
+  * System signals available through amxp signal/slot mechanism
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Thu, 09 Jan 2020 09:45:36 +0000
+
+libamxp (0.0.3) unstable; urgency=medium
+
+  * signal improvements and refactoring
+  * Make amxp_slot_t type private
+  * Removed dependency to amxj
+  * Use queue to asynchronous trigger signals (emit)
+  * Add  (all) signal, make it possible to connect to all
+
+ -- sah4009 <peter.deherdt@softathome.com>  Sun, 24 Nov 2019 20:35:06 +0000
+
+libamxp (0.0.2) unstable; urgency=medium
+
+  * Debian package generation
+
+ -- sah4009 <peter.deherdt@softathome.com>  Fri, 25 Oct 2019 17:24:33 +0000
+
+libamxp (0.0.1) unstable; urgency=medium
+
+  * observer pattern - signal & slot
+
+ -- DE HERDT peter <peter.deherdt@softathome.com>  Sat, 19 Oct 2019 16:29:17 +0100
+ 

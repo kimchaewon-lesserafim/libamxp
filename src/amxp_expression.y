@@ -66,6 +66,7 @@
 
 %{
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include <sys/types.h>
 #include <dlfcn.h>
@@ -82,7 +83,6 @@
   int64_t integer;
   amxp_txt_t cptr;
   bool boolean;
-  amxc_var_t value;
   amxc_var_t *ptrval;
   amxc_string_t *ptrstr;
 }
@@ -92,18 +92,19 @@
 
 %token <cptr>    STRING
 %token <cptr>    TEXT
+%token <cptr>    FIELD
 %token <boolean> BOOL
 %token <integer> DIGIT
 
 %token <integer> COMPERATOR
-%token OPENBRACKET CLOSEBRACKET
+%token <integer> ONE_OF
 
 %type <boolean> stream
-%type <value>   value
-%type <ptrval>  field oneof
-%type <boolean> expr conditional_expr fields
-%type <boolean> logical_or_expr logical_and_expr primary compare
+%type <ptrval>  value list_end
+%type <boolean> expr conditional_expr
+%type <boolean> logical_or_expr logical_and_expr primary boolean 
 %type <ptrstr>  path
+%type <cptr>    function_header
 
 %left LAND LOR LNOT
 
@@ -133,6 +134,8 @@
 
     #define scanner x->scanner
     #define parser_ctx ((amxp_expr_t *)yyget_extra(ctx))
+    #define NOOP
+
 %}
 
 %start stream
@@ -167,42 +170,17 @@ logical_and_expr
     ;
 
 primary
-    : compare
-    | OPENBRACKET expr CLOSEBRACKET {
+    : '(' expr ')' {
         $$ = $2;
       }
-    | BOOL 
     | LNOT primary {
         $$ = !($2);
       }
-    | fields
-    ;
-
-compare
-    : value COMPERATOR value {
-        $$ = amxp_expr_compare(parser_ctx, &$1, &$3, $2);
-        amxc_var_clean(&$1);
-        amxc_var_clean(&$3);
+    | boolean 
+    | boolean primary {
+        $$ = $1 && $2;
       }
-    | value COMPERATOR field {
-        if (amxc_var_is_null($3)) {
-          $$ = false;
-        } else {
-          $$ = amxp_expr_compare(parser_ctx, &$1, $3, $2);
-        }
-        amxc_var_clean(&$1);
-        amxc_var_delete(&$3);
-      }
-    | field COMPERATOR value {
-        if (amxc_var_is_null($1)) {
-          $$ = false;
-        } else {
-          $$ = amxp_expr_compare(parser_ctx, $1, &$3, $2);
-        }
-        amxc_var_clean(&$3);
-        amxc_var_delete(&$1);
-      }
-    | field COMPERATOR field {
+    | value COMPERATOR value {
         if (amxc_var_is_null($1) || amxc_var_is_null($3)) {
           $$ = false;
         } else {
@@ -210,6 +188,34 @@ compare
         }
         amxc_var_delete(&$1);
         amxc_var_delete(&$3);
+      }
+    | function_header '(' list_values ')' {
+        amxc_var_t *args = parser_ctx->composite;
+        if (args->lit.llist != NULL) {
+          parser_ctx->composite = amxc_container_of(args->lit.llist, amxc_var_t, data);
+        } else {
+          parser_ctx->composite = NULL;
+        }
+        amxc_llist_it_take(&args->lit);
+        $$ = amxp_expr_call_bool_func(parser_ctx, $1.txt, args);
+        amxc_var_delete(&args);
+      }
+    ;
+
+boolean
+    : BOOL
+    | path {
+        amxp_expr_status_t status = amxp_expr_status_ok;
+        amxc_var_t temp;
+        amxc_var_init(&temp);
+        status = amxp_expr_get_field(parser_ctx, &temp, amxc_string_get($1,0));
+        $$ = false;
+        if (status == amxp_expr_status_ok &&
+            amxc_var_type_of(&temp) == AMXC_VAR_ID_BOOL) {
+          $$ = amxc_var_constcast(bool, &temp);
+        }
+        amxc_var_clean(&temp);
+        amxc_string_delete(&$1);
       }
     ;
 
@@ -220,79 +226,123 @@ value
         amxc_string_init(&txt, 0);
         amxc_string_push_buffer(&txt, $1.txt, $1.length + 1);
         amxc_string_trim(&txt, NULL);
-        amxc_var_init(&$$); 
-        amxc_var_set(cstring_t, &$$, amxc_string_take_buffer(&txt)); 
+        amxc_var_new(&$$); 
+        amxc_var_set(cstring_t, $$, amxc_string_take_buffer(&txt));
+        amxc_llist_append(&parser_ctx->fields, &$$->lit);
       }
     | DIGIT { 
-        amxc_var_init(&$$);
-        amxc_var_set(int64_t, &$$, $1);
+        amxc_var_new(&$$);
+        amxc_var_set(int64_t, $$, $1);
+        amxc_llist_append(&parser_ctx->fields, &$$->lit);
       }
     | BOOL { 
-        amxc_var_init(&$$);
-        amxc_var_set(bool, &$$, $1);
-      }
-    ;
-
-field
-    : path {
         amxc_var_new(&$$);
-        amxp_expr_get_field(parser_ctx, $$, amxc_string_get($1,0));
+        amxc_var_set(bool, $$, $1);
         amxc_llist_append(&parser_ctx->fields, &$$->lit);
+      }
+    | path {
+        amxp_expr_status_t status = amxp_expr_status_ok;
+        amxc_var_new(&$$);
+        status = amxp_expr_get_field(parser_ctx, $$, amxc_string_get($1,0));
+        if (status == amxp_expr_status_ok) {
+          amxc_llist_append(&parser_ctx->fields, &$$->lit);
+        } else {
+          amxc_var_delete(&$$);
+        }
         amxc_string_delete(&$1);
       }
-    | OPENBRACKET oneof CLOSEBRACKET {
-        if (!amxc_var_is_null($2)) {
-          parser_ctx->status = 0;
-          amxc_string_clean(&parser_ctx->msg);
+    | list_start list_values list_end {
+        $$ = $3;
+      }
+    | function_header '(' list_values ')' {
+        amxc_var_t *args = parser_ctx->composite;
+        amxc_var_new(&$$);
+        if (args->lit.llist != NULL) {
+          parser_ctx->composite = amxc_container_of(args->lit.llist, amxc_var_t, data);
+        } else {
+          parser_ctx->composite = NULL;
         }
-        $$ = $2;
-        amxc_llist_append(&parser_ctx->fields, &$$->lit);
+        amxc_llist_it_take(&args->lit);
+        amxp_expr_call_value_func(parser_ctx, $1.txt, args, $$);
+        amxc_var_delete(&args);
       }
     ;
 
-oneof
-    : oneof LOR field  {
-        if (amxc_var_is_null($1)) {
-          $$ = $3;
-          amxc_var_delete(&$1);
+function_header
+    : STRING {
+        $1.txt[$1.length] = 0;
+        amxc_var_t *temp = parser_ctx->composite;
+        amxc_var_new(&parser_ctx->composite);
+        amxc_var_set_type(parser_ctx->composite, AMXC_VAR_ID_LIST);
+        if (temp != NULL) {
+          amxc_llist_append(&temp->data.vl, &parser_ctx->composite->lit);
         } else {
-          $$ = $1;
-          amxc_var_delete(&$3);
+          amxc_llist_append(&parser_ctx->fields, &parser_ctx->composite->lit);
         }
-      }
-    | field {
         $$ = $1;
       }
     ;
 
-fields
-    : field fields {
-        if (amxc_var_is_null($1)) {
-          $$ = false;
+list_start
+    : '[' {
+        amxc_var_t *temp = parser_ctx->composite;
+        amxc_var_new(&parser_ctx->composite);
+        amxc_var_set_type(parser_ctx->composite, AMXC_VAR_ID_LIST);
+        if (temp != NULL) {
+          amxc_llist_append(&temp->data.vl, &parser_ctx->composite->lit);
         } else {
-          $$ = amxc_var_dyncast(bool, $1) && $2;
+          amxc_llist_append(&parser_ctx->fields, &parser_ctx->composite->lit);
         }
-        amxc_var_delete(&$1);
       }
-    | field {
-        if (amxc_var_is_null($1)) {
-          $$ = false;
-        } else {
-          $$ = amxc_var_dyncast(bool, $1);
+    ;
+
+list_values: 
+    | list_values ',' value {
+        if ($3 != NULL) {
+          amxc_llist_append(&parser_ctx->composite->data.vl, (&$3->lit));
         }
-        amxc_var_delete(&$1);
+      }
+    | value {
+        if ($1 != NULL) {
+          amxc_llist_append(&parser_ctx->composite->data.vl, (&$1->lit));
+        }
+      }
+    ;
+  
+list_end
+    : ']' {
+        $$ = parser_ctx->composite;
+        if ($$->lit.llist != NULL) {
+          parser_ctx->composite = amxc_container_of($$->lit.llist, amxc_var_t, data);
+        } else {
+          parser_ctx->composite = NULL;
+        }
       }
     ;
 
 path
-  : path STRING  {
-      $2.txt[$2.length] = 0;
-      amxc_string_appendf($1, "%s", $2.txt);
+  : path '.' STRING  {
+      $3.txt[$3.length] = 0;
+      amxc_string_appendf($1, ".%s", $3.txt);
     }
-  | path DIGIT {
-      amxc_string_appendf($1, "%" PRId64, $2);
+  | path '.' DIGIT {
+      amxc_string_appendf($1, ".%" PRId64, $3);
     }
   | STRING {
+      amxc_string_new(&$$,0);
+      $1.txt[$1.length] = 0;
+      amxc_string_appendf($$, "%s", $1.txt);
+    }
+  | '.' STRING {
+      amxc_string_new(&$$,0);
+      $2.txt[$2.length] = 0;
+      amxc_string_appendf($$, ".%s", $2.txt);
+    }
+  | '.' DIGIT {
+      amxc_string_new(&$$,0);
+      amxc_string_appendf($$, ".%" PRId64, $2);
+    }
+  | FIELD {
       amxc_string_new(&$$,0);
       $1.txt[$1.length] = 0;
       amxc_string_appendf($$, "%s", $1.txt);

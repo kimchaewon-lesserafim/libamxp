@@ -73,6 +73,31 @@
 #include "amxp_expr_priv.h"
 #include "amxp_expr.tab.h"
 
+typedef struct _amxp_expr_vfunc {
+    amxc_htable_it_t hit;
+    amxp_expr_value_func_t fn;
+} amxp_expr_vfunc_t;
+
+typedef struct _amxp_expr_bfunc {
+    amxc_htable_it_t hit;
+    amxp_expr_bool_func_t fn;
+} amxp_expr_bfunc_t;
+
+static amxc_htable_t value_funcs;
+static amxc_htable_t bool_funcs;
+
+static void amxp_expr_vfunc_hit_free(AMXP_UNUSED const char *key,
+                                     amxc_htable_it_t *it) {
+    amxp_expr_vfunc_t *vfn = amxc_htable_it_get_data(it, amxp_expr_vfunc_t, hit);
+    free(vfn);
+}
+
+static void amxp_expr_bfunc_hit_free(AMXP_UNUSED const char *key,
+                                     amxc_htable_it_t *it) {
+    amxp_expr_bfunc_t *bfn = amxc_htable_it_get_data(it, amxp_expr_bfunc_t, hit);
+    free(bfn);
+}
+
 static ssize_t amxp_expr_string_reader(amxp_expr_t *expr,
                                        void *buf,
                                        size_t max_size) {
@@ -81,21 +106,6 @@ static ssize_t amxp_expr_string_reader(amxp_expr_t *expr,
     errno = 0;
 
     return result;
-}
-
-void amxp_expr_msg(amxp_expr_t *expr, const char *format, ...) {
-    va_list args;
-    va_start(args, format);
-    amxc_string_vsetf(&expr->msg, format, args);
-    va_end(args);
-}
-
-int amxp_expr_printf(const char *format, ...) {
-    va_list args;
-    va_start(args, format);
-    vfprintf(stderr, format, args);
-    va_end(args);
-    return 0;
 }
 
 static bool amxp_expr_match_regexp(amxp_expr_t *expr,
@@ -118,7 +128,6 @@ static bool amxp_expr_match_regexp(amxp_expr_t *expr,
         goto exit;
     }
 
-    printf("regexp = %s\n", regexp_str);
     if(regcomp(&regexp, regexp_str, REG_EXTENDED) != 0) {
         expr->status = amxp_expr_status_invalid_regexp;
         goto exit;
@@ -139,21 +148,97 @@ exit:
 
 static bool amxp_expr_string_compare(amxc_var_t *lvalue,
                                      amxc_var_t *rvalue,
-                                     amxp_expr_comp_t comperator) {
+                                     AMXP_UNUSED amxp_expr_comp_t comperator) {
     bool retval = false;
     char *lstr = amxc_var_dyncast(cstring_t, lvalue);
     char *rstr = amxc_var_dyncast(cstring_t, rvalue);
     int length = strlen(rstr);
-    if(comperator == amxp_expr_comp_starts_with) {
-        retval = strncmp(lstr, rstr, length) == 0;
-    }
-
+    retval = strncmp(lstr, rstr, length) == 0;
     free(lstr);
     free(rstr);
     return retval;
 }
 
-bool amxp_expr_comperator(int result, amxp_expr_comp_t type) {
+static bool amxp_expr_in_list(amxc_var_t *lvalue,
+                              amxc_var_t *rvalue) {
+    const amxc_llist_t *list = amxc_var_constcast(amxc_llist_t, rvalue);
+    int result = 0;
+    bool retval = false;
+
+    amxc_llist_for_each(it, list) {
+        amxc_var_t *item = amxc_var_from_llist_it(it);
+        int amxc_rv = amxc_var_compare(lvalue, item, &result);
+        if((amxc_rv == 0) && (result == 0)) {
+            retval = true;
+            break;
+        }
+    }
+
+    return retval;
+}
+
+static bool amxp_expr_in_string(amxc_var_t *lvalue,
+                                amxc_var_t *rvalue) {
+    const char *string = amxc_var_constcast(cstring_t, rvalue);
+    int rlength = strlen(string);
+    char *lstr = amxc_var_dyncast(cstring_t, lvalue);
+    int llength = strlen(lstr);
+    bool retval = false;
+
+    if(llength <= rlength) {
+        for(int i = 0; i <= rlength - llength; i++) {
+            if(strncmp(lstr, string + i, llength) == 0) {
+                retval = true;
+                break;
+            }
+        }
+    }
+
+    free(lstr);
+    return retval;
+}
+
+static bool amxp_expr_is_simple_type(amxc_var_t *value) {
+    int type = amxc_var_type_of(value);
+    return !(type == AMXC_VAR_ID_HTABLE || type == AMXC_VAR_ID_LIST);
+}
+
+static bool amxp_expr_are_simple_types(amxc_var_t *lvalue,
+                                       amxc_var_t *rvalue) {
+    return (amxp_expr_is_simple_type(lvalue) &&
+            amxp_expr_is_simple_type(rvalue));
+}
+
+static bool amxp_expr_in(amxp_expr_t *expr,
+                         amxc_var_t *lvalue,
+                         amxc_var_t *rvalue) {
+    int rtype = amxc_var_type_of(rvalue);
+    bool retval = false;
+
+    if(!amxp_expr_is_simple_type(lvalue)) {
+        expr->status = amxp_expr_status_invalid_value;
+        goto exit;
+    }
+
+    switch(rtype) {
+    case AMXC_VAR_ID_LIST:
+        retval = amxp_expr_in_list(lvalue, rvalue);
+        break;
+    case AMXC_VAR_ID_CSTRING:
+    case AMXC_VAR_ID_SSV_STRING:
+    case AMXC_VAR_ID_CSV_STRING:
+        retval = amxp_expr_in_string(lvalue, rvalue);
+        break;
+    default:
+        expr->status = amxp_expr_status_invalid_value;
+        break;
+    }
+
+exit:
+    return retval;
+}
+
+static bool amxp_expr_comperator(int result, amxp_expr_comp_t type) {
     bool retval = false;
     switch(type) {
     case amxp_expr_comp_equal:
@@ -180,12 +265,79 @@ bool amxp_expr_comperator(int result, amxp_expr_comp_t type) {
     return retval;
 }
 
+static amxp_expr_status_t _value_first_of(AMXP_UNUSED amxp_expr_t *expr,
+                                          amxc_var_t *args,
+                                          amxc_var_t *ret) {
+    amxp_expr_status_t status = amxp_expr_status_invalid_value;
+    amxc_var_t *data = NULL;
+    amxc_llist_for_each(it, (&args->data.vl)) {
+        data = amxc_var_from_llist_it(it);
+        if(!amxc_var_is_null(data)) {
+            break;
+        }
+        data = NULL;
+    }
+
+    when_null(data, exit);
+    amxc_var_copy(ret, data);
+
+    status = amxp_expr_status_ok;
+
+exit:
+    return status;
+}
+
+static bool _bool_is_empty(AMXP_UNUSED amxp_expr_t *expr,
+                           amxc_var_t *args) {
+    bool retval = false;
+    amxc_llist_it_t *it = amxc_llist_get_first(&args->data.vl);
+    amxc_var_t *data = amxc_var_from_llist_it(it);
+
+    if(amxc_var_is_null(data)) {
+        retval = true;
+    }
+
+    if((amxc_var_type_of(data) == AMXC_VAR_ID_LIST) &&
+       amxc_llist_is_empty(&data->data.vl)) {
+        retval = true;
+    }
+
+    if((amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE) &&
+       amxc_htable_is_empty(&data->data.vm)) {
+        retval = true;
+    }
+
+    return retval;
+}
+
+void amxp_expr_msg(amxp_expr_t *expr, const char *format, ...) {
+    va_list args;
+    va_start(args, format);
+    amxc_string_vsetf(&expr->msg, format, args);
+    va_end(args);
+}
+
+int amxp_expr_printf(const char *format, ...) {
+    va_list args;
+    va_start(args, format);
+    vfprintf(stderr, format, args);
+    va_end(args);
+    return 0;
+}
+
 bool amxp_expr_compare(amxp_expr_t *expr,
                        amxc_var_t *lvalue,
                        amxc_var_t *rvalue,
                        amxp_expr_comp_t comperator) {
     int result = 0;
     bool retval = false;
+
+    if(comperator != amxp_expr_comp_in) {
+        if(!amxp_expr_are_simple_types(lvalue, rvalue)) {
+            expr->status = amxp_expr_status_invalid_value;
+            goto exit;
+        }
+    }
 
     switch(comperator) {
     case amxp_expr_comp_matches:
@@ -194,21 +346,59 @@ bool amxp_expr_compare(amxp_expr_t *expr,
     case amxp_expr_comp_starts_with:
         retval = amxp_expr_string_compare(lvalue, rvalue, comperator);
         break;
-    default: {
-        int amxc_rv = amxc_var_compare(lvalue, rvalue, &result);
-        if(amxc_rv == 0) {
-            retval = amxp_expr_comperator(result, comperator);
-        } else {
-            expr->status = amxp_expr_status_unknown_error;
-        }
-    }
-    break;
+    case amxp_expr_comp_in:
+        retval = amxp_expr_in(expr, lvalue, rvalue);
+        break;
+    default:
+        amxc_var_compare(lvalue, rvalue, &result);
+        retval = amxp_expr_comperator(result, comperator);
+        break;
     }
 
     if(expr->verify) {
         retval = true;
     }
 
+exit:
+    return retval;
+}
+
+amxp_expr_status_t amxp_expr_call_value_func(amxp_expr_t *expr,
+                                             const char *func,
+                                             amxc_var_t *args,
+                                             amxc_var_t *ret) {
+    amxc_htable_it_t *it = amxc_htable_get(&value_funcs, func);
+    amxp_expr_vfunc_t *fn = amxc_htable_it_get_data(it, amxp_expr_vfunc_t, hit);
+
+    expr->status = amxp_expr_status_function_not_found;
+    when_null(it, exit);
+    if(expr->verify) {
+        expr->status = amxp_expr_status_ok;
+    } else {
+        expr->status = fn->fn(expr, args, ret);
+    }
+
+exit:
+    return expr->status;
+}
+
+bool amxp_expr_call_bool_func(amxp_expr_t *expr,
+                              const char *func,
+                              amxc_var_t *args) {
+    int retval = false;
+    amxc_htable_it_t *it = amxc_htable_get(&bool_funcs, func);
+    amxp_expr_bfunc_t *fn = amxc_htable_it_get_data(it, amxp_expr_bfunc_t, hit);
+
+    expr->status = amxp_expr_status_function_not_found;
+    when_null(it, exit);
+    expr->status = amxp_expr_status_ok;
+    if(expr->verify) {
+        retval = true;
+    } else {
+        retval = fn->fn(expr, args);
+    }
+
+exit:
     return retval;
 }
 
@@ -284,6 +474,7 @@ amxp_expr_status_t amxp_expr_init(amxp_expr_t *expr,
     amxc_string_init(&expr->msg, 0);
     amxc_llist_init(&expr->fields);
 
+    expr->composite = NULL;
     expr->status = 0;
     expr->verify = true;
     amxp_expr_eval(expr, &retval);
@@ -392,4 +583,46 @@ amxp_expr_status_t amxp_expr_get_field_var(AMXP_UNUSED amxp_expr_t *expr,
     }
 
     return status;
+}
+
+int amxp_expr_add_value_fn(const char *fn_name,
+                           amxp_expr_value_func_t fn) {
+    int retval = -1;
+    amxp_expr_vfunc_t *vfn = NULL;
+
+    when_true(amxc_htable_contains(&value_funcs, fn_name), exit);
+    vfn = calloc(1, sizeof(amxp_expr_vfunc_t));
+    when_null(vfn, exit);
+    vfn->fn = fn;
+    amxc_htable_insert(&value_funcs, fn_name, &vfn->hit);
+
+exit:
+    return retval;
+}
+
+int amxp_expr_add_bool_fn(const char *fn_name,
+                          amxp_expr_bool_func_t fn) {
+    int retval = -1;
+    amxp_expr_bfunc_t *bfn = NULL;
+
+    when_true(amxc_htable_contains(&bool_funcs, fn_name), exit);
+    bfn = calloc(1, sizeof(amxp_expr_bfunc_t));
+    when_null(bfn, exit);
+    bfn->fn = fn;
+    amxc_htable_insert(&bool_funcs, fn_name, &bfn->hit);
+
+exit:
+    return retval;
+}
+
+AMXP_CONSTRUCTOR(101) static void amxp_expr_functions_init(void) {
+    amxc_htable_init(&value_funcs, 5);
+    amxc_htable_init(&bool_funcs, 5);
+    amxp_expr_add_value_fn("first_existing", _value_first_of);
+    amxp_expr_add_bool_fn("is_empty", _bool_is_empty);
+}
+
+AMXP_DESTRUCTOR(101) static void amxp_expr_functions_cleanup(void) {
+    amxc_htable_clean(&value_funcs, amxp_expr_vfunc_hit_free);
+    amxc_htable_clean(&bool_funcs, amxp_expr_bfunc_hit_free);
 }

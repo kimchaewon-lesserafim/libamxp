@@ -385,7 +385,7 @@ void amxp_sigmngr_trigger_signal(const amxp_signal_mngr_t * const sig_mngr,
     if(signal != NULL) {
         amxp_signal_trigger(signal, data);
     } else {
-        amxp_sigmngr_trigger_regexp(sig_mngr, name, data);
+        amxp_sigmngr_trigger_regexp(mngr, name, data);
     }
 
 exit:
@@ -441,14 +441,14 @@ int amxp_signal_new(amxp_signal_mngr_t *sig_mngr,
     when_not_null(hit, exit);
 
     *signal = calloc(1, sizeof(amxp_signal_t));
-    (*signal)->name = name;
     (*signal)->mngr = sig_mngr;
 
     amxc_htable_it_init(&(*signal)->hit);
     amxc_llist_init(&(*signal)->slots);
     when_failed(amxc_htable_insert(&sig_mngr->signals,
-                                   (*signal)->name,
+                                   name,
                                    &(*signal)->hit), exit);
+    (*signal)->name = amxc_htable_it_get_key(&(*signal)->hit);
 
     amxc_llist_for_each(it, (&amxp_sigctrl.sigall->slots)) {
         amxp_slot_t *slot = amxc_llist_it_get_data(it, amxp_slot_t, it);

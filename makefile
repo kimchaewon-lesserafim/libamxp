@@ -27,6 +27,9 @@ OBJECTS += $(addprefix $(OBJDIR)/,$(notdir $(VARIANTS:.c=.o)))
 OBJECTS += $(OBJDIR)/lex.amxp_expr.o \
            $(OBJDIR)/amxp_expr.tab.o \
 
+FLEX_BISON = $(OBJDIR)/lex.amxp_expr.c \
+             $(OBJDIR)/amxp_expr.tab.c
+
 # compilation and linking flags
 CFLAGS += -Werror -Wall -Wextra \
           -Wformat=2 -Wno-unused-parameter -Wshadow \
@@ -64,23 +67,21 @@ endef
 # targets
 all: $(TARGET_SO) $(TARGET_A)
 
-$(TARGET_SO): $(OBJECTS)
+$(TARGET_SO): $(FLEX_BISON) $(OBJECTS)
 	$(CC) -Wl,-soname,$(TARGET)-$(VMAJOR).so -o $@ $(OBJECTS) $(LDFLAGS)
 
-$(TARGET_A): $(OBJECTS)
+$(TARGET_A): $(FLEX_BISON) $(OBJECTS)
 	$(AR) rcs $(@) $^
 
 -include $(OBJECTS:.o=.d)
 
-$(OBJDIR)/lex.amxp_expr.o $(OBJDIR)/lex.amxp_expr.c: $(OBJDIR)/amxp_expr.tab.h src/amxp_expression.l | $(OBJDIR)/
-	flex --header-file=$(OBJDIR)/amxp_expr_flex.h -o $(OBJDIR)/lex.amxp_expr.c src/amxp_expression.l
-	$(CC) $(CFLAGS) -Wno-sign-compare -c -o $(OBJDIR)/lex.amxp_expr.o $(OBJDIR)/lex.amxp_expr.c
+$(OBJDIR)/lex.amxp_expr.c: $(SRCDIR)/amxp_expression.l | $(OBJDIR)/
+	flex --header-file=$(OBJDIR)/amxp_expr_flex.h -o $@ $<
 
-$(OBJDIR)/amxp_expr.tab.o $(OBJDIR)/amxp_expr.tab.c $(OBJDIR)/amxp_expr.tab.h: src/amxp_expression.y | $(OBJDIR)/
-	bison -d --verbose -o $(OBJDIR)/amxp_expr.tab.c src/amxp_expression.y
-	$(CC) $(CFLAGS) -c -o $(OBJDIR)/amxp_expr.tab.o $(OBJDIR)/amxp_expr.tab.c
+$(OBJDIR)/amxp_expr.tab.c: $(SRCDIR)/amxp_expression.y | $(OBJDIR)/
+	bison -d --verbose -o $@ $<
 
-$(OBJDIR)/%.o: $(SRCDIR)/%.c $(OBJDIR)/amxp_expr.tab.h | $(OBJDIR)/
+$(OBJDIR)/%.o: $(SRCDIR)/%.c  | $(OBJDIR)/
 	$(CC) $(CFLAGS) -c -o $@ $<
 	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
 

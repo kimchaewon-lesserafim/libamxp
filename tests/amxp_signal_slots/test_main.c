@@ -94,6 +94,7 @@ int main(void) {
         cmocka_unit_test(test_slot_disconnect_priv),
         cmocka_unit_test(test_does_not_crash_with_rogue_signal),
         cmocka_unit_test(test_sigmngr_disable),
+        cmocka_unit_test(test_sigmngr_trigger_unknown_signal_should_not_segfault),
 
         cmocka_unit_test(test_signal_slot_verify_cleanup), // must be last
     };

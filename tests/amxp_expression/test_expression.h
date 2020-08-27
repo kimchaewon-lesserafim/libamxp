@@ -66,11 +66,14 @@ void test_can_evaluate_expression(void **state);
 void test_precedence_is_respected(void **state);
 void test_comperators_are_correct(void **state);
 void test_invalid_syntax(void **state);
+void test_invalid_value_types(void **state);
 void test_can_fetch_fields(void **state);
 void test_invalid_field_names(void **state);
 void test_can_use_custom_field_fetcher(void **state);
 void test_api_arguments_validation(void **state);
-void test_selects_first_in_one_of_value(void **state);
+void test_selects_first_in_first_existing(void **state);
 void test_fails_with_invalid_regexp(void **state);
+void test_is_empty_function(void **state);
+void test_is_empty_function_with_var(void **state);
 
 #endif // __TEST_EXPRESSION_H__

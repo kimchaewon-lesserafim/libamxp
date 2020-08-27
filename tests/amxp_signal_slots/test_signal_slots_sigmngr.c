@@ -700,3 +700,7 @@ void test_sigmngr_disable(UNUSED void **state) {
     assert_int_equal(amxp_sigmngr_delete(&local_sigmngr), 0);
     assert_ptr_equal(local_sigmngr, NULL);
 }
+
+void test_sigmngr_trigger_unknown_signal_should_not_segfault(UNUSED void **state) {
+    amxp_sigmngr_trigger_signal(NULL, "NotExisiting", NULL);
+}

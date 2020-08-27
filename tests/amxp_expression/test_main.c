@@ -72,12 +72,15 @@ int main(void) {
         cmocka_unit_test(test_precedence_is_respected),
         cmocka_unit_test(test_comperators_are_correct),
         cmocka_unit_test(test_invalid_syntax),
+        cmocka_unit_test(test_invalid_value_types),
         cmocka_unit_test(test_can_fetch_fields),
         cmocka_unit_test(test_invalid_field_names),
         cmocka_unit_test(test_can_use_custom_field_fetcher),
         cmocka_unit_test(test_api_arguments_validation),
-        cmocka_unit_test(test_selects_first_in_one_of_value),
+        cmocka_unit_test(test_selects_first_in_first_existing),
         cmocka_unit_test(test_fails_with_invalid_regexp),
+        cmocka_unit_test(test_is_empty_function),
+        cmocka_unit_test(test_is_empty_function_with_var),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

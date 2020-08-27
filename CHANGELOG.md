@@ -8,6 +8,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.4.2 - 2020-08-20(12:39:41 +0000)
+
+### Fixes
+
+- set correct MAJOR number on libraries for internal builds
+
+## Release 0.4.1 - 2020-08-16(09:02:34 +0000)
+
+### Fixes
+
+- Fixes issue #11 - segmentation fault in `amxp_sigmngr_trigger_signal`
+
+## Release 0.4.0 - 2020-08-13(10:53:46 +0000)
+
+### New
+
+- Adds bool functions support
+- Adds value functions support
+- Adda support for lists in expressions
+- Adds in comperator
+
+### Changes
+
+- Slots with different private data may connect
+
+### Fixes
+
+- Do not call functions when expression is being verified
+- Solves most of the shift/reduce and reduce/reduce warnings
+
 ## Release 0.3.6 - 2020-08-03(06:17:09 +0000)
 
 ### Fixes
