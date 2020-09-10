@@ -1,3 +1,9 @@
+libamxp (0.4.5) unstable; urgency=medium
+
+  * Fixes parallel building
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 17 Sep 2020 13:17:54 +0000
+
 libamxp (0.4.4) unstable; urgency=medium
 
 ### Fixes

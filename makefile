@@ -81,13 +81,15 @@ $(TARGET_A): $(FLEX_BISON) $(OBJECTS)
 
 -include $(OBJECTS:.o=.d)
 
-$(OBJDIR)/lex.amxp_expr.c: $(SRCDIR)/amxp_expression.l | $(OBJDIR)/
-	flex --header-file=$(OBJDIR)/amxp_expr_flex.h -o $@ $<
-
 $(OBJDIR)/amxp_expr.tab.c: $(SRCDIR)/amxp_expression.y | $(OBJDIR)/
 	bison -d --verbose -o $@ $<
 
-$(OBJDIR)/%.o: $(SRCDIR)/%.c  | $(OBJDIR)/
+$(OBJDIR)/amxp_expr.tab.h: $(OBJDIR)/amxp_expr.tab.c
+
+$(OBJDIR)/lex.amxp_expr.c: $(SRCDIR)/amxp_expression.l $(OBJDIR)/amxp_expr.tab.h | $(OBJDIR)/
+	flex --header-file=$(OBJDIR)/amxp_expr_flex.h -o $@ $<
+
+$(OBJDIR)/%.o: $(SRCDIR)/%.c $(OBJDIR)/amxp_expr.tab.h | $(OBJDIR)/
 	$(CC) $(CFLAGS) -c -o $@ $<
 	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
 
