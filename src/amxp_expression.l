@@ -169,31 +169,31 @@ and                       { return LAND; }
 "||"                      { return LOR; }
 or                        { return LOR; }
 
-"=="                      { yylval->integer = amxp_expr_comp_equal;
+"=="                      { yylval->comp = amxp_expr_comp_equal;
                             return COMPERATOR; 
                           }
-"!="                      { yylval->integer = amxp_expr_comp_not_equal;
+"!="                      { yylval->comp = amxp_expr_comp_not_equal;
                             return COMPERATOR; 
                           }
-"<"                       { yylval->integer = amxp_expr_comp_lesser;
+"<"                       { yylval->comp = amxp_expr_comp_lesser;
                             return COMPERATOR; 
                           }
-">"                       { yylval->integer = amxp_expr_comp_bigger;
+">"                       { yylval->comp = amxp_expr_comp_bigger;
                             return COMPERATOR; 
                           }
-"<="                      { yylval->integer = amxp_expr_comp_lesser_equal;
+"<="                      { yylval->comp = amxp_expr_comp_lesser_equal;
                             return COMPERATOR;
                           }
-">="                      { yylval->integer = amxp_expr_comp_bigger_equal;
+">="                      { yylval->comp = amxp_expr_comp_bigger_equal;
                             return COMPERATOR; 
                           }
-matches                   { yylval->integer = amxp_expr_comp_matches;
+matches                   { yylval->comp = amxp_expr_comp_matches;
                             return COMPERATOR; 
                           }
-starts[ \t]{1,}with              { yylval->integer = amxp_expr_comp_starts_with;
+starts[ \t]{1,}with       { yylval->comp = amxp_expr_comp_starts_with;
                             return COMPERATOR; 
                           }
-in                        { yylval->integer = amxp_expr_comp_in;
+in                        { yylval->comp = amxp_expr_comp_in;
                             return COMPERATOR;
                           }
 one_of                    { yylval->integer = 0;

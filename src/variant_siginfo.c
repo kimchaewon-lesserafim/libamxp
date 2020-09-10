@@ -69,7 +69,7 @@
 
 static int variant_siginfo_init(amxc_var_t * const var) {
     int retval = -1;
-    amxp_siginfo_t *var_siginfo = calloc(1, sizeof(amxp_siginfo_t));
+    amxp_siginfo_t *var_siginfo = (amxp_siginfo_t *) calloc(1, sizeof(amxp_siginfo_t));
     when_null(var_siginfo, exit);
 
     var->data.data = var_siginfo;
@@ -107,6 +107,10 @@ static amxc_var_type_t variant_siginfo = {
     .compare = NULL,
     .get_key = NULL,
     .set_key = NULL,
+    .get_index = NULL,
+    .set_index = NULL,
+    .type_id = 0,
+    .hit = { .ait = NULL, .key = NULL, .next = NULL },
     .name = AMXC_VAR_NAME_SIGINFO
 };
 

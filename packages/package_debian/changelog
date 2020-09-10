@@ -1,3 +1,23 @@
+libamxp (0.4.4) unstable; urgency=medium
+
+### Fixes
+
+  * add version_prefix to make command
+
+ -- Steven Van Weynsberghe <steven.vanweynsberghe@softathome.com>  Thu, 03 Sep 2020 13:46:01 +0000
+
+libamxp (0.4.3) unstable; urgency=medium
+
+### Fixes
+
+  * Fixes g++ compilation warnings and errors
+
+### Changes
+
+  * Add version prefix to support legacy build system
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Thu, 03 Sep 2020 05:46:01 +0000
+
 libamxp (0.4.2) unstable; urgency=medium
 
   * set correct MAJOR number on libraries for internal builds

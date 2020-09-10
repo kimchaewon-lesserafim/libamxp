@@ -33,12 +33,18 @@ FLEX_BISON = $(OBJDIR)/lex.amxp_expr.c \
 # compilation and linking flags
 CFLAGS += -Werror -Wall -Wextra \
           -Wformat=2 -Wno-unused-parameter -Wshadow \
-          -Wwrite-strings -Wstrict-prototypes -Wold-style-definition \
-          -Wredundant-decls -Wnested-externs -Wmissing-include-dirs \
+          -Wwrite-strings  -Wredundant-decls -Wmissing-include-dirs \
 		  -Wpedantic -Wno-format-nonliteral \
-          -fPIC --std=gnu11 -g3 -Wmissing-declarations  \
+          -fPIC -g3 -Wmissing-declarations  \
 		  $(addprefix -I ,$(INCDIRS)) -I$(OBJDIR) \
 		  -pthread
+
+ifeq ($(CC_NAME),g++)
+    CFLAGS += -std=c++2a
+else
+	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=gnu11
+endif
+
 LDFLAGS += $(LIBDIR) -pthread -shared -fPIC -Wl,--version-script=libamxp.version -lamxc -lpthread
 
 # helper functions - used in multiple targets
@@ -107,6 +113,7 @@ test:
 	make -C tests coverage
 
 doc: libamxp.doxy
+	mkdir -p ./output/doc
 	VERSION=$(VERSION) doxygen $<
 
 clean:

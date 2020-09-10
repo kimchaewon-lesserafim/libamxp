@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <sys/resource.h>
 
 #include <stdlib.h>
@@ -102,7 +105,7 @@ static ssize_t amxp_expr_string_reader(amxp_expr_t *expr,
                                        void *buf,
                                        size_t max_size) {
     ssize_t result = 0;
-    result = amxc_rbuffer_read(&expr->rbuffer, buf, max_size);
+    result = amxc_rbuffer_read(&expr->rbuffer, (char *) buf, max_size);
     errno = 0;
 
     return result;
@@ -434,7 +437,7 @@ amxp_expr_status_t amxp_expr_new(amxp_expr_t **expr, const char *expression) {
     when_null(expr, exit);
     when_null(expression, exit);
 
-    *expr = calloc(1, sizeof(amxp_expr_t));
+    *expr = (amxp_expr_t *) calloc(1, sizeof(amxp_expr_t));
     when_null((*expr), exit);
 
     retval = amxp_expr_init(*expr, expression);
@@ -475,7 +478,7 @@ amxp_expr_status_t amxp_expr_init(amxp_expr_t *expr,
     amxc_llist_init(&expr->fields);
 
     expr->composite = NULL;
-    expr->status = 0;
+    expr->status = amxp_expr_status_ok;
     expr->verify = true;
     amxp_expr_eval(expr, &retval);
     expr->verify = false;
@@ -526,7 +529,7 @@ bool amxp_expr_evaluate(amxp_expr_t *expr,
     expr->reader = amxp_expr_string_reader;
     expr->get_field = fn;
     expr->priv = priv;
-    expr->status = 0;
+    expr->status = amxp_expr_status_ok;
 
     amxp_expr_create_lex(expr);
     yyparse_rv = yyparse(expr->scanner);
@@ -591,7 +594,7 @@ int amxp_expr_add_value_fn(const char *fn_name,
     amxp_expr_vfunc_t *vfn = NULL;
 
     when_true(amxc_htable_contains(&value_funcs, fn_name), exit);
-    vfn = calloc(1, sizeof(amxp_expr_vfunc_t));
+    vfn = (amxp_expr_vfunc_t *) calloc(1, sizeof(amxp_expr_vfunc_t));
     when_null(vfn, exit);
     vfn->fn = fn;
     amxc_htable_insert(&value_funcs, fn_name, &vfn->hit);
@@ -606,7 +609,7 @@ int amxp_expr_add_bool_fn(const char *fn_name,
     amxp_expr_bfunc_t *bfn = NULL;
 
     when_true(amxc_htable_contains(&bool_funcs, fn_name), exit);
-    bfn = calloc(1, sizeof(amxp_expr_bfunc_t));
+    bfn = (amxp_expr_bfunc_t *) calloc(1, sizeof(amxp_expr_bfunc_t));
     when_null(bfn, exit);
     bfn->fn = fn;
     amxc_htable_insert(&bool_funcs, fn_name, &bfn->hit);

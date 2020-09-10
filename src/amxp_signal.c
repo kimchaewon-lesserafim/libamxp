@@ -114,8 +114,8 @@ static void amxp_free_queued_signals(amxc_lqueue_it_t *it) {
 static int amxp_signal_queue(const amxp_signal_t * const signal,
                              const amxc_var_t * const data) {
     int retval = -1;
-    signal_queue_item_t *item = calloc(1, sizeof(signal_queue_item_t));
-    item->sig_name = calloc(1, strlen(signal->name) + 1);
+    signal_queue_item_t *item = (signal_queue_item_t *) calloc(1, sizeof(signal_queue_item_t));
+    item->sig_name = (char *) calloc(1, strlen(signal->name) + 1);
     when_null(item->sig_name, exit);
 
     amxc_var_init(&item->sig_data);
@@ -238,7 +238,7 @@ int amxp_sigmngr_new(amxp_signal_mngr_t **sig_mngr) {
     int retval = -1;
     when_null(sig_mngr, exit);
 
-    *sig_mngr = calloc(1, sizeof(amxp_signal_mngr_t));
+    *sig_mngr = (amxp_signal_mngr_t *) calloc(1, sizeof(amxp_signal_mngr_t));
     when_null(sig_mngr, exit);
 
     retval = amxp_sigmngr_init((*sig_mngr));
@@ -440,7 +440,7 @@ int amxp_signal_new(amxp_signal_mngr_t *sig_mngr,
     hit = amxc_htable_get(&sig_mngr->signals, name);
     when_not_null(hit, exit);
 
-    *signal = calloc(1, sizeof(amxp_signal_t));
+    *signal = (amxp_signal_t *) calloc(1, sizeof(amxp_signal_t));
     (*signal)->mngr = sig_mngr;
 
     amxc_htable_it_init(&(*signal)->hit);

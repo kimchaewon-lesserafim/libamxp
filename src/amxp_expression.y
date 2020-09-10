@@ -85,6 +85,7 @@
   bool boolean;
   amxc_var_t *ptrval;
   amxc_string_t *ptrstr;
+  amxp_expr_comp_t comp;
 }
 
 %token <boolean> EOF_TOKEN
@@ -96,7 +97,7 @@
 %token <boolean> BOOL
 %token <integer> DIGIT
 
-%token <integer> COMPERATOR
+%token <comp> COMPERATOR
 %token <integer> ONE_OF
 
 %type <boolean> stream

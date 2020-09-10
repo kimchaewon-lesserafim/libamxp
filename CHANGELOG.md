@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## Release v0.4.4 - 2020-09-03(13:45:17 +0000)
+
+### Fixes
+
+- pass version_prefix to make command
+
+## Release v0.4.3 - 2020-09-03(05:45:17 +0000)
+
+### Fixes
+
+- Fixes g++ compilation warnings and errors
+
+### Changes
+
+- Add version prefix to support legacy build system
 
 ## Release 0.4.2 - 2020-08-20(12:39:41 +0000)
 

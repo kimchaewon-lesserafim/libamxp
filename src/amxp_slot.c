@@ -106,7 +106,7 @@ static amxp_slot_t *amxp_slot_new(amxp_slot_fn_t fn,
                                   const char *expression,
                                   void * const priv) {
     int retval = -1;
-    amxp_slot_t *slot = calloc(1, sizeof(amxp_slot_t));
+    amxp_slot_t *slot = (amxp_slot_t *) calloc(1, sizeof(amxp_slot_t));
     when_null(slot, exit);
     slot->fn = fn;
     slot->priv = priv;

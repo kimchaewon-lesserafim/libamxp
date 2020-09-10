@@ -58,7 +58,10 @@
 **
 ****************************************************************************/
 
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -224,7 +227,7 @@ int amxp_subproc_new(amxp_subproc_t **subproc) {
     when_null(subproc, exit);
     when_not_null(*subproc, exit);
 
-    *subproc = calloc(1, sizeof(amxp_subproc_t));
+    *subproc = (amxp_subproc_t *) calloc(1, sizeof(amxp_subproc_t));
     when_null(*subproc, exit);
 
     for(int i = 0; i < AMXP_SUB_PROC_NR_PIPES; i++) {
@@ -297,12 +300,13 @@ exit:
 int amxp_subproc_vstart(amxp_subproc_t * const subproc,
                         char **argv) {
     int retval = -1;
+    pid_t pid = 0;
     when_null(subproc, exit);
     when_null(argv, exit);
     when_null(*argv, exit);
     when_true(subproc->is_running, exit);
 
-    pid_t pid = fork();
+    pid = fork();
     if(pid != 0) {
         amxp_syssig_enable(SIGCHLD, true);
         amxp_slot_connect(NULL,
@@ -342,7 +346,7 @@ int amxp_subproc_start(amxp_subproc_t * const subproc,
     }
     va_end(ap);
 
-    argv = calloc(argc + 2, sizeof(char *));
+    argv = (char **) calloc(argc + 2, sizeof(char *));
     when_null(argv, exit);
 
     va_start(ap, cmd);
@@ -465,7 +469,7 @@ int amxp_subproc_start_wait(amxp_subproc_t *subproc, int timeout_msec, char *cmd
     }
     va_end(ap);
 
-    argv = calloc(argc + 2, sizeof(char *));
+    argv = (char **) calloc(argc + 2, sizeof(char *));
     when_null(argv, exit);
 
     va_start(ap, cmd);
