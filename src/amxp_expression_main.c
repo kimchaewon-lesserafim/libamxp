@@ -89,35 +89,35 @@ typedef struct _amxp_expr_bfunc {
 static amxc_htable_t value_funcs;
 static amxc_htable_t bool_funcs;
 
-static void amxp_expr_vfunc_hit_free(AMXP_UNUSED const char *key,
-                                     amxc_htable_it_t *it) {
-    amxp_expr_vfunc_t *vfn = amxc_htable_it_get_data(it, amxp_expr_vfunc_t, hit);
+static void amxp_expr_vfunc_hit_free(AMXP_UNUSED const char* key,
+                                     amxc_htable_it_t* it) {
+    amxp_expr_vfunc_t* vfn = amxc_htable_it_get_data(it, amxp_expr_vfunc_t, hit);
     free(vfn);
 }
 
-static void amxp_expr_bfunc_hit_free(AMXP_UNUSED const char *key,
-                                     amxc_htable_it_t *it) {
-    amxp_expr_bfunc_t *bfn = amxc_htable_it_get_data(it, amxp_expr_bfunc_t, hit);
+static void amxp_expr_bfunc_hit_free(AMXP_UNUSED const char* key,
+                                     amxc_htable_it_t* it) {
+    amxp_expr_bfunc_t* bfn = amxc_htable_it_get_data(it, amxp_expr_bfunc_t, hit);
     free(bfn);
 }
 
-static ssize_t amxp_expr_string_reader(amxp_expr_t *expr,
-                                       void *buf,
+static ssize_t amxp_expr_string_reader(amxp_expr_t* expr,
+                                       void* buf,
                                        size_t max_size) {
     ssize_t result = 0;
-    result = amxc_rbuffer_read(&expr->rbuffer, (char *) buf, max_size);
+    result = amxc_rbuffer_read(&expr->rbuffer, (char*) buf, max_size);
     errno = 0;
 
     return result;
 }
 
-static bool amxp_expr_match_regexp(amxp_expr_t *expr,
-                                   amxc_var_t *lvalue,
-                                   amxc_var_t *rvalue) {
+static bool amxp_expr_match_regexp(amxp_expr_t* expr,
+                                   amxc_var_t* lvalue,
+                                   amxc_var_t* rvalue) {
     bool retval = false;
     regex_t regexp;
-    char *regexp_str = NULL;
-    char *value_str = NULL;
+    char* regexp_str = NULL;
+    char* value_str = NULL;
 
     regexp_str = amxc_var_dyncast(cstring_t, rvalue);
     if(regexp_str == NULL) {
@@ -149,12 +149,12 @@ exit:
     return retval;
 }
 
-static bool amxp_expr_string_compare(amxc_var_t *lvalue,
-                                     amxc_var_t *rvalue,
+static bool amxp_expr_string_compare(amxc_var_t* lvalue,
+                                     amxc_var_t* rvalue,
                                      AMXP_UNUSED amxp_expr_comp_t comperator) {
     bool retval = false;
-    char *lstr = amxc_var_dyncast(cstring_t, lvalue);
-    char *rstr = amxc_var_dyncast(cstring_t, rvalue);
+    char* lstr = amxc_var_dyncast(cstring_t, lvalue);
+    char* rstr = amxc_var_dyncast(cstring_t, rvalue);
     int length = strlen(rstr);
     retval = strncmp(lstr, rstr, length) == 0;
     free(lstr);
@@ -162,14 +162,14 @@ static bool amxp_expr_string_compare(amxc_var_t *lvalue,
     return retval;
 }
 
-static bool amxp_expr_in_list(amxc_var_t *lvalue,
-                              amxc_var_t *rvalue) {
-    const amxc_llist_t *list = amxc_var_constcast(amxc_llist_t, rvalue);
+static bool amxp_expr_in_list(amxc_var_t* lvalue,
+                              amxc_var_t* rvalue) {
+    const amxc_llist_t* list = amxc_var_constcast(amxc_llist_t, rvalue);
     int result = 0;
     bool retval = false;
 
     amxc_llist_for_each(it, list) {
-        amxc_var_t *item = amxc_var_from_llist_it(it);
+        amxc_var_t* item = amxc_var_from_llist_it(it);
         int amxc_rv = amxc_var_compare(lvalue, item, &result);
         if((amxc_rv == 0) && (result == 0)) {
             retval = true;
@@ -180,11 +180,11 @@ static bool amxp_expr_in_list(amxc_var_t *lvalue,
     return retval;
 }
 
-static bool amxp_expr_in_string(amxc_var_t *lvalue,
-                                amxc_var_t *rvalue) {
-    const char *string = amxc_var_constcast(cstring_t, rvalue);
+static bool amxp_expr_in_string(amxc_var_t* lvalue,
+                                amxc_var_t* rvalue) {
+    const char* string = amxc_var_constcast(cstring_t, rvalue);
     int rlength = strlen(string);
-    char *lstr = amxc_var_dyncast(cstring_t, lvalue);
+    char* lstr = amxc_var_dyncast(cstring_t, lvalue);
     int llength = strlen(lstr);
     bool retval = false;
 
@@ -201,20 +201,20 @@ static bool amxp_expr_in_string(amxc_var_t *lvalue,
     return retval;
 }
 
-static bool amxp_expr_is_simple_type(amxc_var_t *value) {
+static bool amxp_expr_is_simple_type(amxc_var_t* value) {
     int type = amxc_var_type_of(value);
     return !(type == AMXC_VAR_ID_HTABLE || type == AMXC_VAR_ID_LIST);
 }
 
-static bool amxp_expr_are_simple_types(amxc_var_t *lvalue,
-                                       amxc_var_t *rvalue) {
+static bool amxp_expr_are_simple_types(amxc_var_t* lvalue,
+                                       amxc_var_t* rvalue) {
     return (amxp_expr_is_simple_type(lvalue) &&
             amxp_expr_is_simple_type(rvalue));
 }
 
-static bool amxp_expr_in(amxp_expr_t *expr,
-                         amxc_var_t *lvalue,
-                         amxc_var_t *rvalue) {
+static bool amxp_expr_in(amxp_expr_t* expr,
+                         amxc_var_t* lvalue,
+                         amxc_var_t* rvalue) {
     int rtype = amxc_var_type_of(rvalue);
     bool retval = false;
 
@@ -268,11 +268,11 @@ static bool amxp_expr_comperator(int result, amxp_expr_comp_t type) {
     return retval;
 }
 
-static amxp_expr_status_t _value_first_of(AMXP_UNUSED amxp_expr_t *expr,
-                                          amxc_var_t *args,
-                                          amxc_var_t *ret) {
+static amxp_expr_status_t _value_first_of(AMXP_UNUSED amxp_expr_t* expr,
+                                          amxc_var_t* args,
+                                          amxc_var_t* ret) {
     amxp_expr_status_t status = amxp_expr_status_invalid_value;
-    amxc_var_t *data = NULL;
+    amxc_var_t* data = NULL;
     amxc_llist_for_each(it, (&args->data.vl)) {
         data = amxc_var_from_llist_it(it);
         if(!amxc_var_is_null(data)) {
@@ -290,11 +290,11 @@ exit:
     return status;
 }
 
-static bool _bool_is_empty(AMXP_UNUSED amxp_expr_t *expr,
-                           amxc_var_t *args) {
+static bool _bool_is_empty(AMXP_UNUSED amxp_expr_t* expr,
+                           amxc_var_t* args) {
     bool retval = false;
-    amxc_llist_it_t *it = amxc_llist_get_first(&args->data.vl);
-    amxc_var_t *data = amxc_var_from_llist_it(it);
+    amxc_llist_it_t* it = amxc_llist_get_first(&args->data.vl);
+    amxc_var_t* data = amxc_var_from_llist_it(it);
 
     if(amxc_var_is_null(data)) {
         retval = true;
@@ -313,14 +313,14 @@ static bool _bool_is_empty(AMXP_UNUSED amxp_expr_t *expr,
     return retval;
 }
 
-void amxp_expr_msg(amxp_expr_t *expr, const char *format, ...) {
+void amxp_expr_msg(amxp_expr_t* expr, const char* format, ...) {
     va_list args;
     va_start(args, format);
     amxc_string_vsetf(&expr->msg, format, args);
     va_end(args);
 }
 
-int amxp_expr_printf(const char *format, ...) {
+int amxp_expr_printf(const char* format, ...) {
     va_list args;
     va_start(args, format);
     vfprintf(stderr, format, args);
@@ -328,9 +328,9 @@ int amxp_expr_printf(const char *format, ...) {
     return 0;
 }
 
-bool amxp_expr_compare(amxp_expr_t *expr,
-                       amxc_var_t *lvalue,
-                       amxc_var_t *rvalue,
+bool amxp_expr_compare(amxp_expr_t* expr,
+                       amxc_var_t* lvalue,
+                       amxc_var_t* rvalue,
                        amxp_expr_comp_t comperator) {
     int result = 0;
     bool retval = false;
@@ -366,12 +366,12 @@ exit:
     return retval;
 }
 
-amxp_expr_status_t amxp_expr_call_value_func(amxp_expr_t *expr,
-                                             const char *func,
-                                             amxc_var_t *args,
-                                             amxc_var_t *ret) {
-    amxc_htable_it_t *it = amxc_htable_get(&value_funcs, func);
-    amxp_expr_vfunc_t *fn = amxc_htable_it_get_data(it, amxp_expr_vfunc_t, hit);
+amxp_expr_status_t amxp_expr_call_value_func(amxp_expr_t* expr,
+                                             const char* func,
+                                             amxc_var_t* args,
+                                             amxc_var_t* ret) {
+    amxc_htable_it_t* it = amxc_htable_get(&value_funcs, func);
+    amxp_expr_vfunc_t* fn = amxc_htable_it_get_data(it, amxp_expr_vfunc_t, hit);
 
     expr->status = amxp_expr_status_function_not_found;
     when_null(it, exit);
@@ -385,12 +385,12 @@ exit:
     return expr->status;
 }
 
-bool amxp_expr_call_bool_func(amxp_expr_t *expr,
-                              const char *func,
-                              amxc_var_t *args) {
+bool amxp_expr_call_bool_func(amxp_expr_t* expr,
+                              const char* func,
+                              amxc_var_t* args) {
     int retval = false;
-    amxc_htable_it_t *it = amxc_htable_get(&bool_funcs, func);
-    amxp_expr_bfunc_t *fn = amxc_htable_it_get_data(it, amxp_expr_bfunc_t, hit);
+    amxc_htable_it_t* it = amxc_htable_get(&bool_funcs, func);
+    amxp_expr_bfunc_t* fn = amxc_htable_it_get_data(it, amxp_expr_bfunc_t, hit);
 
     expr->status = amxp_expr_status_function_not_found;
     when_null(it, exit);
@@ -405,9 +405,9 @@ exit:
     return retval;
 }
 
-amxp_expr_status_t amxp_expr_get_field(amxp_expr_t *expr,
-                                       amxc_var_t *value,
-                                       const char *path) {
+amxp_expr_status_t amxp_expr_get_field(amxp_expr_t* expr,
+                                       amxc_var_t* value,
+                                       const char* path) {
     amxp_expr_status_t retval = amxp_expr_status_unknown_error;
     amxp_expr_get_field_t fn = expr->get_field;
 
@@ -432,12 +432,12 @@ exit:
     return retval;
 }
 
-amxp_expr_status_t amxp_expr_new(amxp_expr_t **expr, const char *expression) {
+amxp_expr_status_t amxp_expr_new(amxp_expr_t** expr, const char* expression) {
     amxp_expr_status_t retval = amxp_expr_status_unknown_error;
     when_null(expr, exit);
     when_null(expression, exit);
 
-    *expr = (amxp_expr_t *) calloc(1, sizeof(amxp_expr_t));
+    *expr = (amxp_expr_t*) calloc(1, sizeof(amxp_expr_t));
     when_null((*expr), exit);
 
     retval = amxp_expr_init(*expr, expression);
@@ -451,7 +451,7 @@ exit:
     return retval;
 }
 
-void amxp_expr_delete(amxp_expr_t **expr) {
+void amxp_expr_delete(amxp_expr_t** expr) {
     when_null(expr, exit);
     when_null(*expr, exit);
 
@@ -463,8 +463,8 @@ exit:
     return;
 }
 
-amxp_expr_status_t amxp_expr_init(amxp_expr_t *expr,
-                                  const char *expression) {
+amxp_expr_status_t amxp_expr_init(amxp_expr_t* expr,
+                                  const char* expression) {
     amxp_expr_status_t retval = amxp_expr_status_unknown_error;
     when_null(expr, exit);
     expr->expression = NULL;
@@ -491,7 +491,7 @@ exit:
     return retval;
 }
 
-void amxp_expr_clean(amxp_expr_t *expr) {
+void amxp_expr_clean(amxp_expr_t* expr) {
     when_null(expr, exit);
 
     free(expr->expression);
@@ -505,10 +505,10 @@ exit:
     return;
 }
 
-bool amxp_expr_evaluate(amxp_expr_t *expr,
+bool amxp_expr_evaluate(amxp_expr_t* expr,
                         amxp_expr_get_field_t fn,
-                        void *priv,
-                        amxp_expr_status_t *status) {
+                        void* priv,
+                        amxp_expr_status_t* status) {
     int yyparse_rv = 0;
     bool rv = false;
     int length = 0;
@@ -551,30 +551,30 @@ exit:
     return rv;
 }
 
-bool amxp_expr_eval(amxp_expr_t *expr, amxp_expr_status_t *status) {
+bool amxp_expr_eval(amxp_expr_t* expr, amxp_expr_status_t* status) {
     return amxp_expr_evaluate(expr, NULL, NULL, status);
 }
 
-bool amxp_expr_eval_var(amxp_expr_t *expr,
-                        const amxc_var_t * const data,
-                        amxp_expr_status_t *status) {
+bool amxp_expr_eval_var(amxp_expr_t* expr,
+                        const amxc_var_t* const data,
+                        amxp_expr_status_t* status) {
     bool rv = false;
     when_null(data, exit);
     when_true(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE, exit);
 
-    rv = amxp_expr_evaluate(expr, amxp_expr_get_field_var, (void *) data, status);
+    rv = amxp_expr_evaluate(expr, amxp_expr_get_field_var, (void*) data, status);
 
 exit:
     return rv;
 }
 
-amxp_expr_status_t amxp_expr_get_field_var(AMXP_UNUSED amxp_expr_t *expr,
-                                           amxc_var_t *value,
-                                           const char *path,
-                                           void *priv) {
+amxp_expr_status_t amxp_expr_get_field_var(AMXP_UNUSED amxp_expr_t* expr,
+                                           amxc_var_t* value,
+                                           const char* path,
+                                           void* priv) {
     amxp_expr_status_t status = amxp_expr_status_unknown_error;
-    amxc_var_t *data = (amxc_var_t *) priv;
-    amxc_var_t *field = NULL;
+    amxc_var_t* data = (amxc_var_t*) priv;
+    amxc_var_t* field = NULL;
 
     if(path && (path[0] == '.')) {
         field = amxc_var_get_path(data, path + 1, AMXC_VAR_FLAG_DEFAULT);
@@ -588,13 +588,13 @@ amxp_expr_status_t amxp_expr_get_field_var(AMXP_UNUSED amxp_expr_t *expr,
     return status;
 }
 
-int amxp_expr_add_value_fn(const char *fn_name,
+int amxp_expr_add_value_fn(const char* fn_name,
                            amxp_expr_value_func_t fn) {
     int retval = -1;
-    amxp_expr_vfunc_t *vfn = NULL;
+    amxp_expr_vfunc_t* vfn = NULL;
 
     when_true(amxc_htable_contains(&value_funcs, fn_name), exit);
-    vfn = (amxp_expr_vfunc_t *) calloc(1, sizeof(amxp_expr_vfunc_t));
+    vfn = (amxp_expr_vfunc_t*) calloc(1, sizeof(amxp_expr_vfunc_t));
     when_null(vfn, exit);
     vfn->fn = fn;
     amxc_htable_insert(&value_funcs, fn_name, &vfn->hit);
@@ -603,13 +603,13 @@ exit:
     return retval;
 }
 
-int amxp_expr_add_bool_fn(const char *fn_name,
+int amxp_expr_add_bool_fn(const char* fn_name,
                           amxp_expr_bool_func_t fn) {
     int retval = -1;
-    amxp_expr_bfunc_t *bfn = NULL;
+    amxp_expr_bfunc_t* bfn = NULL;
 
     when_true(amxc_htable_contains(&bool_funcs, fn_name), exit);
-    bfn = (amxp_expr_bfunc_t *) calloc(1, sizeof(amxp_expr_bfunc_t));
+    bfn = (amxp_expr_bfunc_t*) calloc(1, sizeof(amxp_expr_bfunc_t));
     when_null(bfn, exit);
     bfn->fn = fn;
     amxc_htable_insert(&bool_funcs, fn_name, &bfn->hit);

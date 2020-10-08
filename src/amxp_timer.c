@@ -75,8 +75,8 @@ static amxc_llist_t timers;
 static struct timeval current;
 static bool timers_enabled = true;
 
-static void amxp_timer_free_it(amxc_llist_it_t *it) {
-    amxp_timer_t *timer = amxc_llist_it_get_data(it, amxp_timer_t, it);
+static void amxp_timer_free_it(amxc_llist_it_t* it) {
+    amxp_timer_t* timer = amxc_llist_it_get_data(it, amxp_timer_t, it);
     amxp_timer_delete(&timer);
 }
 
@@ -99,7 +99,7 @@ static struct timeval amxp_timer_get_elapsed_time(void) {
     return elapsed;
 }
 
-static void amxp_timer_update_current(struct timeval *elapsed) {
+static void amxp_timer_update_current(struct timeval* elapsed) {
     timersub(&current, elapsed, &current);
 
     if(current.tv_sec < 0) {
@@ -107,7 +107,7 @@ static void amxp_timer_update_current(struct timeval *elapsed) {
     }
 }
 
-static void amxp_timer_start_timer(amxp_timer_t *timer) {
+static void amxp_timer_start_timer(amxp_timer_t* timer) {
     timer->state = amxp_timer_running;
     // *INDENT-OFF*
     if(!timerisset(&current) || timercmp(&current, &timer->timer.it_value, >)) {
@@ -116,7 +116,7 @@ static void amxp_timer_start_timer(amxp_timer_t *timer) {
     // *INDENT-ON*
 }
 
-static bool amxp_timer_update(amxp_timer_t *timer, struct timeval *elapsed) {
+static bool amxp_timer_update(amxp_timer_t* timer, struct timeval* elapsed) {
     timersub(&timer->timer.it_value, elapsed, &timer->timer.it_value);
     if(!((timer->timer.it_value.tv_sec < 0) ||
          !timerisset(&timer->timer.it_value))) {
@@ -157,7 +157,7 @@ void amxp_timers_calculate(void) {
     amxp_timer_update_current(&elapsed);
 
     amxc_llist_for_each(it, (&timers)) {
-        amxp_timer_t *timer = amxc_llist_it_get_data(it, amxp_timer_t, it);
+        amxp_timer_t* timer = amxc_llist_it_get_data(it, amxp_timer_t, it);
         if(timer->state == amxp_timer_off) {
             continue;
         }
@@ -185,7 +185,7 @@ void amxp_timers_calculate(void) {
 }
 
 void amxp_timers_check(void) {
-    amxp_timer_t *timer = NULL;
+    amxp_timer_t* timer = NULL;
 
     when_true(!timers_enabled, exit);
 
@@ -213,13 +213,13 @@ void amxp_timers_enable(bool enable) {
     timers_enabled = enable;
 }
 
-int amxp_timer_new(amxp_timer_t **timer, amxp_timer_cb_t cb, void *priv) {
+int amxp_timer_new(amxp_timer_t** timer, amxp_timer_cb_t cb, void* priv) {
     int retval = -1;
 
     when_null(timer, exit);
     when_not_null(*timer, exit);
 
-    *timer = (amxp_timer_t *) calloc(1, sizeof(amxp_timer_t));
+    *timer = (amxp_timer_t*) calloc(1, sizeof(amxp_timer_t));
     when_null(*timer, exit);
     (*timer)->cb = cb;
     (*timer)->priv = priv;
@@ -231,7 +231,7 @@ exit:
     return retval;
 }
 
-void amxp_timer_delete(amxp_timer_t **timer) {
+void amxp_timer_delete(amxp_timer_t** timer) {
     when_null(timer, exit);
     when_null(*timer, exit);
 
@@ -244,7 +244,7 @@ exit:
     return;
 }
 
-int amxp_timer_set_interval(amxp_timer_t *timer, unsigned int msec) {
+int amxp_timer_set_interval(amxp_timer_t* timer, unsigned int msec) {
     int retval = -1;
 
     when_null(timer, exit);
@@ -258,7 +258,7 @@ exit:
     return retval;
 }
 
-unsigned int amxp_timer_remaining_time(amxp_timer_t *timer) {
+unsigned int amxp_timer_remaining_time(amxp_timer_t* timer) {
     unsigned int retval = 0;
 
     when_null(timer, exit);
@@ -273,7 +273,7 @@ exit:
     return retval;
 }
 
-int amxp_timer_start(amxp_timer_t *timer, unsigned int timeout_msec) {
+int amxp_timer_start(amxp_timer_t* timer, unsigned int timeout_msec) {
     int retval = -1;
     when_null(timer, exit);
 
@@ -288,7 +288,7 @@ exit:
     return retval;
 }
 
-int amxp_timer_stop(amxp_timer_t *timer) {
+int amxp_timer_stop(amxp_timer_t* timer) {
     int retval = -1;
     when_null(timer, exit);
 
@@ -302,7 +302,7 @@ exit:
     return retval;
 }
 
-amxp_timer_state_t amxp_timer_get_state(amxp_timer_t *timer) {
+amxp_timer_state_t amxp_timer_get_state(amxp_timer_t* timer) {
     return timer == NULL ? amxp_timer_off : timer->state;
 }
 

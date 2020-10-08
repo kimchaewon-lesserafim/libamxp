@@ -78,7 +78,7 @@ static sigset_t mask;
 
 int amxp_syssig_enable(const int sigid, const bool enable) {
     int retval = -1;
-    amxp_signal_t *signal = NULL;
+    amxp_signal_t* signal = NULL;
     when_true(sigid > AMXP_SYSSIG_MAX, exit);
     when_true(sigid == SIGKILL || sigid == SIGSTOP, exit);
 
@@ -129,7 +129,7 @@ int amxp_syssig_read(void) {
     ssize_t res = 0;
     amxc_var_t sig_var;
     int len = sizeof(amxp_siginfo_t);
-    amxp_signal_t *signal = NULL;
+    amxp_signal_t* signal = NULL;
 
     amxc_var_init(&sig_var);
 

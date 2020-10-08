@@ -86,12 +86,12 @@
 int sig_pipe[20] = { -1, -1 };
 int count = 0;
 
-int __wrap_signalfd(int fd, const sigset_t *mask, int flags);
+int __wrap_signalfd(int fd, const sigset_t* mask, int flags);
 
-static void test_slot_sigchld(const char * const sig_name,
-                              const amxc_var_t * const data,
-                              UNUSED void * const priv) {
-    const amxp_siginfo_t *siginfo = amxc_var_constcast(amxp_siginfo_t, data);
+static void test_slot_sigchld(const char* const sig_name,
+                              const amxc_var_t* const data,
+                              UNUSED void* const priv) {
+    const amxp_siginfo_t* siginfo = amxc_var_constcast(amxp_siginfo_t, data);
 
     assert_ptr_not_equal(siginfo, NULL);
     assert_string_equal(sig_name, strsignal(SIGCHLD));
@@ -101,7 +101,7 @@ static void test_slot_sigchld(const char * const sig_name,
     count++;
 }
 
-int __wrap_signalfd(int fd, UNUSED const sigset_t *mask, UNUSED int flags) {
+int __wrap_signalfd(int fd, UNUSED const sigset_t* mask, UNUSED int flags) {
     if(fd == -1) {
         pipe(sig_pipe);
     } else {
@@ -111,13 +111,13 @@ int __wrap_signalfd(int fd, UNUSED const sigset_t *mask, UNUSED int flags) {
     return sig_pipe[0];
 }
 
-void test_syssig_get_fd(UNUSED void **state) {
+void test_syssig_get_fd(UNUSED void** state) {
     int fd = amxp_syssig_get_fd();
 
     assert_int_equal(fd, sig_pipe[0]);
 }
 
-void test_syssig_enable(UNUSED void **state) {
+void test_syssig_enable(UNUSED void** state) {
     assert_int_not_equal(amxp_syssig_enable(AMXP_SYSSIG_MAX + 1, true), 0);
 
     assert_int_equal(amxp_syssig_enable(SIGINT, true), 0);
@@ -141,7 +141,7 @@ void test_syssig_enable(UNUSED void **state) {
     assert_false(amxp_syssig_is_enabled(SIGTERM));
 }
 
-void test_syssig_read(UNUSED void **state) {
+void test_syssig_read(UNUSED void** state) {
     amxp_siginfo_t siginfo = {
         .ssi_signo = SIGCHLD,
         .ssi_errno = 0,

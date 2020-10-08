@@ -77,19 +77,19 @@
 
 #include <unistd.h>
 
-static void slot_sigchild_recieved(const char * const sig_name,
-                                   const amxc_var_t * const data,
-                                   void * const priv) {
+static void slot_sigchild_recieved(const char* const sig_name,
+                                   const amxc_var_t* const data,
+                                   void* const priv) {
 
     (void) priv;
     (void) data;
     printf("AMX SIGNAL %s received\n", sig_name);
 }
 
-static void slot_child_proc_stopped(const char * const sig_name,
-                                    const amxc_var_t * const data,
-                                    void * const priv) {
-    amxp_subproc_t *subproc = (amxp_subproc_t *) priv;
+static void slot_child_proc_stopped(const char* const sig_name,
+                                    const amxc_var_t* const data,
+                                    void* const priv) {
+    amxp_subproc_t* subproc = (amxp_subproc_t*) priv;
     printf("AMX Signal = %s\n", sig_name);
     amxc_var_dump(data, STDOUT_FILENO);
 
@@ -99,10 +99,10 @@ static void slot_child_proc_stopped(const char * const sig_name,
 int main(void) {
     int err;
 
-    amxp_subproc_t *subproc1 = NULL;
-    amxp_subproc_t *subproc2 = NULL;
-    char *cmd_sleep1[] = { "sleep", "2", NULL};
-    char *cmd_sleep2[] = { "sleep", "20", NULL};
+    amxp_subproc_t* subproc1 = NULL;
+    amxp_subproc_t* subproc2 = NULL;
+    char* cmd_sleep1[] = { "sleep", "2", NULL};
+    char* cmd_sleep2[] = { "sleep", "20", NULL};
 
     err = amxp_subproc_new(&subproc1);
     printf("amxp_subproc_new: %d\n", err);

@@ -73,31 +73,31 @@
 
 #define UNUSED __attribute__((unused))
 
-static struct event_base *base = NULL;
+static struct event_base* base = NULL;
 
 static void signal_cb(UNUSED evutil_socket_t fd,
                       UNUSED short event,
-                      UNUSED void *arg) {
+                      UNUSED void* arg) {
     amxp_syssig_read();
 }
 
-static void slot_sigint(UNUSED const char * const sig_name,
-                        UNUSED const amxc_var_t * const data,
-                        UNUSED void *priv) {
+static void slot_sigint(UNUSED const char* const sig_name,
+                        UNUSED const amxc_var_t* const data,
+                        UNUSED void* priv) {
     printf("Signal SIGINT recieved\n\n");
 }
 
-static void slot_sigterm(UNUSED const char * const sig_name,
-                         UNUSED const amxc_var_t * const data,
-                         UNUSED void *priv) {
+static void slot_sigterm(UNUSED const char* const sig_name,
+                         UNUSED const amxc_var_t* const data,
+                         UNUSED void* priv) {
     printf("Signal SIGTERM recieved - stop eventloop\n\n");
     event_base_loopbreak(base);
 }
 
-static void slot_system_signal(const char * const sig_name,
-                               const amxc_var_t * const data,
-                               UNUSED void *priv) {
-    const amxp_siginfo_t *siginfo = amxc_var_constcast(amxp_siginfo_t, data);
+static void slot_system_signal(const char* const sig_name,
+                               const amxc_var_t* const data,
+                               UNUSED void* priv) {
+    const amxp_siginfo_t* siginfo = amxc_var_constcast(amxp_siginfo_t, data);
     printf("Signal recieved [%s]\n", sig_name);
     printf("\tssi_signo         = %u\n", siginfo->ssi_signo);
     printf("\tssi_errno         = %d\n", siginfo->ssi_errno);
@@ -117,7 +117,7 @@ static void slot_system_signal(const char * const sig_name,
 int main(void) {
     int ret = 0;
     int sig_fd = -1;
-    struct event *sig_event = NULL;
+    struct event* sig_event = NULL;
 
     base = event_base_new();
     if(base == NULL) {

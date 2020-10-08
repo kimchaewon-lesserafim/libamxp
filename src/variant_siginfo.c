@@ -67,9 +67,9 @@
 #include <amxp_assert.h>
 #include <amxp_priv.h>
 
-static int variant_siginfo_init(amxc_var_t * const var) {
+static int variant_siginfo_init(amxc_var_t* const var) {
     int retval = -1;
-    amxp_siginfo_t *var_siginfo = (amxp_siginfo_t *) calloc(1, sizeof(amxp_siginfo_t));
+    amxp_siginfo_t* var_siginfo = (amxp_siginfo_t*) calloc(1, sizeof(amxp_siginfo_t));
     when_null(var_siginfo, exit);
 
     var->data.data = var_siginfo;
@@ -79,17 +79,17 @@ exit:
     return retval;
 }
 
-static void variant_siginfo_delete(amxc_var_t *var) {
-    amxp_siginfo_t *var_siginfo = (amxp_siginfo_t *) var->data.data;
+static void variant_siginfo_delete(amxc_var_t* var) {
+    amxp_siginfo_t* var_siginfo = (amxp_siginfo_t*) var->data.data;
     var->data.data = NULL;
     free(var_siginfo);
 }
 
-static int variant_siginfo_copy(amxc_var_t * const dest,
-                                const amxc_var_t * const src) {
+static int variant_siginfo_copy(amxc_var_t* const dest,
+                                const amxc_var_t* const src) {
     int retval = -1;
-    const amxp_siginfo_t *src_var_siginfo = (amxp_siginfo_t *) src->data.data;
-    amxp_siginfo_t *dest_var_siginfo = (amxp_siginfo_t *) dest->data.data;
+    const amxp_siginfo_t* src_var_siginfo = (amxp_siginfo_t*) src->data.data;
+    amxp_siginfo_t* dest_var_siginfo = (amxp_siginfo_t*) dest->data.data;
 
     memcpy(dest_var_siginfo, src_var_siginfo, sizeof(amxp_siginfo_t));
 
@@ -122,20 +122,20 @@ AMXP_DESTRUCTOR(200) static void variant_siginfo_unregister(void) {
     amxc_var_unregister_type(&variant_siginfo);
 }
 
-const amxp_siginfo_t *amxc_var_get_const_amxp_siginfo_t(const amxc_var_t * const var) {
-    const amxp_siginfo_t *retval = NULL;
+const amxp_siginfo_t* amxc_var_get_const_amxp_siginfo_t(const amxc_var_t* const var) {
+    const amxp_siginfo_t* retval = NULL;
 
 
     when_null(var, exit);
     when_true(var->type_id != AMXC_VAR_ID_SIGINFO, exit);
 
-    retval = (amxp_siginfo_t *) var->data.data;
+    retval = (amxp_siginfo_t*) var->data.data;
 exit:
     return retval;
 
 }
 
-int amxc_var_set_amxp_siginfo_t(amxc_var_t * const var, const amxp_siginfo_t * const val) {
+int amxc_var_set_amxp_siginfo_t(amxc_var_t* const var, const amxp_siginfo_t* const val) {
     int retval = -1;
 
     when_null(var, exit);

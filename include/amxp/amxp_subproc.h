@@ -83,47 +83,47 @@ typedef struct _subproc_t {
     bool is_running;        /**< True if the process is currently running */
     int fd[3][2];           /**< fd pairs for FILENO_STDIN, FILENO_STDOUT, FILENO_STDERR,
                                  parent end (0) and child end (1) */
-    amxp_signal_mngr_t *sigmngr;
+    amxp_signal_mngr_t* sigmngr;
     int status;
 } amxp_subproc_t;
 
-int amxp_subproc_new(amxp_subproc_t **subproc);
+int amxp_subproc_new(amxp_subproc_t** subproc);
 
-int amxp_subproc_delete(amxp_subproc_t **subproc);
+int amxp_subproc_delete(amxp_subproc_t** subproc);
 
-int amxp_subproc_open_fd(amxp_subproc_t *subproc, int requested);
+int amxp_subproc_open_fd(amxp_subproc_t* subproc, int requested);
 
-int amxp_subproc_vstart(amxp_subproc_t * const subproc,
-                        char **argv);
+int amxp_subproc_vstart(amxp_subproc_t* const subproc,
+                        char** argv);
 
 
-int amxp_subproc_start(amxp_subproc_t * const subproc,
-                       char *cmd,
+int amxp_subproc_start(amxp_subproc_t* const subproc,
+                       char* cmd,
                        ...);
 
-int amxp_subproc_kill(const amxp_subproc_t * const subproc, const int sig);
+int amxp_subproc_kill(const amxp_subproc_t* const subproc, const int sig);
 
-int amxp_subproc_wait(amxp_subproc_t *subproc, int timeout_sec);
+int amxp_subproc_wait(amxp_subproc_t* subproc, int timeout_sec);
 
-int amxp_subproc_vstart_wait(amxp_subproc_t *subproc, int timeout_msec, char **cmd);
+int amxp_subproc_vstart_wait(amxp_subproc_t* subproc, int timeout_msec, char** cmd);
 
-int amxp_subproc_start_wait(amxp_subproc_t *subproc, int timeout_msec, char *cmd, ...);
+int amxp_subproc_start_wait(amxp_subproc_t* subproc, int timeout_msec, char* cmd, ...);
 
-amxp_subproc_t *amxp_subproc_find(const int pid);
+amxp_subproc_t* amxp_subproc_find(const int pid);
 
-pid_t amxp_subproc_get_pid(const amxp_subproc_t * const subproc);
+pid_t amxp_subproc_get_pid(const amxp_subproc_t* const subproc);
 
-amxp_signal_mngr_t *amxp_subproc_get_sigmngr(const amxp_subproc_t * const subproc);
+amxp_signal_mngr_t* amxp_subproc_get_sigmngr(const amxp_subproc_t* const subproc);
 
-bool amxp_subproc_is_running(const amxp_subproc_t * const subproc);
+bool amxp_subproc_is_running(const amxp_subproc_t* const subproc);
 
-int amxp_subproc_ifexited(amxp_subproc_t *subproc);
+int amxp_subproc_ifexited(amxp_subproc_t* subproc);
 
-int amxp_subproc_ifsignaled(amxp_subproc_t *subproc);
+int amxp_subproc_ifsignaled(amxp_subproc_t* subproc);
 
-int amxp_subproc_get_exitstatus(amxp_subproc_t *subproc);
+int amxp_subproc_get_exitstatus(amxp_subproc_t* subproc);
 
-int amxp_subproc_get_termsig(amxp_subproc_t *subproc);
+int amxp_subproc_get_termsig(amxp_subproc_t* subproc);
 
 #ifdef __cplusplus
 }

@@ -70,7 +70,7 @@ extern "C"
 
 typedef struct _amxp_timer amxp_timer_t;
 
-typedef void (*amxp_timer_cb_t) (amxp_timer_t *timer, void *priv);
+typedef void (* amxp_timer_cb_t) (amxp_timer_t* timer, void* priv);
 
 typedef enum _amxp_timer_state {
     amxp_timer_off,       /**< Timer is not running */
@@ -84,24 +84,24 @@ struct _amxp_timer {
     struct itimerval timer;                /**< The timer interval, if not set the timer is a single shot timer */
     amxp_timer_state_t state;              /**< The timer state */
     amxp_timer_cb_t cb;                    /**< The handler function, called when a timer expires */
-    void *priv;                            /**< Some user specified data */
+    void* priv;                            /**< Some user specified data */
 };
 
 void amxp_timers_calculate(void);
 void amxp_timers_check(void);
 void amxp_timers_enable(bool enable);
 
-int amxp_timer_new(amxp_timer_t **timer, amxp_timer_cb_t cb, void *priv);
-void amxp_timer_delete(amxp_timer_t **timer);
+int amxp_timer_new(amxp_timer_t** timer, amxp_timer_cb_t cb, void* priv);
+void amxp_timer_delete(amxp_timer_t** timer);
 
-int amxp_timer_set_interval(amxp_timer_t *timer, unsigned int msec);
+int amxp_timer_set_interval(amxp_timer_t* timer, unsigned int msec);
 
-unsigned int amxp_timer_remaining_time(amxp_timer_t *timer);
+unsigned int amxp_timer_remaining_time(amxp_timer_t* timer);
 
-int amxp_timer_start(amxp_timer_t *timer, unsigned int timeout_msec);
-int amxp_timer_stop(amxp_timer_t *timer);
+int amxp_timer_start(amxp_timer_t* timer, unsigned int timeout_msec);
+int amxp_timer_stop(amxp_timer_t* timer);
 
-amxp_timer_state_t amxp_timer_get_state(amxp_timer_t *timer);
+amxp_timer_state_t amxp_timer_get_state(amxp_timer_t* timer);
 
 #ifdef __cplusplus
 }

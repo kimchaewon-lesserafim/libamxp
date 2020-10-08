@@ -73,17 +73,17 @@
 
 #define UNUSED __attribute__((unused))
 
-static struct event_base *base = NULL;
+static struct event_base* base = NULL;
 
 static void signal_cb(UNUSED evutil_socket_t fd,
                       UNUSED short event,
-                      UNUSED void *arg) {
+                      UNUSED void* arg) {
     amxp_syssig_read();
 }
 
 static void child_stdout_cb(evutil_socket_t fd,
                             UNUSED short event,
-                            UNUSED void *arg) {
+                            UNUSED void* arg) {
     char buffer[1024] = {0};
     ssize_t size = read(fd, buffer, 1023);
 
@@ -93,9 +93,9 @@ static void child_stdout_cb(evutil_socket_t fd,
     }
 }
 
-static void slot_proc_stop(const char * const sig_name,
-                           const amxc_var_t * const data,
-                           UNUSED void *priv) {
+static void slot_proc_stop(const char* const sig_name,
+                           const amxc_var_t* const data,
+                           UNUSED void* priv) {
     int pid = amxc_var_dyncast(int64_t, amxc_var_get_key(data, "PID", AMXC_VAR_FLAG_DEFAULT));
     printf("AMX Signal recieved : %s\n", sig_name);
     printf(" => process id = %d\n", pid);
@@ -105,12 +105,12 @@ static void slot_proc_stop(const char * const sig_name,
 int main(void) {
     int ret = 0;
     int sig_fd = -1;
-    struct event *sig_event = NULL;
+    struct event* sig_event = NULL;
 
     int child_stdout_fd = -1;
-    struct event *child_stdout_event = NULL;
-    amxp_subproc_t *proc = NULL;
-    char *cmd[] = { "ls", "-la", NULL };
+    struct event* child_stdout_event = NULL;
+    amxp_subproc_t* proc = NULL;
+    char* cmd[] = { "ls", "-la", NULL };
 
     // allocate new proc object and connect to stop signal
     if(amxp_subproc_new(&proc) != 0) {

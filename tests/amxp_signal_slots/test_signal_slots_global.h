@@ -61,16 +61,16 @@
 #ifndef __TEST_SIGNAL_SLOTS_GLOBAL_H__
 #define __TEST_SIGNAL_SLOTS_GLOBAL_H__
 
-void test_signal_new(void **state);
-void test_signal_delete(void **state);
-void test_slot_connect(void **state);
-void test_slot_connect_all(void **state);
-void test_signal_trigger(void **state);
-void test_signal_emit(void **state);
-void test_slot_disconnect(void **state);
-void test_signal_disconnect_all(void **state);
-void test_slot_disconnect_all2(void **state);
-void test_slot_disconnect_all(void **state);
-void test_signal_slot_verify_cleanup(void **state);
+void test_signal_new(void** state);
+void test_signal_delete(void** state);
+void test_slot_connect(void** state);
+void test_slot_connect_all(void** state);
+void test_signal_trigger(void** state);
+void test_signal_emit(void** state);
+void test_slot_disconnect(void** state);
+void test_signal_disconnect_all(void** state);
+void test_slot_disconnect_all2(void** state);
+void test_slot_disconnect_all(void** state);
+void test_signal_slot_verify_cleanup(void** state);
 
 #endif // __TEST_SIGNAL_SLOTS_GLOBAL_H__

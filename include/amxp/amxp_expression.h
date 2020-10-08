@@ -78,25 +78,25 @@ typedef enum _expr_status {
     amxp_expr_status_function_not_found,
 } amxp_expr_status_t;
 
-typedef ssize_t (*amxp_expr_reader_t) (amxp_expr_t *expr,
-                                       void *buf,
-                                       size_t max_size);
+typedef ssize_t (* amxp_expr_reader_t) (amxp_expr_t* expr,
+                                        void* buf,
+                                        size_t max_size);
 
-typedef  amxp_expr_status_t (*amxp_expr_get_field_t) (amxp_expr_t *expr,
-                                                      amxc_var_t *value,
-                                                      const char *path,
-                                                      void *priv);
+typedef  amxp_expr_status_t (* amxp_expr_get_field_t) (amxp_expr_t* expr,
+                                                       amxc_var_t* value,
+                                                       const char* path,
+                                                       void* priv);
 
-typedef  amxp_expr_status_t (*amxp_expr_value_func_t) (amxp_expr_t *expr,
-                                                       amxc_var_t *args,
-                                                       amxc_var_t *ret);
+typedef  amxp_expr_status_t (* amxp_expr_value_func_t) (amxp_expr_t* expr,
+                                                        amxc_var_t* args,
+                                                        amxc_var_t* ret);
 
-typedef  bool (*amxp_expr_bool_func_t) (amxp_expr_t *expr,
-                                        amxc_var_t *args);
+typedef  bool (* amxp_expr_bool_func_t) (amxp_expr_t* expr,
+                                         amxc_var_t* args);
 
 struct _amxp_expr {
-    void *scanner;                   /**< Flex scanner */
-    char *expression;                /**< The expression */
+    void* scanner;                   /**< Flex scanner */
+    char* expression;                /**< The expression */
     amxc_rbuffer_t rbuffer;          /**< Ring buffer */
 
     bool verify;                     /**< When set only verify syntax */
@@ -105,40 +105,40 @@ struct _amxp_expr {
     amxp_expr_reader_t reader;       /**< Reader function */
 
     amxc_llist_t fields;             /**< internal use */
-    amxc_var_t *composite;           /**< internal use */
+    amxc_var_t* composite;           /**< internal use */
 
     amxp_expr_get_field_t get_field; /**< callback function */
-    void *priv;
+    void* priv;
 
     bool result;
 };
 
-amxp_expr_status_t amxp_expr_new(amxp_expr_t **expr, const char *expression);
-void amxp_expr_delete(amxp_expr_t **expr);
+amxp_expr_status_t amxp_expr_new(amxp_expr_t** expr, const char* expression);
+void amxp_expr_delete(amxp_expr_t** expr);
 
-amxp_expr_status_t amxp_expr_init(amxp_expr_t *expr, const char *expression);
-void amxp_expr_clean(amxp_expr_t *expr);
+amxp_expr_status_t amxp_expr_init(amxp_expr_t* expr, const char* expression);
+void amxp_expr_clean(amxp_expr_t* expr);
 
-bool amxp_expr_evaluate(amxp_expr_t *expr,
+bool amxp_expr_evaluate(amxp_expr_t* expr,
                         amxp_expr_get_field_t fn,
-                        void *priv,
-                        amxp_expr_status_t *status);
+                        void* priv,
+                        amxp_expr_status_t* status);
 
-bool amxp_expr_eval(amxp_expr_t *expr, amxp_expr_status_t *status);
+bool amxp_expr_eval(amxp_expr_t* expr, amxp_expr_status_t* status);
 
-bool amxp_expr_eval_var(amxp_expr_t *expr,
-                        const amxc_var_t * const data,
-                        amxp_expr_status_t *status);
+bool amxp_expr_eval_var(amxp_expr_t* expr,
+                        const amxc_var_t* const data,
+                        amxp_expr_status_t* status);
 
-amxp_expr_status_t amxp_expr_get_field_var(amxp_expr_t *expr,
-                                           amxc_var_t *value,
-                                           const char *path,
-                                           void *priv);
+amxp_expr_status_t amxp_expr_get_field_var(amxp_expr_t* expr,
+                                           amxc_var_t* value,
+                                           const char* path,
+                                           void* priv);
 
-int amxp_expr_add_value_fn(const char *fn_name,
+int amxp_expr_add_value_fn(const char* fn_name,
                            amxp_expr_value_func_t fn);
 
-int amxp_expr_add_bool_fn(const char *fn_name,
+int amxp_expr_add_bool_fn(const char* fn_name,
                           amxp_expr_bool_func_t fn);
 
 #ifdef __cplusplus

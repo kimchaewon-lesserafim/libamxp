@@ -78,7 +78,7 @@
 
 #define UNUSED __attribute__((unused))
 
-static void timer_callback(amxp_timer_t *timer, void *priv) {
+static void timer_callback(amxp_timer_t* timer, void* priv) {
     check_expected(timer);
     check_expected(priv);
 
@@ -106,8 +106,8 @@ static void read_sigalrm(void) {
     }
 }
 
-void test_can_create_timer(UNUSED void **state) {
-    amxp_timer_t *timer = NULL;
+void test_can_create_timer(UNUSED void** state) {
+    amxp_timer_t* timer = NULL;
 
     assert_int_not_equal(amxp_timer_new(NULL, NULL, NULL), 0);
     amxp_timer_delete(NULL);
@@ -125,9 +125,9 @@ void test_can_create_timer(UNUSED void **state) {
     amxp_timer_delete(&timer);
 }
 
-void test_can_start_timers(UNUSED void **state) {
-    amxp_timer_t *timer1 = NULL;
-    amxp_timer_t *timer2 = NULL;
+void test_can_start_timers(UNUSED void** state) {
+    amxp_timer_t* timer1 = NULL;
+    amxp_timer_t* timer2 = NULL;
     amxc_ts_t ts1;
     amxc_ts_t ts2;
 
@@ -170,8 +170,8 @@ void test_can_start_timers(UNUSED void **state) {
     amxp_timer_delete(&timer2);
 }
 
-void test_timer_callback_is_called(UNUSED void **state) {
-    amxp_timer_t *timer1 = NULL;
+void test_timer_callback_is_called(UNUSED void** state) {
+    amxp_timer_t* timer1 = NULL;
 
     assert_int_equal(amxp_timer_new(&timer1, timer_callback, NULL), 0);
     assert_ptr_not_equal(timer1, NULL);
@@ -190,9 +190,9 @@ void test_timer_callback_is_called(UNUSED void **state) {
     amxp_timer_delete(&timer1);
 }
 
-void test_can_start_interval_timer(UNUSED void **state) {
-    amxp_timer_t *timer1 = NULL;
-    amxp_timer_t *timer2 = NULL;
+void test_can_start_interval_timer(UNUSED void** state) {
+    amxp_timer_t* timer1 = NULL;
+    amxp_timer_t* timer2 = NULL;
     int count = 11;
     int remaining = 0;
 

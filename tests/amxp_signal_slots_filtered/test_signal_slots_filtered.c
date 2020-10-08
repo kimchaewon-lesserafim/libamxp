@@ -81,23 +81,23 @@
 #define UNUSED __attribute__((unused))
 
 static int slot_trigger_count = 0;
-static const char *expected_sig_name = NULL;
+static const char* expected_sig_name = NULL;
 
-static void test_slot1(const char * const sig_name,
-                       UNUSED const amxc_var_t * const data,
-                       UNUSED void * const priv) {
+static void test_slot1(const char* const sig_name,
+                       UNUSED const amxc_var_t* const data,
+                       UNUSED void* const priv) {
     assert_string_equal(expected_sig_name, sig_name);
     slot_trigger_count++;
 }
 
-static void test_slot2(const char * const sig_name,
-                       UNUSED const amxc_var_t * const data,
-                       UNUSED void * const priv) {
+static void test_slot2(const char* const sig_name,
+                       UNUSED const amxc_var_t* const data,
+                       UNUSED void* const priv) {
     assert_string_equal(expected_sig_name, sig_name);
     slot_trigger_count++;
 }
 
-void test_slot_connect_regexp(UNUSED void **state) {
+void test_slot_connect_regexp(UNUSED void** state) {
     assert_int_equal(amxp_sigmngr_add_signal(NULL, "test:regexp-slot-1"), 0);
     assert_int_equal(amxp_sigmngr_add_signal(NULL, "test:regexp-slot-2"), 0);
     assert_int_equal(amxp_sigmngr_add_signal(NULL, "test:regexp-slot-3"), 0);
@@ -120,7 +120,7 @@ void test_slot_connect_regexp(UNUSED void **state) {
     amxp_sigmngr_remove_signal(NULL, "test:regexp-slot-3");
 }
 
-void test_slot_connect_regexp_sigmngr(UNUSED void **state) {
+void test_slot_connect_regexp_sigmngr(UNUSED void** state) {
     amxp_signal_mngr_t sigmngr;
     amxp_sigmngr_init(&sigmngr);
 
@@ -144,7 +144,7 @@ void test_slot_connect_regexp_sigmngr(UNUSED void **state) {
     amxp_sigmngr_clean(&sigmngr);
 }
 
-void test_slot_connect_regexp_invalid_args(UNUSED void **state) {
+void test_slot_connect_regexp_invalid_args(UNUSED void** state) {
     assert_int_not_equal(amxp_slot_connect_filtered(NULL, "", NULL, test_slot1, NULL), 0);
     assert_int_not_equal(amxp_slot_connect_filtered(NULL, NULL, NULL, test_slot1, NULL), 0);
     assert_int_not_equal(amxp_slot_connect_filtered(NULL, "test", NULL, NULL, NULL), 0);
@@ -152,10 +152,10 @@ void test_slot_connect_regexp_invalid_args(UNUSED void **state) {
     assert_int_not_equal(amxp_slot_connect_filtered(NULL, "test([]]", NULL, test_slot1, NULL), 0);
 }
 
-void test_slot_connect_filtered_signals(UNUSED void **state) {
+void test_slot_connect_filtered_signals(UNUSED void** state) {
     amxp_signal_mngr_t sigmngr;
     amxc_var_t filter_data;
-    amxc_var_t *field1 = NULL;
+    amxc_var_t* field1 = NULL;
     amxp_sigmngr_init(&sigmngr);
     amxc_var_init(&filter_data);
     amxc_var_set_type(&filter_data, AMXC_VAR_ID_HTABLE);
@@ -193,7 +193,7 @@ void test_slot_connect_filtered_signals(UNUSED void **state) {
     amxc_var_clean(&filter_data);
 }
 
-void test_slot_connect_filtered_signals_invalid_regexp(UNUSED void **state) {
+void test_slot_connect_filtered_signals_invalid_regexp(UNUSED void** state) {
     amxp_signal_mngr_t sigmngr;
     amxc_var_t filter_data;
     amxp_sigmngr_init(&sigmngr);
@@ -214,7 +214,7 @@ void test_slot_connect_filtered_signals_invalid_regexp(UNUSED void **state) {
     amxc_var_clean(&filter_data);
 }
 
-void test_slot_connect_filtered_signals_invalid_expression(UNUSED void **state) {
+void test_slot_connect_filtered_signals_invalid_expression(UNUSED void** state) {
     amxp_signal_mngr_t sigmngr;
     amxc_var_t filter_data;
 
@@ -234,7 +234,7 @@ void test_slot_connect_filtered_signals_invalid_expression(UNUSED void **state) 
     amxc_var_clean(&filter_data);
 }
 
-void test_trigger_not_registered_signal(UNUSED void **state) {
+void test_trigger_not_registered_signal(UNUSED void** state) {
     amxp_signal_mngr_t sigmngr;
     amxp_sigmngr_init(&sigmngr);
 

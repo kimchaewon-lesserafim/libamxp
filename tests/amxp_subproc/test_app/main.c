@@ -62,8 +62,8 @@
 #include <stdbool.h>
 #include <unistd.h>
 
-int main(int argc, char **argv) {
-    char *text = NULL;
+int main(int argc, char** argv) {
+    char* text = NULL;
 
     if(argc > 1) {
         if(strcmp(argv[1], "crash") == 0) {

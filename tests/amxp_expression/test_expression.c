@@ -82,9 +82,9 @@ typedef struct _evaluator {
 
 #define UNUSED __attribute__((unused))
 
-void test_can_create_expression(UNUSED void **state) {
+void test_can_create_expression(UNUSED void** state) {
     amxp_expr_t expression;
-    amxp_expr_t *expr = NULL;
+    amxp_expr_t* expr = NULL;
 
     assert_int_equal(amxp_expr_init(&expression, "true"), 0);
     assert_string_equal(expression.expression, "true");
@@ -99,7 +99,7 @@ void test_can_create_expression(UNUSED void **state) {
     assert_ptr_equal(expr, NULL);
 }
 
-void test_can_evaluate_expression(UNUSED void **state) {
+void test_can_evaluate_expression(UNUSED void** state) {
     amxp_expr_t expression;
     amxp_expr_status_t status = 0;
 
@@ -120,7 +120,7 @@ void test_can_evaluate_expression(UNUSED void **state) {
     }
 }
 
-void test_precedence_is_respected(UNUSED void **state) {
+void test_precedence_is_respected(UNUSED void** state) {
     amxp_expr_t expression;
     amxp_expr_status_t status = 0;
 
@@ -148,7 +148,7 @@ void test_precedence_is_respected(UNUSED void **state) {
     }
 }
 
-void test_comperators_are_correct(UNUSED void **state) {
+void test_comperators_are_correct(UNUSED void** state) {
     amxp_expr_t expression;
     amxp_expr_status_t status = 0;
 
@@ -186,11 +186,11 @@ void test_comperators_are_correct(UNUSED void **state) {
     }
 }
 
-void test_can_fetch_fields(UNUSED void **state) {
+void test_can_fetch_fields(UNUSED void** state) {
     amxp_expr_t expression;
     amxc_var_t data;
-    amxc_var_t *subtable;
-    amxc_var_t *subarray;
+    amxc_var_t* subtable;
+    amxc_var_t* subarray;
     amxc_ts_t now;
     amxp_expr_status_t status = 0;
 
@@ -251,11 +251,11 @@ void test_can_fetch_fields(UNUSED void **state) {
     amxc_var_clean(&data);
 }
 
-void test_invalid_field_names(UNUSED void **state) {
+void test_invalid_field_names(UNUSED void** state) {
     amxp_expr_t expression;
     amxc_var_t data;
-    amxc_var_t *subtable;
-    amxc_var_t *subarray;
+    amxc_var_t* subtable;
+    amxc_var_t* subarray;
     amxc_ts_t now;
     amxp_expr_status_t status = 0;
 
@@ -293,9 +293,9 @@ void test_invalid_field_names(UNUSED void **state) {
     amxc_var_clean(&data);
 }
 
-void test_invalid_syntax(UNUSED void **state) {
+void test_invalid_syntax(UNUSED void** state) {
     amxp_expr_t expression;
-    amxp_expr_t *expr = NULL;
+    amxp_expr_t* expr = NULL;
     eval_t evals[] = {
         { false, "Hello <> Goobey"},
         { false, "\"Text\"Field @ Hello World"},
@@ -316,9 +316,9 @@ void test_invalid_syntax(UNUSED void **state) {
     }
 }
 
-void test_invalid_value_types(UNUSED void **state) {
+void test_invalid_value_types(UNUSED void** state) {
     amxp_expr_t expression;
-    amxp_expr_t *expr = NULL;
+    amxp_expr_t* expr = NULL;
     eval_t evals[] = {
         { false, "'Some text' == ['Some', 'text']"},
         { false, "[1,2,3,4] > 10"},
@@ -338,13 +338,13 @@ void test_invalid_value_types(UNUSED void **state) {
 }
 
 
-static amxp_expr_status_t custom_field_fetcher(UNUSED amxp_expr_t *expr,
-                                               amxc_var_t *value,
-                                               const char *path,
-                                               void *priv) {
+static amxp_expr_status_t custom_field_fetcher(UNUSED amxp_expr_t* expr,
+                                               amxc_var_t* value,
+                                               const char* path,
+                                               void* priv) {
     amxp_expr_status_t retval = amxp_expr_status_unknown_error;
-    amxc_var_t *data = (amxc_var_t *) priv;
-    amxc_var_t *field = amxc_var_get_path(data, path, AMXC_VAR_FLAG_DEFAULT);
+    amxc_var_t* data = (amxc_var_t*) priv;
+    amxc_var_t* field = amxc_var_get_path(data, path, AMXC_VAR_FLAG_DEFAULT);
     if(amxc_var_is_null(field)) {
         if(strcmp(path, "available") == 0) {
             amxc_var_set(bool, value, true);
@@ -361,11 +361,11 @@ static amxp_expr_status_t custom_field_fetcher(UNUSED amxp_expr_t *expr,
     return retval;
 }
 
-void test_can_use_custom_field_fetcher(UNUSED void **state) {
+void test_can_use_custom_field_fetcher(UNUSED void** state) {
     amxp_expr_t expression;
     amxc_var_t data;
-    amxc_var_t *subtable;
-    amxc_var_t *subarray;
+    amxc_var_t* subtable;
+    amxc_var_t* subarray;
     amxc_ts_t now;
     amxp_expr_status_t status = 0;
 
@@ -406,8 +406,8 @@ void test_can_use_custom_field_fetcher(UNUSED void **state) {
     amxc_var_clean(&data);
 }
 
-void test_api_arguments_validation(UNUSED void **state) {
-    amxp_expr_t *expr = NULL;
+void test_api_arguments_validation(UNUSED void** state) {
+    amxp_expr_t* expr = NULL;
     amxp_expr_t expression;
 
     assert_int_not_equal(amxp_expr_new(NULL, ""), 0);
@@ -427,11 +427,11 @@ void test_api_arguments_validation(UNUSED void **state) {
     amxp_expr_clean(NULL);
 }
 
-void test_selects_first_in_first_existing(UNUSED void **state) {
+void test_selects_first_in_first_existing(UNUSED void** state) {
     amxp_expr_t expression;
     amxc_var_t data;
-    amxc_var_t *subtable;
-    amxc_var_t *subarray;
+    amxc_var_t* subtable;
+    amxc_var_t* subarray;
     amxc_ts_t now;
     amxp_expr_status_t status = 0;
 
@@ -469,11 +469,11 @@ void test_selects_first_in_first_existing(UNUSED void **state) {
     amxc_var_clean(&data);
 }
 
-void test_fails_with_invalid_regexp(UNUSED void **state) {
+void test_fails_with_invalid_regexp(UNUSED void** state) {
     amxp_expr_t expression;
     amxc_var_t data;
-    amxc_var_t *subtable;
-    amxc_var_t *subarray;
+    amxc_var_t* subtable;
+    amxc_var_t* subarray;
     amxc_ts_t now;
 
     amxc_var_init(&data);
@@ -496,7 +496,7 @@ void test_fails_with_invalid_regexp(UNUSED void **state) {
     amxc_var_clean(&data);
 }
 
-void test_is_empty_function(UNUSED void **state) {
+void test_is_empty_function(UNUSED void** state) {
     amxp_expr_t expression;
     amxp_expr_status_t status = 0;
 
@@ -514,12 +514,12 @@ void test_is_empty_function(UNUSED void **state) {
     }
 }
 
-void test_is_empty_function_with_var(UNUSED void **state) {
+void test_is_empty_function_with_var(UNUSED void** state) {
     amxp_expr_t expression;
     amxp_expr_status_t status = 0;
     amxc_var_t data;
-    amxc_var_t *subtable;
-    amxc_var_t *subarray;
+    amxc_var_t* subtable;
+    amxc_var_t* subarray;
     amxc_ts_t now;
 
     eval_t evals[] = {

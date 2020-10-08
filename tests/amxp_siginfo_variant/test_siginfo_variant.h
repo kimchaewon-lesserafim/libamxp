@@ -61,8 +61,8 @@
 #ifndef __TEST_SIGINFO_VARIANT_H__
 #define __TEST_SIGINFO_VARIANT_H__
 
-void test_var_siginfo_new(void **state);
-void test_var_siginfo_delete(void **state);
-void test_var_siginfo_set_copy(void **state);
+void test_var_siginfo_new(void** state);
+void test_var_siginfo_delete(void** state);
+void test_var_siginfo_set_copy(void** state);
 
 #endif // __TEST_SIGINFO_VARIANT_H__

@@ -80,16 +80,16 @@
 
 #define UNUSED __attribute__((unused))
 
-static const char *expected_sig_name = NULL;
+static const char* expected_sig_name = NULL;
 static int count1 = 0;
 static int count2 = 0;
 
-static void test_slot1(const char * const sig_name,
-                       const amxc_var_t * const data,
-                       UNUSED void * const priv) {
+static void test_slot1(const char* const sig_name,
+                       const amxc_var_t* const data,
+                       UNUSED void* const priv) {
     if(expected_sig_name != NULL) {
         assert_ptr_not_equal(data, NULL);
-        const char *txt = amxc_var_constcast(cstring_t, data);
+        const char* txt = amxc_var_constcast(cstring_t, data);
         assert_int_equal(amxc_var_type_of(data), AMXC_VAR_ID_CSTRING);
         assert_ptr_not_equal(txt, NULL);
         assert_string_equal(sig_name, expected_sig_name);
@@ -102,12 +102,12 @@ static void test_slot1(const char * const sig_name,
     count1++;
 }
 
-static void test_slot2(const char * const sig_name,
-                       const amxc_var_t * const data,
-                       UNUSED void * const priv) {
+static void test_slot2(const char* const sig_name,
+                       const amxc_var_t* const data,
+                       UNUSED void* const priv) {
     if(expected_sig_name != NULL) {
         assert_ptr_not_equal(data, NULL);
-        const char *txt = amxc_var_constcast(cstring_t, data);
+        const char* txt = amxc_var_constcast(cstring_t, data);
         assert_int_equal(amxc_var_type_of(data), AMXC_VAR_ID_CSTRING);
         assert_ptr_not_equal(txt, NULL);
         assert_string_equal(sig_name, expected_sig_name);
@@ -121,11 +121,11 @@ static void test_slot2(const char * const sig_name,
     count2++;
 }
 
-void test_sigmngr_new_delete(UNUSED void **state) {
-    amxp_signal_mngr_t *local_sigmngr = NULL;
-    const amxc_htable_t *lsigs = NULL;
-    const amxc_htable_t *gsigs = NULL;
-    amxp_signal_t *sig1 = NULL;
+void test_sigmngr_new_delete(UNUSED void** state) {
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    const amxc_htable_t* lsigs = NULL;
+    const amxc_htable_t* gsigs = NULL;
+    amxp_signal_t* sig1 = NULL;
 
     assert_int_not_equal(amxp_sigmngr_new(NULL), 0);
     assert_int_not_equal(amxp_sigmngr_delete(NULL), 0);
@@ -149,11 +149,11 @@ void test_sigmngr_new_delete(UNUSED void **state) {
     assert_ptr_equal(local_sigmngr, NULL);
 }
 
-void test_sigmngr_delete_pending_sigs(UNUSED void **state) {
-    amxp_signal_mngr_t *local_sigmngr = NULL;
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
-    amxp_signal_t *sig3 = NULL;
+void test_sigmngr_delete_pending_sigs(UNUSED void** state) {
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
 
     assert_int_equal(amxp_sigmngr_new(&local_sigmngr), 0);
     assert_ptr_not_equal(local_sigmngr, NULL);
@@ -176,11 +176,11 @@ void test_sigmngr_delete_pending_sigs(UNUSED void **state) {
     assert_int_not_equal(amxp_signal_read(), 0);
 }
 
-void test_sigmngr_trigger(UNUSED void **state) {
-    amxp_signal_mngr_t *local_sigmngr = NULL;
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
-    amxp_signal_t *sig3 = NULL;
+void test_sigmngr_trigger(UNUSED void** state) {
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
 
     assert_int_equal(amxp_sigmngr_new(&local_sigmngr), 0);
     assert_ptr_not_equal(local_sigmngr, NULL);
@@ -238,11 +238,11 @@ void test_sigmngr_trigger(UNUSED void **state) {
     amxp_signal_delete(&sig3);
 }
 
-void test_sigmngr_emit(UNUSED void **state) {
-    amxp_signal_mngr_t *local_sigmngr = NULL;
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
-    amxp_signal_t *sig3 = NULL;
+void test_sigmngr_emit(UNUSED void** state) {
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
     amxc_var_t var;
 
     amxc_var_init(&var);
@@ -329,12 +329,12 @@ void test_sigmngr_emit(UNUSED void **state) {
     amxc_var_clean(&var);
 }
 
-void test_sigmngr_connect_all(UNUSED void **state) {
+void test_sigmngr_connect_all(UNUSED void** state) {
     amxc_var_t var;
-    amxp_signal_mngr_t *local_sigmngr = NULL;
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
-    amxp_signal_t *sig3 = NULL;
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
 
     amxc_var_init(&var);
 
@@ -374,12 +374,12 @@ void test_sigmngr_connect_all(UNUSED void **state) {
     amxc_var_clean(&var);
 }
 
-void test_sigmngr_connect_all2(UNUSED void **state) {
+void test_sigmngr_connect_all2(UNUSED void** state) {
     amxc_var_t var;
-    amxp_signal_mngr_t *local_sigmngr = NULL;
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
-    amxp_signal_t *sig3 = NULL;
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
 
     amxc_var_init(&var);
 
@@ -418,12 +418,12 @@ void test_sigmngr_connect_all2(UNUSED void **state) {
     amxc_var_clean(&var);
 }
 
-void test_sigmngr_disconnect_all_1(UNUSED void **state) {
+void test_sigmngr_disconnect_all_1(UNUSED void** state) {
     amxc_var_t var;
-    amxp_signal_mngr_t *local_sigmngr = NULL;
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
-    amxp_signal_t *sig3 = NULL;
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
 
     amxc_var_init(&var);
 
@@ -487,12 +487,12 @@ void test_sigmngr_disconnect_all_1(UNUSED void **state) {
     amxc_var_clean(&var);
 }
 
-void test_sigmngr_disconnect_all_2(UNUSED void **state) {
+void test_sigmngr_disconnect_all_2(UNUSED void** state) {
     amxc_var_t var;
-    amxp_signal_mngr_t *local_sigmngr = NULL;
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
-    amxp_signal_t *sig3 = NULL;
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
 
     amxc_var_init(&var);
 
@@ -558,8 +558,8 @@ void test_sigmngr_disconnect_all_2(UNUSED void **state) {
     amxp_slot_disconnect_all(NULL);
 }
 
-void test_sigmngr_add_remove_signal(UNUSED void **state) {
-    amxp_signal_mngr_t *local_sigmngr = NULL;
+void test_sigmngr_add_remove_signal(UNUSED void** state) {
+    amxp_signal_mngr_t* local_sigmngr = NULL;
 
     assert_int_equal(amxp_sigmngr_new(&local_sigmngr), 0);
 
@@ -585,8 +585,8 @@ void test_sigmngr_add_remove_signal(UNUSED void **state) {
     assert_ptr_equal(local_sigmngr, NULL);
 }
 
-void test_sigmngr_crash_connect_not_existing_signal(UNUSED void **state) {
-    amxp_signal_mngr_t *local_sigmngr = NULL;
+void test_sigmngr_crash_connect_not_existing_signal(UNUSED void** state) {
+    amxp_signal_mngr_t* local_sigmngr = NULL;
 
     assert_int_equal(amxp_sigmngr_new(&local_sigmngr), 0);
     assert_int_equal(amxp_sigmngr_add_signal(local_sigmngr, "mysignal"), 0);
@@ -595,8 +595,8 @@ void test_sigmngr_crash_connect_not_existing_signal(UNUSED void **state) {
     assert_int_equal(amxp_sigmngr_delete(&local_sigmngr), 0);
 }
 
-void test_sigmngr_find_signal(UNUSED void **state) {
-    amxp_signal_mngr_t *local_sigmngr = NULL;
+void test_sigmngr_find_signal(UNUSED void** state) {
+    amxp_signal_mngr_t* local_sigmngr = NULL;
 
     assert_int_equal(amxp_sigmngr_new(&local_sigmngr), 0);
 
@@ -613,9 +613,9 @@ void test_sigmngr_find_signal(UNUSED void **state) {
     assert_int_equal(amxp_sigmngr_delete(&local_sigmngr), 0);
 }
 
-void test_signal_has_slots(UNUSED void **state) {
-    amxp_signal_mngr_t *local_sigmngr = NULL;
-    amxp_signal_t *sig1 = NULL;
+void test_signal_has_slots(UNUSED void** state) {
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig1 = NULL;
 
     assert_int_equal(amxp_sigmngr_new(&local_sigmngr), 0);
 
@@ -631,33 +631,33 @@ void test_signal_has_slots(UNUSED void **state) {
     assert_int_equal(amxp_sigmngr_delete(&local_sigmngr), 0);
 }
 
-void test_slot_disconnect_priv(UNUSED void **state) {
-    amxp_signal_mngr_t *local_sigmngr = NULL;
-    amxp_signal_t *sig1 = NULL;
-    const char *priv = "PRIV DATA";
+void test_slot_disconnect_priv(UNUSED void** state) {
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig1 = NULL;
+    const char* priv = "PRIV DATA";
 
     assert_int_equal(amxp_sigmngr_new(&local_sigmngr), 0);
 
     assert_int_equal(amxp_signal_new(local_sigmngr, &sig1, "test:signal1"), 0);
 
-    assert_int_equal(amxp_slot_connect(local_sigmngr, "test:signal1", NULL, test_slot1, (void *) priv), 0);
+    assert_int_equal(amxp_slot_connect(local_sigmngr, "test:signal1", NULL, test_slot1, (void*) priv), 0);
 
     count1 = 0;
     expected_sig_name = NULL;
     amxp_signal_trigger(sig1, NULL);
     assert_int_equal(count1, 1);
 
-    assert_int_not_equal(amxp_slot_disconnect_with_priv(local_sigmngr, NULL, (void *) priv), 0);
+    assert_int_not_equal(amxp_slot_disconnect_with_priv(local_sigmngr, NULL, (void*) priv), 0);
 
     assert_int_equal(amxp_slot_disconnect_with_priv(local_sigmngr, test_slot1, NULL), 0);
-    assert_int_equal(amxp_slot_disconnect_with_priv(local_sigmngr, test_slot2, (void *) priv), 0);
+    assert_int_equal(amxp_slot_disconnect_with_priv(local_sigmngr, test_slot2, (void*) priv), 0);
 
     count1 = 0;
     expected_sig_name = NULL;
     amxp_signal_trigger(sig1, NULL);
     assert_int_equal(count1, 1);
 
-    assert_int_equal(amxp_slot_disconnect_with_priv(local_sigmngr, test_slot1, (void *) priv), 0);
+    assert_int_equal(amxp_slot_disconnect_with_priv(local_sigmngr, test_slot1, (void*) priv), 0);
     count1 = 0;
     expected_sig_name = NULL;
     amxp_signal_trigger(sig1, NULL);
@@ -666,8 +666,8 @@ void test_slot_disconnect_priv(UNUSED void **state) {
     assert_int_equal(amxp_sigmngr_delete(&local_sigmngr), 0);
 }
 
-void test_does_not_crash_with_rogue_signal(UNUSED void **state) {
-    amxp_signal_t *sig1 = calloc(1, sizeof(amxp_signal_t));
+void test_does_not_crash_with_rogue_signal(UNUSED void** state) {
+    amxp_signal_t* sig1 = calloc(1, sizeof(amxp_signal_t));
 
     amxp_signal_trigger(sig1, NULL);
     assert_int_not_equal(amxp_signal_emit(sig1, NULL), 0);
@@ -675,9 +675,9 @@ void test_does_not_crash_with_rogue_signal(UNUSED void **state) {
     free(sig1);
 }
 
-void test_sigmngr_disable(UNUSED void **state) {
-    amxp_signal_mngr_t *local_sigmngr = NULL;
-    amxp_signal_t *sig1 = NULL;
+void test_sigmngr_disable(UNUSED void** state) {
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig1 = NULL;
 
     assert_int_equal(amxp_sigmngr_new(&local_sigmngr), 0);
     assert_ptr_not_equal(local_sigmngr, NULL);
@@ -701,6 +701,6 @@ void test_sigmngr_disable(UNUSED void **state) {
     assert_ptr_equal(local_sigmngr, NULL);
 }
 
-void test_sigmngr_trigger_unknown_signal_should_not_segfault(UNUSED void **state) {
+void test_sigmngr_trigger_unknown_signal_should_not_segfault(UNUSED void** state) {
     amxp_sigmngr_trigger_signal(NULL, "NotExisiting", NULL);
 }

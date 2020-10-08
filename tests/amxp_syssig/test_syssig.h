@@ -61,8 +61,8 @@
 #ifndef __TEST_SYSSIG_H__
 #define __TEST_SYSSIG_H__
 
-void test_syssig_get_fd(void **state);
-void test_syssig_enable(void **state);
-void test_syssig_read(void **state);
+void test_syssig_get_fd(void** state);
+void test_syssig_enable(void** state);
+void test_syssig_read(void** state);
 
 #endif // __TEST_SYSSIG_H__

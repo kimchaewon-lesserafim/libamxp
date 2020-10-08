@@ -78,19 +78,19 @@ extern "C"
 typedef struct _amxp_slot {
     amxc_llist_it_t it;
     amxp_slot_fn_t fn;
-    void *priv;
-    char *expression;
-    char *regexp;
+    void* priv;
+    char* expression;
+    char* regexp;
 } amxp_slot_t;
 
-void AMXP_PRIVATE amxp_slot_delete(amxp_slot_t **slot);
+void AMXP_PRIVATE amxp_slot_delete(amxp_slot_t** slot);
 
-void AMXP_PRIVATE amxp_get_sigmngrs(amxc_llist_t **sigmngrs,
-                                    amxc_llist_t **pending_sigmngrs);
+void AMXP_PRIVATE amxp_get_sigmngrs(amxc_llist_t** sigmngrs,
+                                    amxc_llist_t** pending_sigmngrs);
 
-amxp_signal_mngr_t *amxp_get_sigmngr(amxp_signal_mngr_t *sig_mngr);
+amxp_signal_mngr_t* amxp_get_sigmngr(amxp_signal_mngr_t* sig_mngr);
 
-const amxc_htable_t AMXP_PRIVATE *amxp_get_signals(const amxp_signal_mngr_t *sig_mngr);
+const amxc_htable_t AMXP_PRIVATE* amxp_get_signals(const amxp_signal_mngr_t* sig_mngr);
 
 #ifdef __cplusplus
 }

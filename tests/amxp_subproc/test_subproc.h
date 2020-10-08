@@ -61,14 +61,14 @@
 #ifndef __TEST_SUBPROC_H__
 #define __TEST_SUBPROC_H__
 
-void test_subproc_new_delete(void **state);
-void test_subproc_open_fd(void **state);
-void test_subproc_vstart(void **state);
-void test_subproc_vstart_read_stdout(void **state);
-void test_subproc_start_read_stdout(void **state);
-void test_subproc_start_crashing_app(void **state);
-void test_subproc_kill(void **state);
-void test_subproc_wait(void **state);
-void test_subproc_helper_functions(void **state);
+void test_subproc_new_delete(void** state);
+void test_subproc_open_fd(void** state);
+void test_subproc_vstart(void** state);
+void test_subproc_vstart_read_stdout(void** state);
+void test_subproc_start_read_stdout(void** state);
+void test_subproc_start_crashing_app(void** state);
+void test_subproc_kill(void** state);
+void test_subproc_wait(void** state);
+void test_subproc_helper_functions(void** state);
 
 #endif // __TEST_SUBPROC_H__

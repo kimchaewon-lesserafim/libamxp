@@ -81,9 +81,9 @@
 
 #define UNUSED __attribute__((unused))
 
-void test_var_siginfo_new(UNUSED void **state) {
+void test_var_siginfo_new(UNUSED void** state) {
     amxc_var_t var;
-    const amxp_siginfo_t *siginfo = NULL;
+    const amxp_siginfo_t* siginfo = NULL;
 
     amxc_var_init(&var);
     assert_int_equal(amxc_var_set_type(&var, AMXC_VAR_ID_SIGINFO), 0);
@@ -97,7 +97,7 @@ void test_var_siginfo_new(UNUSED void **state) {
     amxc_var_clean(&var);
 }
 
-void test_var_siginfo_delete(UNUSED void **state) {
+void test_var_siginfo_delete(UNUSED void** state) {
     amxc_var_t var;
 
     amxc_var_init(&var);
@@ -107,7 +107,7 @@ void test_var_siginfo_delete(UNUSED void **state) {
     assert_ptr_equal(var.data.data, NULL);
 }
 
-void test_var_siginfo_set_copy(UNUSED void **state) {
+void test_var_siginfo_set_copy(UNUSED void** state) {
     amxc_var_t var;
     amxc_var_t var_copy;
     amxp_siginfo_t siginfo = {
@@ -117,7 +117,7 @@ void test_var_siginfo_set_copy(UNUSED void **state) {
         .ssi_pid = 5012,
         .ssi_uid = 100
     };
-    const amxp_siginfo_t *copy = NULL;
+    const amxp_siginfo_t* copy = NULL;
 
     amxc_var_init(&var);
     amxc_var_init(&var_copy);

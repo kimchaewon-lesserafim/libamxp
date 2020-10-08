@@ -61,21 +61,21 @@
 #ifndef __TEST_SIGNAL_SLOTS_SIGMNGR_H__
 #define __TEST_SIGNAL_SLOTS_SIGMNGR_H__
 
-void test_sigmngr_new_delete(void **state);
-void test_sigmngr_delete_pending_sigs(void **state);
-void test_sigmngr_trigger(void **state);
-void test_sigmngr_emit(void **state);
-void test_sigmngr_connect_all(void **state);
-void test_sigmngr_connect_all2(void **state);
-void test_sigmngr_disconnect_all_1(void **state);
-void test_sigmngr_disconnect_all_2(void **state);
-void test_sigmngr_add_remove_signal(void **state);
-void test_sigmngr_crash_connect_not_existing_signal(void **state);
-void test_sigmngr_find_signal(void **state);
-void test_signal_has_slots(void **state);
-void test_slot_disconnect_priv(void **state);
-void test_does_not_crash_with_rogue_signal(void **state);
-void test_sigmngr_disable(void **state);
-void test_sigmngr_trigger_unknown_signal_should_not_segfault(void **state);
+void test_sigmngr_new_delete(void** state);
+void test_sigmngr_delete_pending_sigs(void** state);
+void test_sigmngr_trigger(void** state);
+void test_sigmngr_emit(void** state);
+void test_sigmngr_connect_all(void** state);
+void test_sigmngr_connect_all2(void** state);
+void test_sigmngr_disconnect_all_1(void** state);
+void test_sigmngr_disconnect_all_2(void** state);
+void test_sigmngr_add_remove_signal(void** state);
+void test_sigmngr_crash_connect_not_existing_signal(void** state);
+void test_sigmngr_find_signal(void** state);
+void test_signal_has_slots(void** state);
+void test_slot_disconnect_priv(void** state);
+void test_does_not_crash_with_rogue_signal(void** state);
+void test_sigmngr_disable(void** state);
+void test_sigmngr_trigger_unknown_signal_should_not_segfault(void** state);
 
 #endif // __TEST_SIGNAL_SLOTS_SIGMNGR_H__

@@ -61,12 +61,12 @@
 #ifndef __TEST_SIGNAL_SLOTS_FILTERED_H__
 #define __TEST_SIGNAL_SLOTS_FILTERED_H__
 
-void test_slot_connect_regexp(void **state);
-void test_slot_connect_regexp_sigmngr(void **state);
-void test_slot_connect_regexp_invalid_args(void **state);
-void test_slot_connect_filtered_signals(void **state);
-void test_slot_connect_filtered_signals_invalid_regexp(void **state);
-void test_slot_connect_filtered_signals_invalid_expression(void **state);
-void test_trigger_not_registered_signal(void **state);
+void test_slot_connect_regexp(void** state);
+void test_slot_connect_regexp_sigmngr(void** state);
+void test_slot_connect_regexp_invalid_args(void** state);
+void test_slot_connect_filtered_signals(void** state);
+void test_slot_connect_filtered_signals_invalid_regexp(void** state);
+void test_slot_connect_filtered_signals_invalid_expression(void** state);
+void test_trigger_not_registered_signal(void** state);
 
 #endif // __TEST_SIGNAL_SLOTS_FILTERED_H__

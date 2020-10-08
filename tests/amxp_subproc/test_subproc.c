@@ -81,14 +81,14 @@
 
 static bool subproc_is_running = false;
 
-static void slot_test_subproc_stop(UNUSED const char * const sig_name,
-                                   UNUSED const amxc_var_t * const data,
-                                   UNUSED void * const priv) {
+static void slot_test_subproc_stop(UNUSED const char* const sig_name,
+                                   UNUSED const amxc_var_t* const data,
+                                   UNUSED void* const priv) {
     subproc_is_running = false;
 }
 
-void test_subproc_new_delete(UNUSED void **state) {
-    amxp_subproc_t *subproc = NULL;
+void test_subproc_new_delete(UNUSED void** state) {
+    amxp_subproc_t* subproc = NULL;
 
     assert_int_not_equal(amxp_subproc_new(NULL), 0);
     assert_int_not_equal(amxp_subproc_delete(NULL), 0);
@@ -113,8 +113,8 @@ void test_subproc_new_delete(UNUSED void **state) {
     assert_ptr_equal(subproc, NULL);
 }
 
-void test_subproc_open_fd(UNUSED void **state) {
-    amxp_subproc_t *subproc = NULL;
+void test_subproc_open_fd(UNUSED void** state) {
+    amxp_subproc_t* subproc = NULL;
     int fd = -1;
 
     assert_int_equal(amxp_subproc_new(&subproc), 0);
@@ -134,10 +134,10 @@ void test_subproc_open_fd(UNUSED void **state) {
     assert_ptr_equal(subproc, NULL);
 }
 
-void test_subproc_vstart(UNUSED void **state) {
-    amxp_subproc_t *subproc = NULL;
-    char *cmd[] = { "ls", "-la", NULL };
-    char *cmd2[] = { NULL };
+void test_subproc_vstart(UNUSED void** state) {
+    amxp_subproc_t* subproc = NULL;
+    char* cmd[] = { "ls", "-la", NULL };
+    char* cmd2[] = { NULL };
 
     assert_int_equal(amxp_subproc_new(&subproc), 0);
     assert_ptr_not_equal(subproc, NULL);
@@ -163,11 +163,11 @@ void test_subproc_vstart(UNUSED void **state) {
     assert_ptr_equal(subproc, NULL);
 }
 
-void test_subproc_vstart_read_stdout(UNUSED void **state) {
-    amxp_subproc_t *subproc = NULL;
+void test_subproc_vstart_read_stdout(UNUSED void** state) {
+    amxp_subproc_t* subproc = NULL;
     char buffer[1024] = "";
     int fd = -1;
-    char *cmd[] = { "ls", "-la", NULL };
+    char* cmd[] = { "ls", "-la", NULL };
 
     assert_int_equal(amxp_subproc_new(&subproc), 0);
     assert_ptr_not_equal(subproc, NULL);
@@ -194,8 +194,8 @@ void test_subproc_vstart_read_stdout(UNUSED void **state) {
     assert_ptr_equal(subproc, NULL);
 }
 
-void test_subproc_start_read_stdout(UNUSED void **state) {
-    amxp_subproc_t *subproc = NULL;
+void test_subproc_start_read_stdout(UNUSED void** state) {
+    amxp_subproc_t* subproc = NULL;
     char buffer[1024] = "";
     int fd = -1;
 
@@ -226,8 +226,8 @@ void test_subproc_start_read_stdout(UNUSED void **state) {
     assert_ptr_equal(subproc, NULL);
 }
 
-void test_subproc_start_crashing_app(UNUSED void **state) {
-    amxp_subproc_t *subproc = NULL;
+void test_subproc_start_crashing_app(UNUSED void** state) {
+    amxp_subproc_t* subproc = NULL;
 
     assert_int_equal(amxp_subproc_new(&subproc), 0);
     assert_ptr_not_equal(subproc, NULL);
@@ -248,8 +248,8 @@ void test_subproc_start_crashing_app(UNUSED void **state) {
     assert_ptr_equal(subproc, NULL);
 }
 
-void test_subproc_kill(UNUSED void **state) {
-    amxp_subproc_t *subproc = NULL;
+void test_subproc_kill(UNUSED void** state) {
+    amxp_subproc_t* subproc = NULL;
 
     assert_int_equal(amxp_subproc_new(&subproc), 0);
     assert_ptr_not_equal(subproc, NULL);
@@ -272,14 +272,14 @@ void test_subproc_kill(UNUSED void **state) {
     assert_ptr_equal(subproc, NULL);
 }
 
-void test_subproc_wait(UNUSED void **state) {
+void test_subproc_wait(UNUSED void** state) {
     int err;
 
-    amxp_subproc_t *subproc_sleep_10 = NULL;
-    char *cmd_sleep_10[] = { "sleep", "10", NULL};
+    amxp_subproc_t* subproc_sleep_10 = NULL;
+    char* cmd_sleep_10[] = { "sleep", "10", NULL};
 
-    amxp_subproc_t *subproc_sleep_2 = NULL;
-    char *cmd_sleep_2[] = { "sleep", "2", NULL};
+    amxp_subproc_t* subproc_sleep_2 = NULL;
+    char* cmd_sleep_2[] = { "sleep", "2", NULL};
 
     assert_int_equal(amxp_subproc_new(&subproc_sleep_10), 0);
     assert_ptr_not_equal(subproc_sleep_10, NULL);
@@ -371,11 +371,11 @@ void test_subproc_wait(UNUSED void **state) {
     assert_ptr_equal(subproc_sleep_2, NULL);
 }
 
-void test_subproc_helper_functions(UNUSED void **state) {
+void test_subproc_helper_functions(UNUSED void** state) {
     int result;
     int err;
-    amxp_subproc_t *subproc = NULL;
-    char *cmd_sleep_1[] = { "sleep", "2", NULL};
+    amxp_subproc_t* subproc = NULL;
+    char* cmd_sleep_1[] = { "sleep", "2", NULL};
 
 
     result = amxp_subproc_ifexited(NULL);

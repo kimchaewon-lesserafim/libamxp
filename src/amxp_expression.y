@@ -98,7 +98,6 @@
 %token <integer> DIGIT
 
 %token <comp> COMPERATOR
-%token <integer> ONE_OF
 
 %type <boolean> stream
 %type <ptrval>  value list_end

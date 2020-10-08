@@ -77,45 +77,45 @@
 
 typedef struct _signal_ctrl {
     int sigpipe[2];
-    amxp_signal_t *sigall;
+    amxp_signal_t* sigall;
     amxc_llist_t sigmngrs;
     amxc_llist_t pending_sigmngrs;
 } signal_ctrl_t;
 
 typedef struct _signal_queue_item {
-    char *sig_name;
+    char* sig_name;
     amxc_var_t sig_data;
     amxc_lqueue_it_t it;
-    amxp_signal_mngr_t *sig_mngr;
+    amxp_signal_mngr_t* sig_mngr;
 } signal_queue_item_t;
 
 static signal_ctrl_t amxp_sigctrl;
 static amxp_signal_mngr_t amxp_sigmngr;
 
-static void amxp_free_slots(amxc_llist_it_t *it) {
-    amxp_slot_t *slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
+static void amxp_free_slots(amxc_llist_it_t* it) {
+    amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
     amxp_slot_delete(&slot);
 }
 
-static void amxp_free_signals(AMXP_UNUSED const char *key,
-                              amxc_htable_it_t *it) {
-    amxp_signal_t *signal = amxc_htable_it_get_data(it, amxp_signal_t, hit);
+static void amxp_free_signals(AMXP_UNUSED const char* key,
+                              amxc_htable_it_t* it) {
+    amxp_signal_t* signal = amxc_htable_it_get_data(it, amxp_signal_t, hit);
     amxp_signal_disconnect_all(signal);
     free(signal);
 }
 
-static void amxp_free_queued_signals(amxc_lqueue_it_t *it) {
-    signal_queue_item_t *item = amxc_llist_it_get_data(it, signal_queue_item_t, it);
+static void amxp_free_queued_signals(amxc_lqueue_it_t* it) {
+    signal_queue_item_t* item = amxc_llist_it_get_data(it, signal_queue_item_t, it);
     amxc_var_clean(&item->sig_data);
     free(item->sig_name);
     free(item);
 }
 
-static int amxp_signal_queue(const amxp_signal_t * const signal,
-                             const amxc_var_t * const data) {
+static int amxp_signal_queue(const amxp_signal_t* const signal,
+                             const amxc_var_t* const data) {
     int retval = -1;
-    signal_queue_item_t *item = (signal_queue_item_t *) calloc(1, sizeof(signal_queue_item_t));
-    item->sig_name = (char *) calloc(1, strlen(signal->name) + 1);
+    signal_queue_item_t* item = (signal_queue_item_t*) calloc(1, sizeof(signal_queue_item_t));
+    item->sig_name = (char*) calloc(1, strlen(signal->name) + 1);
     when_null(item->sig_name, exit);
 
     amxc_var_init(&item->sig_data);
@@ -136,12 +136,12 @@ exit:
     return retval;
 }
 
-static signal_queue_item_t *amxp_signal_dequeue(void) {
-    amxc_llist_it_t *it = amxc_llist_get_first(&amxp_sigctrl.pending_sigmngrs);
-    amxp_signal_mngr_t *sig_mngr = amxc_llist_it_get_data(it, amxp_signal_mngr_t, it);
+static signal_queue_item_t* amxp_signal_dequeue(void) {
+    amxc_llist_it_t* it = amxc_llist_get_first(&amxp_sigctrl.pending_sigmngrs);
+    amxp_signal_mngr_t* sig_mngr = amxc_llist_it_get_data(it, amxp_signal_mngr_t, it);
 
-    amxc_lqueue_it_t *sig_it = amxc_lqueue_remove(&sig_mngr->signal_queue);
-    signal_queue_item_t *item = amxc_llist_it_get_data(sig_it, signal_queue_item_t, it);
+    amxc_lqueue_it_t* sig_it = amxc_lqueue_remove(&sig_mngr->signal_queue);
+    signal_queue_item_t* item = amxc_llist_it_get_data(sig_it, signal_queue_item_t, it);
 
     item->sig_mngr = sig_mngr;
 
@@ -175,8 +175,8 @@ exit:
     return retval;
 }
 
-static bool amxp_signal_can_trigger_slot(const amxc_var_t * const data,
-                                         const amxp_slot_t * const slot) {
+static bool amxp_signal_can_trigger_slot(const amxc_var_t* const data,
+                                         const amxp_slot_t* const slot) {
     bool retval = true;
     amxp_expr_t expr;
     amxp_expr_status_t status = amxp_expr_status_ok;
@@ -193,9 +193,9 @@ exit:
     return retval;
 }
 
-static void amxp_slot_trigger(const amxp_slot_t * const slot,
-                              const char *name,
-                              const amxc_var_t * const data) {
+static void amxp_slot_trigger(const amxp_slot_t* const slot,
+                              const char* name,
+                              const amxc_var_t* const data) {
     if(slot->expression != NULL) {
         if(amxp_signal_can_trigger_slot(data, slot)) {
             slot->fn(name, data, slot->priv);
@@ -205,12 +205,12 @@ static void amxp_slot_trigger(const amxp_slot_t * const slot,
     }
 }
 
-static void amxp_sigmngr_trigger_regexp(const amxp_signal_mngr_t * const sig_mngr,
-                                        const char *name,
-                                        const amxc_var_t * const data) {
+static void amxp_sigmngr_trigger_regexp(const amxp_signal_mngr_t* const sig_mngr,
+                                        const char* name,
+                                        const amxc_var_t* const data) {
     amxc_llist_for_each(it, (&sig_mngr->regexp_slots)) {
         regex_t regexp;
-        amxp_slot_t *slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
+        amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
         regcomp(&regexp, slot->regexp, REG_NOSUB | REG_EXTENDED);
         if(regexec(&regexp, name, 0, NULL, 0) == 0) {
             amxp_slot_trigger(slot, name, data);
@@ -219,26 +219,26 @@ static void amxp_sigmngr_trigger_regexp(const amxp_signal_mngr_t * const sig_mng
     }
 }
 
-amxp_signal_mngr_t *amxp_get_sigmngr(amxp_signal_mngr_t *sig_mngr) {
+amxp_signal_mngr_t* amxp_get_sigmngr(amxp_signal_mngr_t* sig_mngr) {
     return (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
 }
 
-void amxp_get_sigmngrs(amxc_llist_t **sigmngrs,
-                       amxc_llist_t **pending_sigmngrs) {
+void amxp_get_sigmngrs(amxc_llist_t** sigmngrs,
+                       amxc_llist_t** pending_sigmngrs) {
     *sigmngrs = &amxp_sigctrl.sigmngrs;
     *pending_sigmngrs = &amxp_sigctrl.pending_sigmngrs;
 }
 
-const amxc_htable_t *amxp_get_signals(const amxp_signal_mngr_t *sig_mngr) {
+const amxc_htable_t* amxp_get_signals(const amxp_signal_mngr_t* sig_mngr) {
     sig_mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
     return &sig_mngr->signals;
 }
 
-int amxp_sigmngr_new(amxp_signal_mngr_t **sig_mngr) {
+int amxp_sigmngr_new(amxp_signal_mngr_t** sig_mngr) {
     int retval = -1;
     when_null(sig_mngr, exit);
 
-    *sig_mngr = (amxp_signal_mngr_t *) calloc(1, sizeof(amxp_signal_mngr_t));
+    *sig_mngr = (amxp_signal_mngr_t*) calloc(1, sizeof(amxp_signal_mngr_t));
     when_null(sig_mngr, exit);
 
     retval = amxp_sigmngr_init((*sig_mngr));
@@ -253,7 +253,7 @@ exit:
     return retval;
 }
 
-int amxp_sigmngr_delete(amxp_signal_mngr_t **sig_mngr) {
+int amxp_sigmngr_delete(amxp_signal_mngr_t** sig_mngr) {
     int retval = -1;
 
     when_null(sig_mngr, exit);
@@ -269,7 +269,7 @@ exit:
     return retval;
 }
 
-int amxp_sigmngr_init(amxp_signal_mngr_t *sig_mngr) {
+int amxp_sigmngr_init(amxp_signal_mngr_t* sig_mngr) {
     int retval = -1;
     when_null(sig_mngr, exit);
 
@@ -290,9 +290,9 @@ exit:
     return retval;
 }
 
-int amxp_sigmngr_clean(amxp_signal_mngr_t *sig_mngr) {
+int amxp_sigmngr_clean(amxp_signal_mngr_t* sig_mngr) {
     int retval = -1;
-    amxc_llist_it_t *it = NULL;
+    amxc_llist_it_t* it = NULL;
     char buffer[1];
 
     when_null(sig_mngr, exit);
@@ -314,11 +314,11 @@ exit:
     return retval;
 }
 
-int amxp_sigmngr_add_signal(amxp_signal_mngr_t * const sig_mngr,
-                            const char *name) {
+int amxp_sigmngr_add_signal(amxp_signal_mngr_t* const sig_mngr,
+                            const char* name) {
     int retval = -1;
-    amxp_signal_t *signal = NULL;
-    amxp_signal_mngr_t *mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
+    amxp_signal_t* signal = NULL;
+    amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
 
     when_null(name, exit);
     when_true(*name == 0, exit)
@@ -329,12 +329,12 @@ exit:
     return retval;
 }
 
-int amxp_sigmngr_remove_signal(amxp_signal_mngr_t * const sig_mngr,
-                               const char *name) {
+int amxp_sigmngr_remove_signal(amxp_signal_mngr_t* const sig_mngr,
+                               const char* name) {
     int retval = -1;
-    amxp_signal_t *signal = NULL;
-    amxp_signal_mngr_t *mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
-    amxc_htable_it_t *hit = NULL;
+    amxp_signal_t* signal = NULL;
+    amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
+    amxc_htable_it_t* hit = NULL;
 
     when_null(name, exit);
     when_true(*name == 0, exit)
@@ -355,11 +355,11 @@ exit:
     return retval;
 }
 
-amxp_signal_t *amxp_sigmngr_find_signal(const amxp_signal_mngr_t * const sig_mngr,
-                                        const char *name) {
-    amxp_signal_t *signal = NULL;
-    amxc_htable_it_t *hit = NULL;
-    const amxp_signal_mngr_t *mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
+amxp_signal_t* amxp_sigmngr_find_signal(const amxp_signal_mngr_t* const sig_mngr,
+                                        const char* name) {
+    amxp_signal_t* signal = NULL;
+    amxc_htable_it_t* hit = NULL;
+    const amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
 
     when_null(name, exit);
     when_true(*name == 0, exit)
@@ -372,11 +372,11 @@ exit:
     return signal;
 }
 
-void amxp_sigmngr_trigger_signal(const amxp_signal_mngr_t * const sig_mngr,
-                                 const char *name,
-                                 const amxc_var_t * const data) {
-    amxp_signal_t *signal = NULL;
-    const amxp_signal_mngr_t *mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
+void amxp_sigmngr_trigger_signal(const amxp_signal_mngr_t* const sig_mngr,
+                                 const char* name,
+                                 const amxc_var_t* const data) {
+    amxp_signal_t* signal = NULL;
+    const amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
 
     when_null(name, exit);
     when_true(*name == 0, exit)
@@ -392,14 +392,14 @@ exit:
     return;
 }
 
-int amxp_sigmngr_emit_signal(const amxp_signal_mngr_t * const sig_mngr,
-                             const char *name,
-                             const amxc_var_t * const data) {
+int amxp_sigmngr_emit_signal(const amxp_signal_mngr_t* const sig_mngr,
+                             const char* name,
+                             const amxc_var_t* const data) {
 
     int retval = -1;
-    amxp_signal_t *signal = NULL;
-    const amxp_signal_mngr_t *mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
-    amxc_htable_it_t *hit = NULL;
+    amxp_signal_t* signal = NULL;
+    const amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
+    amxc_htable_it_t* hit = NULL;
 
     when_null(name, exit);
     when_true(*name == 0, exit)
@@ -414,21 +414,21 @@ exit:
     return retval;
 }
 
-int amxp_sigmngr_enable(amxp_signal_mngr_t * const sig_mngr,
+int amxp_sigmngr_enable(amxp_signal_mngr_t* const sig_mngr,
                         bool enable) {
     int retval = 0;
-    amxp_signal_mngr_t *mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
+    amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
 
     mngr->enabled = enable;
 
     return retval;
 }
 
-int amxp_signal_new(amxp_signal_mngr_t *sig_mngr,
-                    amxp_signal_t **signal,
-                    const char *name) {
+int amxp_signal_new(amxp_signal_mngr_t* sig_mngr,
+                    amxp_signal_t** signal,
+                    const char* name) {
     int retval = -1;
-    amxc_htable_it_t *hit = NULL;
+    amxc_htable_it_t* hit = NULL;
     when_null(signal, exit);
     when_not_null(*signal, exit);
     when_null(name, exit);
@@ -440,7 +440,7 @@ int amxp_signal_new(amxp_signal_mngr_t *sig_mngr,
     hit = amxc_htable_get(&sig_mngr->signals, name);
     when_not_null(hit, exit);
 
-    *signal = (amxp_signal_t *) calloc(1, sizeof(amxp_signal_t));
+    *signal = (amxp_signal_t*) calloc(1, sizeof(amxp_signal_t));
     (*signal)->mngr = sig_mngr;
 
     amxc_htable_it_init(&(*signal)->hit);
@@ -451,7 +451,7 @@ int amxp_signal_new(amxp_signal_mngr_t *sig_mngr,
     (*signal)->name = amxc_htable_it_get_key(&(*signal)->hit);
 
     amxc_llist_for_each(it, (&amxp_sigctrl.sigall->slots)) {
-        amxp_slot_t *slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
+        amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
         amxp_slot_connect(sig_mngr, name, slot->expression, slot->fn, slot->priv);
     }
 
@@ -461,10 +461,10 @@ exit:
     return retval;
 }
 
-int amxp_signal_delete(amxp_signal_t ** const signal) {
+int amxp_signal_delete(amxp_signal_t** const signal) {
     int retval = -1;
-    amxc_htable_it_t *hit = NULL;
-    amxp_signal_mngr_t *sig_mngr = NULL;
+    amxc_htable_it_t* hit = NULL;
+    amxp_signal_mngr_t* sig_mngr = NULL;
     when_null(signal, exit);
     when_null(*signal, exit);
 
@@ -487,16 +487,16 @@ exit:
     return retval;
 }
 
-void amxp_signal_trigger(const amxp_signal_t * const signal,
-                         const amxc_var_t * const data) {
-    amxp_signal_mngr_t *sig_mngr = NULL;
+void amxp_signal_trigger(const amxp_signal_t* const signal,
+                         const amxc_var_t* const data) {
+    amxp_signal_mngr_t* sig_mngr = NULL;
     when_null(signal, exit);
     when_null(signal->mngr, exit);
     sig_mngr = signal->mngr;
     when_true(!sig_mngr->enabled, exit);
 
     amxc_llist_for_each(it, (&signal->slots)) {
-        amxp_slot_t *slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
+        amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
         amxp_slot_trigger(slot, signal->name, data);
     }
 
@@ -506,11 +506,11 @@ exit:
     return;
 }
 
-int amxp_signal_emit(const amxp_signal_t * const signal,
-                     const amxc_var_t * const data) {
+int amxp_signal_emit(const amxp_signal_t* const signal,
+                     const amxc_var_t* const data) {
     int retval = -1;
     int write_length = 0;
-    amxp_signal_mngr_t *sig_mngr = NULL;
+    amxp_signal_mngr_t* sig_mngr = NULL;
     when_null(signal, exit);
     when_null(signal->mngr, exit);
     sig_mngr = signal->mngr;
@@ -530,9 +530,9 @@ int amxp_signal_read(void) {
     int retval = -1;
     int read_length = 0;
     char buffer[1];
-    signal_queue_item_t *item = NULL;
-    amxc_htable_it_t *hit = NULL;
-    amxp_signal_t *signal = NULL;
+    signal_queue_item_t* item = NULL;
+    amxc_htable_it_t* hit = NULL;
+    amxp_signal_t* signal = NULL;
 
     read_length = read(amxp_sigctrl.sigpipe[0], buffer, 1);
     when_true(read_length < 1, exit);
@@ -555,7 +555,7 @@ exit:
     return retval;
 }
 
-int amxp_signal_disconnect_all(amxp_signal_t * const signal) {
+int amxp_signal_disconnect_all(amxp_signal_t* const signal) {
     int retval = -1;
     when_null(signal, exit);
 
@@ -566,11 +566,11 @@ exit:
     return retval;
 }
 
-const char *amxp_signal_name(const amxp_signal_t * const signal) {
+const char* amxp_signal_name(const amxp_signal_t* const signal) {
     return signal ? signal->name : NULL;
 }
 
-bool amxp_signal_has_slots(const amxp_signal_t * const signal) {
+bool amxp_signal_has_slots(const amxp_signal_t* const signal) {
     bool retval = false;
 
     when_null(signal, exit);

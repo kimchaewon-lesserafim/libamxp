@@ -89,9 +89,9 @@
 
 static amxc_llist_t amxp_subprocs;
 
-static int amxp_subproc_child_status(amxp_subproc_t *subproc, int status) {
+static int amxp_subproc_child_status(amxp_subproc_t* subproc, int status) {
     int retval = -1;
-    amxc_var_t *exit_info = NULL;
+    amxc_var_t* exit_info = NULL;
     amxc_var_t data;
 
     subproc->is_running = false;
@@ -146,8 +146,8 @@ static void amxp_subproc_close_fds(void) {
     }
 }
 
-static void amxp_subproc_exec_child(amxp_subproc_t * const subproc,
-                                    char **argv) {
+static void amxp_subproc_exec_child(amxp_subproc_t* const subproc,
+                                    char** argv) {
     int fd_null = -1;
     sigset_t sig_set;
 
@@ -175,12 +175,12 @@ static void amxp_subproc_exec_child(amxp_subproc_t * const subproc,
     exit(EXIT_FAILURE);
 }
 
-static void amxp_subproc_sigchild(AMXP_UNUSED const char * const sig_name,
-                                  AMXP_UNUSED const amxc_var_t * const data,
-                                  AMXP_UNUSED void * const priv) {
+static void amxp_subproc_sigchild(AMXP_UNUSED const char* const sig_name,
+                                  AMXP_UNUSED const amxc_var_t* const data,
+                                  AMXP_UNUSED void* const priv) {
     int status = -1;
     pid_t ret = -1;
-    amxp_subproc_t *subproc;
+    amxp_subproc_t* subproc;
 
     while((ret = waitpid(-1, &status, WNOHANG)) > 0) {
         subproc = amxp_subproc_find(ret);
@@ -194,7 +194,7 @@ static void amxp_subproc_sigchild(AMXP_UNUSED const char * const sig_name,
     return;
 }
 
-static int amxp_recalculate_timeout(struct timespec *start, int timeout_msec) {
+static int amxp_recalculate_timeout(struct timespec* start, int timeout_msec) {
     int err;
     struct timespec stop;
     int remaining_timeout = 0;
@@ -222,12 +222,12 @@ exit:
     return remaining_timeout;
 }
 
-int amxp_subproc_new(amxp_subproc_t **subproc) {
+int amxp_subproc_new(amxp_subproc_t** subproc) {
     int retval = -1;
     when_null(subproc, exit);
     when_not_null(*subproc, exit);
 
-    *subproc = (amxp_subproc_t *) calloc(1, sizeof(amxp_subproc_t));
+    *subproc = (amxp_subproc_t*) calloc(1, sizeof(amxp_subproc_t));
     when_null(*subproc, exit);
 
     for(int i = 0; i < AMXP_SUB_PROC_NR_PIPES; i++) {
@@ -246,7 +246,7 @@ exit:
     return retval;
 }
 
-int amxp_subproc_delete(amxp_subproc_t **subproc) {
+int amxp_subproc_delete(amxp_subproc_t** subproc) {
     int retval = -1;
     when_null(subproc, exit);
     when_null(*subproc, exit);
@@ -272,7 +272,7 @@ exit:
     return retval;
 }
 
-int amxp_subproc_open_fd(amxp_subproc_t *subproc, int requested) {
+int amxp_subproc_open_fd(amxp_subproc_t* subproc, int requested) {
     int retval = -1;
     when_null(subproc, exit);
     when_true(requested < STDIN_FILENO ||
@@ -297,8 +297,8 @@ exit:
 }
 
 
-int amxp_subproc_vstart(amxp_subproc_t * const subproc,
-                        char **argv) {
+int amxp_subproc_vstart(amxp_subproc_t* const subproc,
+                        char** argv) {
     int retval = -1;
     pid_t pid = 0;
     when_null(subproc, exit);
@@ -329,31 +329,31 @@ exit:
     return retval;
 }
 
-int amxp_subproc_start(amxp_subproc_t * const subproc,
-                       char *cmd,
+int amxp_subproc_start(amxp_subproc_t* const subproc,
+                       char* cmd,
                        ...) {
     int retval = -1;
     va_list ap;
     int argc = 0;
-    char **argv = NULL;
+    char** argv = NULL;
     when_null(subproc, exit);
     when_null(cmd, exit);
     when_true(subproc->is_running, exit);
 
     va_start(ap, cmd);
-    while(va_arg(ap, char *)) {
+    while(va_arg(ap, char*)) {
         argc++;
     }
     va_end(ap);
 
-    argv = (char **) calloc(argc + 2, sizeof(char *));
+    argv = (char**) calloc(argc + 2, sizeof(char*));
     when_null(argv, exit);
 
     va_start(ap, cmd);
     // By convention, the first argument is always the executable name
     argv[0] = cmd;
     for(int i = 1; i <= argc; i++) {
-        argv[i] = va_arg(ap, char *);
+        argv[i] = va_arg(ap, char*);
     }
     va_end(ap);
 
@@ -364,7 +364,7 @@ exit:
     return retval;
 }
 
-int amxp_subproc_kill(const amxp_subproc_t * const subproc, const int sig) {
+int amxp_subproc_kill(const amxp_subproc_t* const subproc, const int sig) {
     int retval = -1;
     when_null(subproc, exit);
     when_true(!subproc->is_running, exit);
@@ -375,8 +375,8 @@ exit:
     return retval;
 }
 
-amxp_subproc_t *amxp_subproc_find(const int pid) {
-    amxp_subproc_t *subproc = NULL;
+amxp_subproc_t* amxp_subproc_find(const int pid) {
+    amxp_subproc_t* subproc = NULL;
     amxc_llist_for_each(it, (&amxp_subprocs)) {
         subproc = amxc_llist_it_get_data(it, amxp_subproc_t, it);
         if(subproc->pid == pid) {
@@ -388,20 +388,20 @@ amxp_subproc_t *amxp_subproc_find(const int pid) {
     return subproc;
 }
 
-pid_t amxp_subproc_get_pid(const amxp_subproc_t * const subproc) {
+pid_t amxp_subproc_get_pid(const amxp_subproc_t* const subproc) {
     return subproc != NULL ? subproc->pid : -1;
 }
 
-amxp_signal_mngr_t *amxp_subproc_get_sigmngr(const amxp_subproc_t * const subproc) {
+amxp_signal_mngr_t* amxp_subproc_get_sigmngr(const amxp_subproc_t* const subproc) {
     return subproc != NULL ? subproc->sigmngr : NULL;
 }
 
-bool amxp_subproc_is_running(const amxp_subproc_t * const subproc) {
+bool amxp_subproc_is_running(const amxp_subproc_t* const subproc) {
     return subproc != NULL ? subproc->is_running : false;
 }
 
 // return code: error = -1 ; success (child exited) = 0 ; timeout reached (child still running) = 1
-int amxp_subproc_wait(amxp_subproc_t *subproc, int timeout_msec) {
+int amxp_subproc_wait(amxp_subproc_t* subproc, int timeout_msec) {
     int retval = -1;
     int err;
     struct pollfd pollfd;
@@ -439,7 +439,7 @@ exit:
     return retval;
 }
 
-int amxp_subproc_vstart_wait(amxp_subproc_t *subproc, int timeout_msec, char **cmd) {
+int amxp_subproc_vstart_wait(amxp_subproc_t* subproc, int timeout_msec, char** cmd) {
     int retval = -1;
 
     retval = amxp_subproc_vstart(subproc, cmd);
@@ -453,30 +453,30 @@ exit:
     return retval;
 }
 
-int amxp_subproc_start_wait(amxp_subproc_t *subproc, int timeout_msec, char *cmd, ...) {
+int amxp_subproc_start_wait(amxp_subproc_t* subproc, int timeout_msec, char* cmd, ...) {
     int retval = -1;
 
     va_list ap;
     int argc = 0;
-    char **argv = NULL;
+    char** argv = NULL;
 
     when_null(subproc, exit);
     when_null(cmd, exit);
 
     va_start(ap, cmd);
-    while(va_arg(ap, char *)) {
+    while(va_arg(ap, char*)) {
         argc++;
     }
     va_end(ap);
 
-    argv = (char **) calloc(argc + 2, sizeof(char *));
+    argv = (char**) calloc(argc + 2, sizeof(char*));
     when_null(argv, exit);
 
     va_start(ap, cmd);
     // By convention, the first argument is always the executable name
     argv[0] = cmd;
     for(int i = 1; i <= argc; i++) {
-        argv[i] = va_arg(ap, char *);
+        argv[i] = va_arg(ap, char*);
     }
     va_end(ap);
 
@@ -490,7 +490,7 @@ exit:
     return retval;
 }
 
-int amxp_subproc_ifexited(amxp_subproc_t *subproc) {
+int amxp_subproc_ifexited(amxp_subproc_t* subproc) {
     int retval = -1;
 
     when_null(subproc, exit);
@@ -500,7 +500,7 @@ exit:
     return retval;
 }
 
-int amxp_subproc_ifsignaled(amxp_subproc_t *subproc) {
+int amxp_subproc_ifsignaled(amxp_subproc_t* subproc) {
     int retval = -1;
 
     when_null(subproc, exit);
@@ -510,7 +510,7 @@ exit:
     return retval;
 }
 
-int amxp_subproc_get_exitstatus(amxp_subproc_t *subproc) {
+int amxp_subproc_get_exitstatus(amxp_subproc_t* subproc) {
     int retval = -1;
 
     when_null(subproc, exit);
@@ -520,7 +520,7 @@ exit:
     return retval;
 }
 
-int amxp_subproc_get_termsig(amxp_subproc_t *subproc) {
+int amxp_subproc_get_termsig(amxp_subproc_t* subproc) {
     int retval = -1;
 
     when_null(subproc, exit);

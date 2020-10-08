@@ -196,10 +196,6 @@ starts[ \t]{1,}with       { yylval->comp = amxp_expr_comp_starts_with;
 in                        { yylval->comp = amxp_expr_comp_in;
                             return COMPERATOR;
                           }
-one_of                    { yylval->integer = 0;
-                            return ONE_OF;   
-                          }
-
 true                      { yylval->boolean = true;
                             return BOOL;
                           }

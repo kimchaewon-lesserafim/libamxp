@@ -76,18 +76,18 @@
 
 #include "test_signal_slots_global.h"
 
-static const char *expected_sig_name = NULL;
+static const char* expected_sig_name = NULL;
 static int count1 = 0;
 static int count2 = 0;
 
 #define UNUSED __attribute__((unused))
 
-static void test_slot1(const char * const sig_name,
-                       const amxc_var_t * const data,
-                       UNUSED void * const priv) {
+static void test_slot1(const char* const sig_name,
+                       const amxc_var_t* const data,
+                       UNUSED void* const priv) {
     if(expected_sig_name != NULL) {
         assert_ptr_not_equal(data, NULL);
-        const char *txt = amxc_var_constcast(cstring_t, data);
+        const char* txt = amxc_var_constcast(cstring_t, data);
         assert_int_equal(amxc_var_type_of(data), AMXC_VAR_ID_CSTRING);
         assert_ptr_not_equal(txt, NULL);
         assert_string_equal(sig_name, expected_sig_name);
@@ -100,12 +100,12 @@ static void test_slot1(const char * const sig_name,
     count1++;
 }
 
-static void test_slot2(const char * const sig_name,
-                       const amxc_var_t * const data,
-                       UNUSED void * const priv) {
+static void test_slot2(const char* const sig_name,
+                       const amxc_var_t* const data,
+                       UNUSED void* const priv) {
     if(expected_sig_name != NULL) {
         assert_ptr_not_equal(data, NULL);
-        const char *txt = amxc_var_constcast(cstring_t, data);
+        const char* txt = amxc_var_constcast(cstring_t, data);
         assert_int_equal(amxc_var_type_of(data), AMXC_VAR_ID_CSTRING);
         assert_ptr_not_equal(txt, NULL);
         assert_string_equal(sig_name, expected_sig_name);
@@ -119,11 +119,11 @@ static void test_slot2(const char * const sig_name,
     count2++;
 }
 
-void test_signal_new(UNUSED void **state) {
-    const amxc_htable_t *sigs = amxp_get_signals(NULL);
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
-    amxp_signal_t *sig3 = NULL;
+void test_signal_new(UNUSED void** state) {
+    const amxc_htable_t* sigs = amxp_get_signals(NULL);
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
     assert_ptr_not_equal(sigs, NULL);
     size_t nr_sigs = amxc_htable_size(sigs);
 
@@ -155,11 +155,11 @@ void test_signal_new(UNUSED void **state) {
     assert_int_equal(amxc_htable_size(sigs), nr_sigs + 0);
 }
 
-void test_signal_delete(UNUSED void **state) {
-    const amxc_htable_t *sigs = amxp_get_signals(NULL);
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
-    amxp_signal_t *sig3 = NULL;
+void test_signal_delete(UNUSED void** state) {
+    const amxc_htable_t* sigs = amxp_get_signals(NULL);
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
     assert_ptr_not_equal(sigs, NULL);
     size_t nr_sigs = amxc_htable_size(sigs);
 
@@ -182,10 +182,10 @@ void test_signal_delete(UNUSED void **state) {
 
 }
 
-void test_slot_connect(UNUSED void **state) {
-    const amxc_htable_t *sigs = amxp_get_signals(NULL);
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig3 = NULL;
+void test_slot_connect(UNUSED void** state) {
+    const amxc_htable_t* sigs = amxp_get_signals(NULL);
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig3 = NULL;
     assert_ptr_not_equal(sigs, NULL);
 
     assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
@@ -216,11 +216,11 @@ void test_slot_connect(UNUSED void **state) {
     amxp_signal_delete(&sig3);
 }
 
-void test_slot_connect_all(UNUSED void **state) {
-    const amxc_htable_t *sigs = amxp_get_signals(NULL);
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
-    amxp_signal_t *sig3 = NULL;
+void test_slot_connect_all(UNUSED void** state) {
+    const amxc_htable_t* sigs = amxp_get_signals(NULL);
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
     assert_ptr_not_equal(sigs, NULL);
 
     assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
@@ -259,12 +259,12 @@ void test_slot_connect_all(UNUSED void **state) {
     amxp_signal_delete(&sig3);
 }
 
-void test_signal_trigger(UNUSED void **state) {
+void test_signal_trigger(UNUSED void** state) {
     amxc_var_t var;
-    const amxc_htable_t *sigs = amxp_get_signals(NULL);
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
-    amxp_signal_t *sig3 = NULL;
+    const amxc_htable_t* sigs = amxp_get_signals(NULL);
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
 
     amxc_var_init(&var);
 
@@ -320,11 +320,11 @@ void test_signal_trigger(UNUSED void **state) {
     amxc_var_clean(&var);
 }
 
-void test_signal_emit(UNUSED void **state) {
+void test_signal_emit(UNUSED void** state) {
     amxc_var_t var;
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
-    amxp_signal_t *sig3 = NULL;
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
 
     amxc_var_init(&var);
 
@@ -401,9 +401,9 @@ void test_signal_emit(UNUSED void **state) {
     amxc_var_clean(&var);
 }
 
-void test_slot_disconnect(UNUSED void **state) {
+void test_slot_disconnect(UNUSED void** state) {
     amxc_var_t var;
-    amxp_signal_t *sig1 = NULL;
+    amxp_signal_t* sig1 = NULL;
 
     amxc_var_init(&var);
 
@@ -447,10 +447,10 @@ void test_slot_disconnect(UNUSED void **state) {
     amxc_var_clean(&var);
 }
 
-void test_signal_disconnect_all(UNUSED void **state) {
+void test_signal_disconnect_all(UNUSED void** state) {
     amxc_var_t var;
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
 
     amxc_var_init(&var);
 
@@ -495,10 +495,10 @@ void test_signal_disconnect_all(UNUSED void **state) {
     amxc_var_clean(&var);
 }
 
-void test_slot_disconnect_all(UNUSED void **state) {
+void test_slot_disconnect_all(UNUSED void** state) {
     amxc_var_t var;
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
 
     amxc_var_init(&var);
 
@@ -545,10 +545,10 @@ void test_slot_disconnect_all(UNUSED void **state) {
     amxc_var_clean(&var);
 }
 
-void test_slot_disconnect_all2(UNUSED void **state) {
+void test_slot_disconnect_all2(UNUSED void** state) {
     amxc_var_t var;
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
 
     amxc_var_init(&var);
 
@@ -596,9 +596,9 @@ void test_slot_disconnect_all2(UNUSED void **state) {
 }
 
 // make sure this is the last test
-void test_signal_slot_verify_cleanup(UNUSED void **state) {
-    amxp_signal_t *sig1 = NULL;
-    amxp_signal_t *sig2 = NULL;
+void test_signal_slot_verify_cleanup(UNUSED void** state) {
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
     assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
     assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);
     assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);

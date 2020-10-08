@@ -83,8 +83,8 @@ extern "C"
 
 typedef struct signalfd_siginfo amxp_siginfo_t;
 
-const amxp_siginfo_t *amxc_var_get_const_amxp_siginfo_t(const amxc_var_t * const var);
-int amxc_var_set_amxp_siginfo_t(amxc_var_t * const var, const amxp_siginfo_t * const val);
+const amxp_siginfo_t* amxc_var_get_const_amxp_siginfo_t(const amxc_var_t* const var);
+int amxc_var_set_amxp_siginfo_t(amxc_var_t* const var, const amxp_siginfo_t* const val);
 
 #ifdef __cplusplus
 }

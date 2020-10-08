@@ -98,9 +98,9 @@ extern "C"
    @param data the data of the signal
    @param priv a pointer to some data, provided when connecting
  */
-typedef void (*amxp_slot_fn_t) (const char * const sig_name,
-                                const amxc_var_t * const data,
-                                void * const priv);
+typedef void (* amxp_slot_fn_t) (const char* const sig_name,
+                                 const amxc_var_t* const data,
+                                 void* const priv);
 
 /**
    @ingroup amxp_slots
@@ -135,11 +135,11 @@ typedef void (*amxp_slot_fn_t) (const char * const sig_name,
    @return
    0 when connection was successful, otherwise an error occured
  */
-int amxp_slot_connect(amxp_signal_mngr_t * const sig_mngr,
-                      const char * const sig_name,
-                      const char * const expression,
+int amxp_slot_connect(amxp_signal_mngr_t* const sig_mngr,
+                      const char* const sig_name,
+                      const char* const expression,
                       amxp_slot_fn_t fn,
-                      void * const priv);
+                      void* const priv);
 
 /**
    @ingroup amxp_slots
@@ -169,11 +169,11 @@ int amxp_slot_connect(amxp_signal_mngr_t * const sig_mngr,
    @return
    0 when connection was successful, otherwise an error occured
  */
-int amxp_slot_connect_filtered(amxp_signal_mngr_t * const sig_mngr,
-                               const char * const sig_reg_exp,
-                               const char * const expression,
+int amxp_slot_connect_filtered(amxp_signal_mngr_t* const sig_mngr,
+                               const char* const sig_reg_exp,
+                               const char* const expression,
                                amxp_slot_fn_t fn,
-                               void * const priv);
+                               void* const priv);
 /**
    @ingroup amxp_slots
    @brief
@@ -196,10 +196,10 @@ int amxp_slot_connect_filtered(amxp_signal_mngr_t * const sig_mngr,
    @return
    0 when connection was successful, otherwise an error occured
  */
-int amxp_slot_connect_all(const char * const sig_reg_exp,
-                          const char * const expression,
+int amxp_slot_connect_all(const char* const sig_reg_exp,
+                          const char* const expression,
                           amxp_slot_fn_t fn,
-                          void * const priv);
+                          void* const priv);
 
 /**
    @ingroup amxp_slots
@@ -223,8 +223,8 @@ int amxp_slot_connect_all(const char * const sig_reg_exp,
    @return
    0 when disconnection was successful, otherwise an error occured.
  */
-int amxp_slot_disconnect(amxp_signal_mngr_t * const sig_mngr,
-                         const char * const sig_name,
+int amxp_slot_disconnect(amxp_signal_mngr_t* const sig_mngr,
+                         const char* const sig_name,
                          amxp_slot_fn_t fn);
 
 /**
@@ -245,9 +245,9 @@ int amxp_slot_disconnect(amxp_signal_mngr_t * const sig_mngr,
    @return
    0 when disconnection was successful, otherwise an error occured.
  */
-int amxp_slot_disconnect_with_priv(amxp_signal_mngr_t *sig_mngr,
+int amxp_slot_disconnect_with_priv(amxp_signal_mngr_t* sig_mngr,
                                    amxp_slot_fn_t fn,
-                                   void *priv);
+                                   void* priv);
 
 /**
    @ingroup amxp_slots

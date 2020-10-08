@@ -118,8 +118,8 @@ typedef struct _amxp_signal_mngr {
 typedef struct _amxp_signal {
     amxc_htable_it_t hit;                /**< Hash table iterator */
     amxc_llist_t slots;                  /**< Linked list containig callback functions */
-    const char *name;                    /**< Unique name of the signal */
-    amxp_signal_mngr_t *mngr;
+    const char* name;                    /**< Unique name of the signal */
+    amxp_signal_mngr_t* mngr;
 } amxp_signal_t;
 
 /**
@@ -135,7 +135,7 @@ typedef struct _amxp_signal {
    @return
    0 when successful, otherwise an error code
  */
-int amxp_sigmngr_new(amxp_signal_mngr_t **sig_mngr);
+int amxp_sigmngr_new(amxp_signal_mngr_t** sig_mngr);
 
 /**
    @ingroup amxp_signal_mngr
@@ -150,10 +150,10 @@ int amxp_sigmngr_new(amxp_signal_mngr_t **sig_mngr);
    @return
    0 when successful, otherwise an error code
  */
-int amxp_sigmngr_delete(amxp_signal_mngr_t **sig_mngr);
+int amxp_sigmngr_delete(amxp_signal_mngr_t** sig_mngr);
 
-int amxp_sigmngr_init(amxp_signal_mngr_t *sig_mngr);
-int amxp_sigmngr_clean(amxp_signal_mngr_t *sig_mngr);
+int amxp_sigmngr_init(amxp_signal_mngr_t* sig_mngr);
+int amxp_sigmngr_clean(amxp_signal_mngr_t* sig_mngr);
 
 /**
    @ingroup amxp_signal_mngr
@@ -171,8 +171,8 @@ int amxp_sigmngr_clean(amxp_signal_mngr_t *sig_mngr);
    @return
    0 when successful, otherwise an error code
  */
-int amxp_sigmngr_add_signal(amxp_signal_mngr_t * const sig_mngr,
-                            const char *name);
+int amxp_sigmngr_add_signal(amxp_signal_mngr_t* const sig_mngr,
+                            const char* name);
 
 /**
    @ingroup amxp_signal_mngr
@@ -191,8 +191,8 @@ int amxp_sigmngr_add_signal(amxp_signal_mngr_t * const sig_mngr,
    @return
    0 when successful, otherwise an error code
  */
-int amxp_sigmngr_remove_signal(amxp_signal_mngr_t * const sig_mngr,
-                               const char *name);
+int amxp_sigmngr_remove_signal(amxp_signal_mngr_t* const sig_mngr,
+                               const char* name);
 /**
    @ingroup amxp_signal_mngr
    @brief
@@ -212,8 +212,8 @@ int amxp_sigmngr_remove_signal(amxp_signal_mngr_t * const sig_mngr,
    @return
    A amxp_signal_t pointer or NULL when no signal is found
  */
-amxp_signal_t *amxp_sigmngr_find_signal(const amxp_signal_mngr_t * const sig_mngr,
-                                        const char *name);
+amxp_signal_t* amxp_sigmngr_find_signal(const amxp_signal_mngr_t* const sig_mngr,
+                                        const char* name);
 
 /**
    @ingroup amxp_signal_mngr
@@ -232,9 +232,9 @@ amxp_signal_t *amxp_sigmngr_find_signal(const amxp_signal_mngr_t * const sig_mng
    @param name the name of the signal
    @param data the data that is passed to all the slots.
  */
-void amxp_sigmngr_trigger_signal(const amxp_signal_mngr_t * const sig_mngr,
-                                 const char *name,
-                                 const amxc_var_t * const data);
+void amxp_sigmngr_trigger_signal(const amxp_signal_mngr_t* const sig_mngr,
+                                 const char* name,
+                                 const amxc_var_t* const data);
 
 /**
    @ingroup amxp_signal
@@ -261,9 +261,9 @@ void amxp_sigmngr_trigger_signal(const amxp_signal_mngr_t * const sig_mngr,
    @return
    0 when successful, otherwise an error code
  */
-int amxp_sigmngr_emit_signal(const amxp_signal_mngr_t * const sig_mngr,
-                             const char *name,
-                             const amxc_var_t * const data);
+int amxp_sigmngr_emit_signal(const amxp_signal_mngr_t* const sig_mngr,
+                             const char* name,
+                             const amxc_var_t* const data);
 
 /**
    @ingroup amxp_signal
@@ -280,7 +280,7 @@ int amxp_sigmngr_emit_signal(const amxp_signal_mngr_t * const sig_mngr,
    @return
    0 when successful, otherwise an error code
  */
-int amxp_sigmngr_enable(amxp_signal_mngr_t * const sig_mngr,
+int amxp_sigmngr_enable(amxp_signal_mngr_t* const sig_mngr,
                         bool enable);
 
 /**
@@ -302,9 +302,9 @@ int amxp_sigmngr_enable(amxp_signal_mngr_t * const sig_mngr,
    @return
    0 when successful, otherwise an error code
  */
-int amxp_signal_new(amxp_signal_mngr_t *sig_mngr,
-                    amxp_signal_t **signal,
-                    const char *name);
+int amxp_signal_new(amxp_signal_mngr_t* sig_mngr,
+                    amxp_signal_t** signal,
+                    const char* name);
 
 /**
    @ingroup amxp_signal
@@ -320,7 +320,7 @@ int amxp_signal_new(amxp_signal_mngr_t *sig_mngr,
    @return
    0 when successful, otherwise an error code
  */
-int amxp_signal_delete(amxp_signal_t **signal);
+int amxp_signal_delete(amxp_signal_t** signal);
 
 /**
    @ingroup amxp_signal
@@ -336,8 +336,8 @@ int amxp_signal_delete(amxp_signal_t **signal);
    @param signal pointer to the signal structure.
    @param data the data that will be passed to all slots.
  */
-void amxp_signal_trigger(const amxp_signal_t * const signal,
-                         const amxc_var_t * const data);
+void amxp_signal_trigger(const amxp_signal_t* const signal,
+                         const amxc_var_t* const data);
 
 /**
    @ingroup amxp_signal
@@ -355,8 +355,8 @@ void amxp_signal_trigger(const amxp_signal_t * const signal,
    @return
    0 when successful, otherwise an error code
  */
-int amxp_signal_emit(const amxp_signal_t * const signal,
-                     const amxc_var_t * const data);
+int amxp_signal_emit(const amxp_signal_t* const signal,
+                     const amxc_var_t* const data);
 
 /**
    @ingroup amxp_signal
@@ -394,7 +394,7 @@ int amxp_signal_fd(void);
    @return
    0 when successful, otherwise an error code
  */
-int amxp_signal_disconnect_all(amxp_signal_t * const signal);
+int amxp_signal_disconnect_all(amxp_signal_t* const signal);
 
 /**
    @ingroup amxp_signal
@@ -406,7 +406,7 @@ int amxp_signal_disconnect_all(amxp_signal_t * const signal);
    @return
    The name of the signal
  */
-const char *amxp_signal_name(const amxp_signal_t * const signal);
+const char* amxp_signal_name(const amxp_signal_t* const signal);
 
 /**
    @ingroup amxp_signal
@@ -418,7 +418,7 @@ const char *amxp_signal_name(const amxp_signal_t * const signal);
    @return
    True when at least one slot is connected, false when no slots are connected.
  */
-bool amxp_signal_has_slots(const amxp_signal_t * const signal);
+bool amxp_signal_has_slots(const amxp_signal_t* const signal);
 
 #ifdef __cplusplus
 }
