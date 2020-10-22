@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.5.1 - 2020-10-19(18:45:51 +0000)
+
+### Changes
+
+- Step up version of libamxc to v0.7.2
+
 ## Release 0.5.0 - 2020-10-02(13:27:41 +0000)
 
 ### Changes

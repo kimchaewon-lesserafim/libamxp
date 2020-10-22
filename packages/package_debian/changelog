@@ -1,3 +1,9 @@
+libamxp (0.5.1) unstable; urgency=medium
+
+  *  Step up version of libamxc to v0.7.2
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 19 Oct 2020 18:45:57 +0000
+
 libamxp (0.5.0) unstable; urgency=medium
 
   * Update code style
