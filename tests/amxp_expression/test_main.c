@@ -81,6 +81,10 @@ int main(void) {
         cmocka_unit_test(test_fails_with_invalid_regexp),
         cmocka_unit_test(test_is_empty_function),
         cmocka_unit_test(test_is_empty_function_with_var),
+        cmocka_unit_test(test_contains),
+        cmocka_unit_test(test_contains_no_get_field),
+        cmocka_unit_test(test_contains_no_data),
+        cmocka_unit_test(test_contains_invalid_usage),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

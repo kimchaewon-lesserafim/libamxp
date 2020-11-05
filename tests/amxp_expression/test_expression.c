@@ -560,3 +560,117 @@ void test_is_empty_function_with_var(UNUSED void** state) {
 
     amxc_var_clean(&data);
 }
+
+void test_contains(UNUSED void** state) {
+    amxp_expr_t expression;
+    amxc_var_t data;
+    amxc_var_t* subtable;
+    amxc_var_t* subarray;
+    amxc_ts_t now;
+    amxp_expr_status_t status = 0;
+
+    eval_t evals[] = {
+        { true, "contains('MyTable.Text')"},
+        { false, "contains('MyTable.Text.Extra')"},
+        { true, "contains('MyArray.0')"},
+        { false, "contains('MyArray.0.Extra')"},
+        { false, "contains('MyArray.99')"},
+    };
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_ts_now(&now);
+
+    amxc_var_add_key(cstring_t, &data, "TextField", "This is text");
+    subtable = amxc_var_add_key(amxc_htable_t, &data, "MyTable", NULL);
+    amxc_var_add_key(cstring_t, subtable, "Text", "Hello World");
+    amxc_var_add_key(uint32_t, subtable, "Number", 100);
+    amxc_var_add_key(bool, subtable, "Boolean", true);
+    subarray = amxc_var_add_key(amxc_llist_t, &data, "MyArray", NULL);
+    amxc_var_add(cstring_t, subarray, "Item1");
+    amxc_var_add(int64_t, subarray, -20000);
+    amxc_var_add(bool, subarray, true);
+    amxc_var_add(amxc_ts_t, subarray, &now);
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        assert_true(amxp_expr_eval_var(&expression, &data, &status) == evals[i].result);
+        assert_int_equal(status, 0);
+        amxp_expr_clean(&expression);
+    }
+
+    amxc_var_clean(&data);
+}
+
+void test_contains_no_get_field(UNUSED void** state) {
+    amxp_expr_t expression;
+    amxp_expr_status_t status = 0;
+    amxc_var_t data;
+    amxc_var_t* subtable = NULL;
+
+    eval_t evals[] = {
+        { false, "contains('MyTable.Text')"},
+        { false, "contains('MyTable.Text.Extra')"},
+        { false, "contains('MyArray.0')"},
+        { false, "contains('MyArray.0.Extra')"},
+        { false, "contains('MyArray.99')"},
+    };
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    subtable = amxc_var_add_key(amxc_htable_t, &data, "MyTable", NULL);
+    amxc_var_add_key(cstring_t, subtable, "Text", "Hello World");
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        assert_true(amxp_expr_evaluate(&expression, NULL, &data, &status) == evals[i].result);
+        assert_int_equal(status, 0);
+        amxp_expr_clean(&expression);
+    }
+
+    amxc_var_clean(&data);
+}
+
+void test_contains_no_data(UNUSED void** state) {
+    amxp_expr_t expression;
+    amxp_expr_status_t status = 0;
+
+    eval_t evals[] = {
+        { false, "contains('MyTable.Text')"},
+        { false, "contains('MyTable.Text.Extra')"},
+        { false, "contains('MyArray.0')"},
+        { false, "contains('MyArray.0.Extra')"},
+        { false, "contains('MyArray.99')"},
+    };
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        assert_true(amxp_expr_evaluate(&expression, NULL, NULL, &status) == evals[i].result);
+        assert_int_equal(status, 0);
+        amxp_expr_clean(&expression);
+    }
+}
+
+void test_contains_invalid_usage(UNUSED void** state) {
+    amxp_expr_t expression;
+    amxp_expr_status_t status = 0;
+    amxc_var_t data;
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+
+    assert_int_equal(amxp_expr_init(&expression, "contains()"), 0);
+    assert_false(amxp_expr_evaluate(&expression, NULL, &data, &status));
+    assert_int_equal(status, 0);
+    amxp_expr_clean(&expression);
+
+    assert_int_equal(amxp_expr_init(&expression, "contains(100)"), 0);
+    assert_false(amxp_expr_evaluate(&expression, NULL, &data, &status));
+    assert_int_equal(status, 0);
+    amxp_expr_clean(&expression);
+
+    amxc_var_clean(&data);
+}

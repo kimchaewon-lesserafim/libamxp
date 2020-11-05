@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.5.2 - 2020-10-27(17:32:37 +0000)
+
+### New 
+
+- Adds bool function contains
+
+### Fixes
+
+- Checks if the get_field function is available
+
 ## Release 0.5.1 - 2020-10-19(18:45:51 +0000)
 
 ### Changes

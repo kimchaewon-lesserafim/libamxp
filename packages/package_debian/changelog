@@ -1,3 +1,10 @@
+libamxp (0.5.2) unstable; urgency=medium
+
+  * Adds bool function contains
+  * Checks if the get_field function is available
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 27 Oct 2020 17:32:44 +0000
+
 libamxp (0.5.1) unstable; urgency=medium
 
   *  Step up version of libamxc to v0.7.2

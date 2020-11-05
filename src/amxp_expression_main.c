@@ -313,6 +313,33 @@ static bool _bool_is_empty(AMXP_UNUSED amxp_expr_t* expr,
     return retval;
 }
 
+static bool _bool_contains(amxp_expr_t* expr,
+                           amxc_var_t* args) {
+    bool retval = false;
+    amxc_var_t* data = (amxc_var_t*) expr->priv;
+    amxc_llist_it_t* it = amxc_llist_get_first(&args->data.vl);
+    amxc_var_t* field_var = amxc_var_from_llist_it(it);
+    const char* path = NULL;
+    amxc_var_t field_value;
+    amxp_expr_status_t status = amxp_expr_status_ok;
+
+    amxc_var_init(&field_value);
+    when_null(data, exit);
+    when_null(field_var, exit);
+    when_true(amxc_var_type_of(field_var) != AMXC_VAR_ID_CSTRING, exit);
+
+    path = amxc_var_constcast(cstring_t, field_var);
+
+    if(expr->get_field != NULL) {
+        status = expr->get_field(expr, &field_value, path, expr->priv);
+        retval = (status == amxp_expr_status_ok);
+    }
+
+exit:
+    amxc_var_clean(&field_value);
+    return retval;
+}
+
 void amxp_expr_msg(amxp_expr_t* expr, const char* format, ...) {
     va_list args;
     va_start(args, format);
@@ -623,6 +650,7 @@ AMXP_CONSTRUCTOR(101) static void amxp_expr_functions_init(void) {
     amxc_htable_init(&bool_funcs, 5);
     amxp_expr_add_value_fn("first_existing", _value_first_of);
     amxp_expr_add_bool_fn("is_empty", _bool_is_empty);
+    amxp_expr_add_bool_fn("contains", _bool_contains);
 }
 
 AMXP_DESTRUCTOR(101) static void amxp_expr_functions_cleanup(void) {
