@@ -8,6 +8,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.6.1 - 2020-11-30(15:15:22 +0000)
+
+### Changes
+
+- Updates makefiles
+
+## Release 0.6.0 - 2020-11-29(15:35:22 +0000)
+
+### New
+
+- Adds move calback function to variant siginfo
+
+### Changes
+
+- Adds documentation for amxp_timer_t (doxygen)
+
+## Release 0.5.4 - 2020-11-25(18:54:12 +0000)
+
+### Changes
+
+- Update readme
+
+### Fixes
+
+- Fix debian package dependencies
+
+## Release 0.5.3 - 2020-11-16(10:55:31 +0000)
+
+### Changes
+
+- Adds documentation for expression API
+
 ## Release 0.5.2 - 2020-10-27(17:32:37 +0000)
 
 ### New 

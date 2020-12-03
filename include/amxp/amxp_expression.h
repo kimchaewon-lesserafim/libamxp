@@ -66,16 +66,71 @@ extern "C"
 {
 #endif
 
-typedef struct _amxp_expr amxp_expr_t;
+/**
+   @file
+   @brief
+   Ambiorix expression parser and evaluate API header file
+ */
 
+/**
+   @defgroup amxp_expression Expressions
+   @brief
+   Logical expression parser and evaluator
+
+   An logical expression evaluates to true or to false.
+
+   An expression can consist out of multiple expression parts, concatenated with
+   a logical "OR" or logical "AND"
+
+   Syntax of an expression part
+   @code{.c}
+   VALUE COMPARE OPERATOR VALUE
+   @endcode
+
+   Each expression part has compare operator, a left value and a right value.
+
+   An VALUE can be:
+   - a field - name of a field, field names may be put between "{" and "}".
+   - a constant value - string, number, array, boolean, ...
+   - a function - must be a function that returns a value
+
+   The supported COMPARE OPERATORS are:
+   - "==" - is equal to
+   - "!=" - is not equal to
+   - "<" - is lesser then
+   - ">" - is bigger then
+   - "<=" - is lesser then or equal to
+   - ">=" - is bigger then or equal to
+   - "matches" - matches a regular expression, right value must be a regular expression
+   - "starts with" - string starts with a string, right value must be a string (text)
+   - "in" - value is in an array of values, right value must be an array
+
+   Supported logical operators:
+   - "!" - not
+   - "and", "&&" - and
+   - "or", "||" - or
+
+   @par Example
+   @code{.c}
+   first_name in ['Tess', 'Olivia', 'Abraham'] && age < 25
+   @endcode
+
+ */
+
+typedef struct _amxp_expr amxp_expr_t;
+/**
+   @ingroup amxp_expression
+   @brief
+   Expression status/error codes.
+ */
 typedef enum _expr_status {
-    amxp_expr_status_ok,
-    amxp_expr_status_unknown_error,
-    amxp_expr_status_syntax_error,
-    amxp_expr_status_field_not_found,
-    amxp_expr_status_invalid_regexp,
-    amxp_expr_status_invalid_value,
-    amxp_expr_status_function_not_found,
+    amxp_expr_status_ok,                 /**< No error, all ok*/
+    amxp_expr_status_unknown_error,      /**< Unknown error */
+    amxp_expr_status_syntax_error,       /**< Expression has incorrect syntax */
+    amxp_expr_status_field_not_found,    /**< Value field is not found */
+    amxp_expr_status_invalid_regexp,     /**< Invalid regular expression provided (matches) */
+    amxp_expr_status_invalid_value,      /**< Invalid value provided */
+    amxp_expr_status_function_not_found, /**< Function not found */
 } amxp_expr_status_t;
 
 typedef ssize_t (* amxp_expr_reader_t) (amxp_expr_t* expr,
@@ -113,23 +168,170 @@ struct _amxp_expr {
     bool result;
 };
 
+/**
+   @ingroup amxp_expression
+   @brief
+   Allocates and initalizes an expression
+
+   Allocates memory on the heap to store the expression data structure.
+   The provided expression is parsed and stored for later use.
+   When the expression is invalid an error is returned and no memory is allocated.
+
+   Once an expression structure is available, it can be reused many times.
+
+   @note
+   The allocated memory must be freed when not used anymore,
+   use @ref amxp_expr_delete to free the memory
+
+   @param expr a pointer to the location where the pointer to the new expression
+               can be stored
+   @param expression a string containing a logical expression.
+
+   @return
+   amxp_expr_status_ok if memory is allocated and the given expression is
+   valid (syntax). When an error occured the function will return any of the
+   @ref amxp_expr_status_t values
+ */
 amxp_expr_status_t amxp_expr_new(amxp_expr_t** expr, const char* expression);
+
+/**
+   @ingroup amxp_expression
+   @brief
+   Deletes a previously allocated expression structure
+
+   Frees memory previously allocated.
+
+   @param expr a pointer to the location where the pointer to the allocated expression
+ */
 void amxp_expr_delete(amxp_expr_t** expr);
 
+/**
+   @ingroup amxp_expression
+   @brief
+   Initializes an expression structure
+
+   The provided expression is parsed and stored for later use.
+   When the expression is invalid an error is returned.
+
+   Once an expression structure is initialized, it can be reused many times.
+
+   @note
+   Make sure that @ref amxp_expr_clean is called when the expression is not needed
+   anymore. It is possible that the epxression parser allocates memory at initialization
+   time, which must be freed when the expression is not needed anymore.
+
+   @param expr a pointer to the expression structure
+   @param expression a string containing a logical expression.
+
+   @return
+   amxp_expr_status_ok if the given expression is valid (syntax).
+   When an error occured the function will return any of the
+   @ref amxp_expr_status_t values
+ */
 amxp_expr_status_t amxp_expr_init(amxp_expr_t* expr, const char* expression);
+
+/**
+   @ingroup amxp_expression
+   @brief
+   Clean-up the expression structure
+
+   Cleans up all internally allocated memory.
+   After calling this function the expression data structure must be re-initizaled
+   before use.
+
+   @param expr a pointer to the expression structure
+ */
 void amxp_expr_clean(amxp_expr_t* expr);
 
+/**
+   @ingroup amxp_expression
+   @brief
+   Evaluates an expression
+
+   If the expression provided (see @ref amxp_expr_init or @ref amxp_expr_new)
+   contains fields, the field fetcher callback is called for each field encountered
+   in the expression. The field fetcher callback function must return the
+   value represented by the field.
+
+   How the field fetcher works depends on the implementation.
+
+   If no field fetcher callback is set  and the expression contains fields,
+   the expression will evaluate to false and the status code is set to
+   @ref amxp_expr_status_field_not_found.
+
+   @note
+   When an error occurs while evaluating the expression the return value will be
+   false, check the status parameter to get the error code.
+
+   @param expr a pointer to the expression structure
+   @param fn a field fetcher callback function.
+   @param priv private data pointer, is passed as is to the field fetcher callback function
+   @param status will contain the status code,
+
+   @return
+   - true when the expression evaluates to true (status will be amxp_expr_status_ok)
+   - false when the expression evaluates to false (status can be an error code)
+ */
 bool amxp_expr_evaluate(amxp_expr_t* expr,
                         amxp_expr_get_field_t fn,
                         void* priv,
                         amxp_expr_status_t* status);
 
+/**
+   @ingroup amxp_expression
+   @brief
+   Evaluates an expression
+
+   Calls @ref amxp_expr_evaluate without a field fetcher callback function.
+
+   Can only be used with expression that don't contain any fields
+
+   @param expr a pointer to the expression structure
+   @param status will contain the status code,
+
+   @return
+   - true when the expression evaluates to true (status will be amxp_expr_status_ok)
+   - false when the expression evaluates to false (status can be an error code)
+ */
 bool amxp_expr_eval(amxp_expr_t* expr, amxp_expr_status_t* status);
 
+/**
+   @ingroup amxp_expression
+   @brief
+   Evaluates an expression
+
+   Calls @ref amxp_expr_evaluate wit a field fetcher callback function (see
+   @ref amxp_expr_get_field_var)
+   The values of the fields in the expression are fetched from the given variant.
+
+   @param expr a pointer to the expression structure
+   @param data a variant
+   @param status will contain the status code,
+
+   @return
+   - true when the expression evaluates to true (status will be amxp_expr_status_ok)
+   - false when the expression evaluates to false (status can be an error code)
+ */
 bool amxp_expr_eval_var(amxp_expr_t* expr,
                         const amxc_var_t* const data,
                         amxp_expr_status_t* status);
 
+/**
+   @ingroup amxp_expression
+   @brief
+   Variant field fetcher implementation
+
+   Used by @ref amxp_expr_eval_var.
+   This function should not be called directly.
+
+   @param expr a pointer to the expression structure
+   @param value the value of the field, filled by this function
+   @param path the field name
+   @param priv the private data as provided to @ref amxp_expr_evaluate
+
+   @return
+   The status code
+ */
 amxp_expr_status_t amxp_expr_get_field_var(amxp_expr_t* expr,
                                            amxc_var_t* value,
                                            const char* path,

@@ -78,6 +78,12 @@ extern "C"
  */
 
 /**
+   @defgroup amxp_signal_slots Signal/Slots
+
+   Signal/Slots implements a generic observer pattern
+ */
+
+/**
    @ingroup amxp_signal_slots
    @defgroup amxp_signal_mngr Signal managers
 

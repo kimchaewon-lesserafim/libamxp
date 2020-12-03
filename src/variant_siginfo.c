@@ -98,10 +98,18 @@ static int variant_siginfo_copy(amxc_var_t* const dest,
     return retval;
 }
 
+static int variant_siginfo_move(amxc_var_t* const dest,
+                                amxc_var_t* const src) {
+    dest->data = src->data;
+    src->data.data = NULL;
+    return 0;
+}
+
 static amxc_var_type_t variant_siginfo = {
     .init = variant_siginfo_init,
     .del = variant_siginfo_delete,
     .copy = variant_siginfo_copy,
+    .move = variant_siginfo_move,
     .convert_from = NULL,
     .convert_to = NULL,
     .compare = NULL,

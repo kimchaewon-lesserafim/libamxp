@@ -69,10 +69,17 @@
     #include <string.h>
     #include <sys/types.h>
     #include <dlfcn.h>
+    #include <stdint.h>
     #include <amxc/amxc.h>
 
     #include "amxp_expr_priv.h"
     #include "amxp_expr.tab.h"
+
+    #if __SIZE_WIDTH__ == 64
+    #define ssize_t_abs(x) labs(x)
+    #else
+    #define ssize_t_abs(x) abs(x)
+    #endif
    
     #define YY_EXTRA_TYPE amxp_expr_t*
     #define YY_INPUT(buf,result,max_size) { \
@@ -81,7 +88,7 @@
       if (read_result == -1) { \
         YY_FATAL_ERROR( "input in flex scanner failed" ); \
       } \
-      result = read_result > 0? abs(read_result):0; \
+      result = read_result > 0? ssize_t_abs(read_result):0; \
     }
 
     extern int yylex \

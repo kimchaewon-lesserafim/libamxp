@@ -68,10 +68,44 @@ extern "C"
 
 #include <sys/time.h>
 
+/**
+   @file
+   @brief
+   Ambiorix timer API header file
+ */
+
+/**
+   @defgroup amxp_timer Timer
+
+   @brief
+   Timers can be used to do a job at regular intervals or once some time later.
+
+   To have timers fully functional an event loop must be started. The timers are
+   using the SIGALRM signal. Multiple timers can be started, but only one timer
+   will be the next to trigger the SIGALRM.
+ */
+
 typedef struct _amxp_timer amxp_timer_t;
 
+/**
+   @ingroup amxp_timer
+   @brief
+   Timer timeout callback function
+
+   Definition of the timer timeout callback function. This function is called
+   whenever a timer expires. The private data attached to the timer when
+   creating the timer using @ref amxp_timer_new is passed as is to this
+   callback function.
+ */
 typedef void (* amxp_timer_cb_t) (amxp_timer_t* timer, void* priv);
 
+/**
+   @ingroup amxp_timer
+   @brief
+   The timer states
+
+   This enum holds all possible timer states
+ */
 typedef enum _amxp_timer_state {
     amxp_timer_off,       /**< Timer is not running */
     amxp_timer_started,   /**< Timer is started */
@@ -79,28 +113,185 @@ typedef enum _amxp_timer_state {
     amxp_timer_expired,   /**< Timer has expired */
 } amxp_timer_state_t;
 
+/**
+   @ingroup amxp_timer
+   @brief
+   The timer type
+
+   This structure defines a timer.
+ */
 struct _amxp_timer {
     amxc_llist_it_t it;                    /**< Linked list iterator to put the tiomer in the global list of timers */
     struct itimerval timer;                /**< The timer interval, if not set the timer is a single shot timer */
     amxp_timer_state_t state;              /**< The timer state */
-    amxp_timer_cb_t cb;                    /**< The handler function, called when a timer expires */
-    void* priv;                            /**< Some user specified data */
+    amxp_timer_cb_t cb;                    /**< The callback function, called when a timer expires */
+    void* priv;                            /**< Some user specified private data */
 };
 
+/**
+   @ingroup amxp_timer
+   @brief
+   Caclulates the remaining time of all timers.
+
+   Updates all timers with the time passed since the last update by subtracting
+   the passed time from each timer. If a timer reaches zero or becomes negative
+   it is expired and the state is changed to @ref amxp_timer_expired.
+
+   The timer with the smallest remaining time is used to set the SIGALRM signal.
+
+   @note
+   Typically this function is called from within an eventloop.
+ */
 void amxp_timers_calculate(void);
+
+/**
+   @ingroup amxp_timer
+   @brief
+   Check all timers and call the callback function when the timer is in
+   @ref amxp_timer expired state.
+
+   Loops over all timers and for each expired timer the timeout callback function
+   is called. If the timer has an interval set, the state is reset to
+   @ref amxp_timer_running, if no interval is availble the timer state is reset
+   to @ref amxp_timer_off.
+
+   @note
+   Typically this function is called from within an eventloop and after
+   @ref amxp_timers_calculate.
+ */
 void amxp_timers_check(void);
+
+/**
+   @ingroup amxp_timer
+   @brief
+   Enable or disable all timers.
+
+   With this function all timers can be disable or enabled. When the timers
+   are disabled they can still expire, but the callback functions are not called.
+   The next time the timers are enabled all callback function of the expired
+   timers will be called in the next iteration in the event loop.
+
+   @param enable True to enable timer handling or false to disable timer handling
+ */
 void amxp_timers_enable(bool enable);
 
+/**
+   @ingroup amxp_timer
+   @brief
+   Allocate and initializes a new timer
+
+   Allocates and initializes a new timer structure.
+   The new timer will be added to the list of timers.
+
+   @param timer will receive the pointer to the new timer.
+   @param cb the time callback function, see @ref amxp_timer_cb_t
+   @param priv pointer to private data, this pointer is passed to the callback
+               function when the timer expires.
+
+   @return
+    0 when the imer is allocated and initialized. any other value
+    indicates an error
+ */
 int amxp_timer_new(amxp_timer_t** timer, amxp_timer_cb_t cb, void* priv);
+
+/**
+   @ingroup amxp_timer
+   @brief
+   Deletes a timer.
+
+   Removes the timer timers list and cleanup allocated memory.
+
+   @note
+   When private data was attached to the timer and memory was allocated for it,
+   it is up to the caller to free that allocated memory.
+
+   @param timer pointer to the timer.
+ */
 void amxp_timer_delete(amxp_timer_t** timer);
 
+/**
+   @ingroup amxp_timer
+   @brief
+   Sets the interval of a timer in milli seconds
+
+   Assigns an interval to the timer. When the initial timeout of the timer occurs,
+   this interval time will be used to restart the timer.
+
+   A timer with an interval set will keep on running until @ref amxp_timer_stop is
+   called.
+
+   @param timer pointer to the timer.
+   @param msec the interval specified in milliseconds
+
+   @return
+   0 on success, any other value indicates an error.
+ */
 int amxp_timer_set_interval(amxp_timer_t* timer, unsigned int msec);
 
+/**
+   @ingroup amxp_timer
+   @brief
+   Get the remaining time of the timer
+
+   Returns the remaining time of the timer in milliseconds.
+   If a timer is not running, this function will always return 0.
+
+   @param timer pointer to the timer.
+
+   @return
+   The remaining time in milliseconds
+ */
 unsigned int amxp_timer_remaining_time(amxp_timer_t* timer);
 
+/**
+   @ingroup amxp_timer
+   @brief
+   Starts or resets a timer
+
+   The timer will be started, the initial time out value is must be provided in
+   milliseconds.
+
+   If an interval time was set, the interval will start after the initial timeout.
+
+   If the timer was already started, the timer will be reset and restarted using
+   the new timeout value.
+
+   @param timer pointer to the timer.
+   @param timeout_msec initial timeout value.
+
+   @return
+   0 when the timer is started, any other value indicates an error.
+ */
 int amxp_timer_start(amxp_timer_t* timer, unsigned int timeout_msec);
+
+/**
+   @ingroup amxp_timer
+   @brief
+   Stops the timer
+
+   This function will stop the timer. After calling this function the timeout
+   callback function of the timer will not be called again until the timer is
+   restarted using @ref amxp_timer_start
+
+   @param timer pointer to the timer.
+
+   @return
+   0 when the timer is stopped, any other value indicates an error.
+ */
 int amxp_timer_stop(amxp_timer_t* timer);
 
+/**
+   @ingroup amxp_timer
+   @brief
+   Get the timer's state.
+
+   Returns the current state of the timer.
+
+   @param timer pointer to the timer.
+
+   @return
+   The current state of the timer, any of @ref amxp_timer_state_t
+ */
 amxp_timer_state_t amxp_timer_get_state(amxp_timer_t* timer);
 
 #ifdef __cplusplus
