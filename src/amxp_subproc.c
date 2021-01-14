@@ -307,7 +307,7 @@ int amxp_subproc_vstart(amxp_subproc_t* const subproc,
     when_true(subproc->is_running, exit);
 
     pid = fork();
-    if(pid != 0) {
+    if(pid > 0) {
         amxp_syssig_enable(SIGCHLD, true);
         amxp_slot_connect(NULL,
                           strsignal(SIGCHLD),
@@ -318,6 +318,8 @@ int amxp_subproc_vstart(amxp_subproc_t* const subproc,
         subproc->is_running = true;
         subproc->status = 0;
         retval = 0;
+        goto exit;
+    } else if(pid == -1) {
         goto exit;
     }
 

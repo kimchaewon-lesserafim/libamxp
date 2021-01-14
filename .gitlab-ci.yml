@@ -3,7 +3,7 @@ variables:
   UTEST_TEST_CMD: "make run"
   UTEST_TEST_COV_CMD: "make coverage"
   DOC_GEN_CMD: "make doc"
-  BUILD_DEPS: libamxc=1.0.1 flex bison
+  BUILD_DEPS: libamxc=1.0.3 flex bison
   BUILD_TARGET: libamxp
 
 include:

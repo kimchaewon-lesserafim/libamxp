@@ -1,3 +1,10 @@
+libamxp (0.6.2) unstable; urgency=medium
+
+  * Step up libamxc version
+  * Check return value of fork systemcall
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 04 Jan 2021 11:16:22 +0000
+
 libamxp (0.6.1) unstable; urgency=medium
 
   * Updates makefiles

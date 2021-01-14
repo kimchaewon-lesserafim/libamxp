@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.6.2 - 2021-01-04(11:16:08 +0000)
+
+### Changes
+
+- Step up libamxc version
+
+### Fixes
+
+- Check return value of fork systemcall
+
 ## Release 0.6.1 - 2020-11-30(15:15:22 +0000)
 
 ### Changes
