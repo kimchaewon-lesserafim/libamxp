@@ -1,3 +1,4 @@
+PKG_CONFIG_LIBDIR := /usr/lib/pkgconfig:/lib/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:$(PKG_CONFIG_LIBDIR)
 MACHINE = $(shell $(CC) -dumpmachine)
 SUBDIRS := $(wildcard amxp_*)
 OBJDIR = ../output/$(MACHINE)/coverage
@@ -10,6 +11,7 @@ run: $(OBJDIR)/
 clean: 
 	rm -rf $(OBJDIR)
 	rm -rf $(OBJDIR)/$(COVERREPORT)
+	find .. -name "run_test" -delete
 
 coverage: $(OBJDIR)/$(COVERREPORT)/
 	@cd $(OBJDIR) && \

@@ -65,7 +65,9 @@
 %option bison-locations
 
 %{
-    #define GNU_SOURCE
+    #ifndef _GNU_SOURCE
+    #define _GNU_SOURCE
+    #endif
     #include <string.h>
     #include <sys/types.h>
     #include <dlfcn.h>

@@ -1,3 +1,10 @@
+libamxp (0.6.3) unstable; urgency=medium
+
+  * generate make files using build agnostic file (baf)
+  * Only include objects in static library
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 18 Jan 2021 14:28:36 +0000
+
 libamxp (0.6.2) unstable; urgency=medium
 
   * Step up libamxc version

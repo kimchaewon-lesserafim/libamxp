@@ -33,8 +33,8 @@ binary-arch: build
 	find . -maxdepth 1 -mindepth 1 -not -name debian -print0 | \
 		xargs -0 -r -i cp -a {} debian/$(PACKAGE)
 
-	dh_link usr/lib/$(MACHINE)/libamxp-$(VERSION).so usr/lib/$(MACHINE)/libamxp.so
-	dh_link usr/lib/$(MACHINE)/libamxp-$(VERSION).so usr/lib/$(MACHINE)/libamxp-$(VMAJOR).so
+	dh_link usr/lib/$(MACHINE)/libamxp.so.$(VERSION) usr/lib/$(MACHINE)/libamxp.so
+	dh_link usr/lib/$(MACHINE)/libamxp.so.$(VERSION) usr/lib/$(MACHINE)/libamxp.so.$(VMAJOR)
 	dh_compress
 	dh_fixperms
 	dh_makeshlibs
