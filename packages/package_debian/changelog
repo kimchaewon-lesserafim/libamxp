@@ -1,3 +1,9 @@
+libamxp (0.6.4) unstable; urgency=medium
+
+  * Updates version of libamxc for Ci/CD pipelines
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Thu, 28 Jan 2021 08:22:59 +0000
+
 libamxp (0.6.3) unstable; urgency=medium
 
   * generate make files using build agnostic file (baf)
