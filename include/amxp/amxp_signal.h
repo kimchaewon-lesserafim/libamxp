@@ -109,11 +109,11 @@ extern "C"
    Structure containing the signal manager information
  */
 typedef struct _amxp_signal_mngr {
-    amxc_htable_t signals;
-    amxc_lqueue_t signal_queue;
-    amxc_llist_t regexp_slots;
-    amxc_llist_it_t it;
-    bool enabled;
+    amxc_htable_t signals;            /**< All available signals in this signal manager */
+    amxc_lqueue_t signal_queue;       /**< A queue containing emitted signals */
+    amxc_llist_t regexp_slots;        /**< Slots connected to the signal manager using a regular expression */
+    amxc_llist_it_t it;               /**< Linked list iterator, used to add the signal manager to the list of signal managers */
+    bool enabled;                     /**< When set to false no signals are handled, signal manager is disabled */
 } amxp_signal_mngr_t;
 
 /**
@@ -125,7 +125,7 @@ typedef struct _amxp_signal {
     amxc_htable_it_t hit;                /**< Hash table iterator */
     amxc_llist_t slots;                  /**< Linked list containig callback functions */
     const char* name;                    /**< Unique name of the signal */
-    amxp_signal_mngr_t* mngr;
+    amxp_signal_mngr_t* mngr;            /**< Pointer to the signal manager containin the signal */
 } amxp_signal_t;
 
 /**
@@ -133,7 +133,7 @@ typedef struct _amxp_signal {
    @brief
    Constructor function, creates a new signal manager instance.
 
-   This function allocates memory, the free the allocated memory use the
+   This function allocates memory, to free the allocated memory use the
    destruction function @ref amxp_sigmngr_delete
 
    @param sig_mngr where to store the sig_mngr pointer
@@ -158,7 +158,34 @@ int amxp_sigmngr_new(amxp_signal_mngr_t** sig_mngr);
  */
 int amxp_sigmngr_delete(amxp_signal_mngr_t** sig_mngr);
 
+/**
+   @ingroup amxp_signal_mngr
+   @brief
+   Initializing function, initializes members of the @ref amxp_signal_mngr_t structure.
+
+   Use this function when the @ref amxp_signal_mngr_t structure is declared on
+   the stack. It will initialize all members of this structure.
+
+   @param sig_mngr pointer to a @ref amxp_signal_mngr_t structure
+
+   @return
+   0 when successful, otherwise an error code
+ */
 int amxp_sigmngr_init(amxp_signal_mngr_t* sig_mngr);
+
+/**
+   @ingroup amxp_signal_mngr
+   @brief
+   Clean-up functions, cleans-up all members of a @ref amxp_signal_mngr_t structure
+
+   All signals of the signal manager will be removed, all connected slots
+   will be automatically disconnected
+
+   @param sig_mngr pointer to a @ref amxp_signal_mngr_t structure
+
+   @return
+   0 when successful, otherwise an error code
+ */
 int amxp_sigmngr_clean(amxp_signal_mngr_t* sig_mngr);
 
 /**

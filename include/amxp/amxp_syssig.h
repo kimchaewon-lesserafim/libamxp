@@ -70,11 +70,112 @@ extern "C"
 #include <stdbool.h>
 #include <signal.h>
 
+/**
+   @file
+   @brief
+   Ambiorix Linux Signal Handling
+ */
+
+/**
+   @defgroup amxp_syssig System Signal Handling
+
+   @brief
+   Provides functionality to translate Linux System Signals to Ambiorix signal/slot mechanism
+
+   Handling system signals using the system provided methods have some limitations.
+   In a system signal handler the set of possible system calls that can be done
+   is very limited.
+
+   The Ambiorix System Signal API translates a system signal to an Ambiorix
+   signal. To such a signal you can connect many slots (callback functions).
+
+   For more information about Ambiorix Signal/Slots @see amxp_signal_slots.
+ */
+
+/**
+   @ingroup amxp_syssig
+
+   @brief
+   Defines highest possible system signal
+ */
 #define AMXP_SYSSIG_MAX 32
 
+/**
+   @ingroup amxp_syssig
+
+   @brief
+   Enables or disables monitoring of a system signal.
+
+   When a system signal gets enabled, the signal name is added to the global
+   Ambiorix signal manager. The name of the signal is retrieved using
+   strsignal function.
+
+   @note
+   When enabling a system signal it is possible that other parts of the application
+   that rely on the signal stop working, as the signal is handeld by Ambiorix.
+   So use with caution.
+
+   After enabling a signal it is possible to connect slots (callback) functions
+   to it using @ref amxp_slot_connect.
+
+   The name of the signal can be retrieved using "strsignal(sigid)".
+
+   @param sigid id of the system signal example SIGUSR1
+   @param enable true to enable monitoring, false to stop monitoring
+
+   @return
+   0 when signal is successfully enabled and is being monitored
+ */
 int amxp_syssig_enable(const int sigid, const bool enable);
+
+/**
+   @ingroup amxp_syssig
+
+   @brief
+   Checks if a system signal is being monitored
+
+   If a system signal is enabled for monitoring this function will return true.
+
+   @param sigid id of the system signal example SIGUSR1
+
+   @return
+   true when the signal was enabled for being monitored
+ */
 bool amxp_syssig_is_enabled(const int sigid);
+
+/**
+   @ingroup amxp_syssig
+
+   @brief
+   Returns a file descriptor that can be used in an eventloop.
+
+   System signal monitoring is done using "signalfd". The filedescriptor must
+   be added to your eventloop to make it work. When data is available on this
+   filedescriptor the function @ref amxp_syssig_read must be called to make
+   sure the correct dispatching is done (calling of the slots)
+
+   @return
+   A file descriptor or -1 if non is available
+ */
 int amxp_syssig_get_fd(void);
+
+/**
+   @ingroup amxp_syssig
+
+   @brief
+   Reads from the file descriptor
+
+   Use this function in an eventloop. When a system signal is received data will
+   become available for read on the signal fd. Use @ref amxp_syssig_get_fd to get
+   the file descriptor and add it to your eventloop.
+
+   This function will make sure that all data is read from the file descriptor
+   and that the correct slots are called.
+
+   @return
+   0 when reading and dispatching is done successful, any other value indicates
+   an error condition.
+ */
 int amxp_syssig_read(void);
 
 #ifdef __cplusplus

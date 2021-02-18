@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.6.5 - 2021-02-14(07:46:39 +0000)
+
+### Changes
+
+- Step up version of libamxc for CI
+- Add doxygen documentation to public API's
+
 ## Release 0.6.4 - 2021-01-28(08:22:46 +0000)
 
 ### Changes 

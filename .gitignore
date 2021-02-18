@@ -2,5 +2,5 @@
 **/run_test
 libamxp-*.*
 libamxp_*.*
-tests/**/*.json
-tests/**/core
+test/**/*.json
+test/**/core

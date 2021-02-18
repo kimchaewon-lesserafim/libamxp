@@ -106,7 +106,7 @@ extern "C"
    - "in" - value is in an array of values, right value must be an array
 
    Supported logical operators:
-   - "!" - not
+   - "not", "!" - not
    - "and", "&&" - and
    - "or", "||" - or
 
@@ -118,6 +118,7 @@ extern "C"
  */
 
 typedef struct _amxp_expr amxp_expr_t;
+
 /**
    @ingroup amxp_expression
    @brief
@@ -133,19 +134,92 @@ typedef enum _expr_status {
     amxp_expr_status_function_not_found, /**< Function not found */
 } amxp_expr_status_t;
 
+
+/**
+   @ingroup amxp_expression
+   @brief
+   Expression reader function.
+
+   A ringbuffer is used to store the expression and read from it during
+   parsing of the expression.
+
+   Currently it is not possible to implement a custom reader function and
+   set that function pointer.
+ */
 typedef ssize_t (* amxp_expr_reader_t) (amxp_expr_t* expr,
                                         void* buf,
                                         size_t max_size);
 
+/**
+   @ingroup amxp_expression
+   @brief
+   Field fetcher function signature.
+
+   An logical expression with only constant values is not very usefull.
+
+   A field fetcher function can be implemented and is used during the
+   expression evaluation to get values for the fields used in the expression.
+
+   Depending on the situation or the specific problem a custom field fetcher is
+   needed. When using libamxc variants as data, the field fetcher
+   @ref amxp_expr_get_field_var can be used.
+
+   @param expr pointer to the expression structure
+   @param value the variant in which the value must be stored
+   @param path the field
+   @param priv the private user data
+
+   @return
+   An expression status, should be @ref amxp_expr_status_ok when the value for
+   the field was fetched correctly.
+ */
 typedef  amxp_expr_status_t (* amxp_expr_get_field_t) (amxp_expr_t* expr,
                                                        amxc_var_t* value,
                                                        const char* path,
                                                        void* priv);
 
+/**
+   @ingroup amxp_expression
+   @brief
+   Callback function that can "calculate" a value
+
+   Not all values can be expressed as a field or a constant, sometimes more
+   complex operations are used. It is possible to define custom value calculation
+   methods and register them using @ref amxp_expr_add_value_fn.
+
+   Value functions can be used in any location in an expression where a value
+   is needed.
+
+   @param expr pointer to the expression structure
+   @param args variant containing the arguments of the function
+   @param ret The calculated value
+
+   @return
+   An expression status, should be @ref amxp_expr_status_ok when the value is
+   calculated successfull.
+ */
 typedef  amxp_expr_status_t (* amxp_expr_value_func_t) (amxp_expr_t* expr,
                                                         amxc_var_t* args,
                                                         amxc_var_t* ret);
 
+/**
+   @ingroup amxp_expression
+   @brief
+   Callback function that evaluates to true or false
+
+   Not all values can be expressed as a field or a constant, sometimes more
+   complex operations are used. It is possible to define custom boolean
+   method that evaluates the provided arguments and returns true or false.
+
+   Boolean functions can be used in any location in an expression when
+   a logical expression is needed.
+
+   @param expr pointer to the expression structure
+   @param args variant containing the arguments of the function
+
+   @return
+   Returns true or false
+ */
 typedef  bool (* amxp_expr_bool_func_t) (amxp_expr_t* expr,
                                          amxc_var_t* args);
 
@@ -163,15 +237,15 @@ struct _amxp_expr {
     amxc_var_t* composite;           /**< internal use */
 
     amxp_expr_get_field_t get_field; /**< callback function */
-    void* priv;
+    void* priv;                      /**< USer private data, passed as is to a field fetcher */
 
-    bool result;
+    bool result;                     /**< Will contain last result */
 };
 
 /**
    @ingroup amxp_expression
    @brief
-   Allocates and initalizes an expression
+   Allocates and initializes an expression
 
    Allocates memory on the heap to store the expression data structure.
    The provided expression is parsed and stored for later use.
@@ -189,7 +263,7 @@ struct _amxp_expr {
 
    @return
    amxp_expr_status_ok if memory is allocated and the given expression is
-   valid (syntax). When an error occured the function will return any of the
+   valid (syntax). When an error occurred the function will return any of the
    @ref amxp_expr_status_t values
  */
 amxp_expr_status_t amxp_expr_new(amxp_expr_t** expr, const char* expression);
@@ -217,7 +291,7 @@ void amxp_expr_delete(amxp_expr_t** expr);
 
    @note
    Make sure that @ref amxp_expr_clean is called when the expression is not needed
-   anymore. It is possible that the epxression parser allocates memory at initialization
+   anymore. It is possible that the expression parser allocates memory at initialization
    time, which must be freed when the expression is not needed anymore.
 
    @param expr a pointer to the expression structure
@@ -225,7 +299,7 @@ void amxp_expr_delete(amxp_expr_t** expr);
 
    @return
    amxp_expr_status_ok if the given expression is valid (syntax).
-   When an error occured the function will return any of the
+   When an error occurred the function will return any of the
    @ref amxp_expr_status_t values
  */
 amxp_expr_status_t amxp_expr_init(amxp_expr_t* expr, const char* expression);
@@ -236,7 +310,7 @@ amxp_expr_status_t amxp_expr_init(amxp_expr_t* expr, const char* expression);
    Clean-up the expression structure
 
    Cleans up all internally allocated memory.
-   After calling this function the expression data structure must be re-initizaled
+   After calling this function the expression data structure must be re-initialized
    before use.
 
    @param expr a pointer to the expression structure
@@ -300,7 +374,7 @@ bool amxp_expr_eval(amxp_expr_t* expr, amxp_expr_status_t* status);
    @brief
    Evaluates an expression
 
-   Calls @ref amxp_expr_evaluate wit a field fetcher callback function (see
+   Calls @ref amxp_expr_evaluate with a field fetcher callback function (see
    @ref amxp_expr_get_field_var)
    The values of the fields in the expression are fetched from the given variant.
 
@@ -337,9 +411,37 @@ amxp_expr_status_t amxp_expr_get_field_var(amxp_expr_t* expr,
                                            const char* path,
                                            void* priv);
 
+/**
+   @ingroup amxp_expression
+   @brief
+   Adds a value calculation function
+
+   Adds a callback function with a given name to the possible value calculation
+   functions.
+
+   @param fn_name name of the function with which it can be used in the expressions
+   @param fn the function pointer and must match @ref amxp_expr_value_func_t signature
+
+   @return
+   0 when the function is added, any other value otherwise
+ */
 int amxp_expr_add_value_fn(const char* fn_name,
                            amxp_expr_value_func_t fn);
 
+/**
+   @ingroup amxp_expression
+   @brief
+   Adds a boolean evaluation function
+
+   Adds a callback function with a given name to the possible boolean
+   evaluation functions.
+
+   @param fn_name name of the function with which it can be used in the expressions
+   @param fn the function pointer and must match @ref amxp_expr_bool_func_t signature
+
+   @return
+   0 when the function is added, any other value otherwise
+ */
 int amxp_expr_add_bool_fn(const char* fn_name,
                           amxp_expr_bool_func_t fn);
 

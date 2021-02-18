@@ -1,3 +1,10 @@
+libamxp (0.6.5) unstable; urgency=medium
+
+  * Step up version of libamxc
+  * Add doxygen documentation to public API's
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Sun, 14 Feb 2021 07:46:45 +0000
+
 libamxp (0.6.4) unstable; urgency=medium
 
   * Updates version of libamxc for Ci/CD pipelines

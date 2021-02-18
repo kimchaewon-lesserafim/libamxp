@@ -123,7 +123,7 @@ typedef void (* amxp_slot_fn_t) (const char* const sig_name,
    the slot is also called even when an expression is provided.
 
    Use @ref amxp_slot_disconnect or @ref amxp_slot_disconnect_all to disconnect
-   the slot fron signals.
+   the slot from signals.
 
    @param sig_mngr the signal manager, or null for the global signal manager
    @param sig_name the signal you want to connect to
@@ -133,7 +133,7 @@ typedef void (* amxp_slot_fn_t) (const char* const sig_name,
                when the signal is triggered
 
    @return
-   0 when connection was successful, otherwise an error occured
+   0 when connection was successful, otherwise an error occurred
  */
 int amxp_slot_connect(amxp_signal_mngr_t* const sig_mngr,
                       const char* const sig_name,
@@ -167,7 +167,7 @@ int amxp_slot_connect(amxp_signal_mngr_t* const sig_mngr,
                when the signal is triggered
 
    @return
-   0 when connection was successful, otherwise an error occured
+   0 when connection was successful, otherwise an error occurred
  */
 int amxp_slot_connect_filtered(amxp_signal_mngr_t* const sig_mngr,
                                const char* const sig_reg_exp,
@@ -179,8 +179,8 @@ int amxp_slot_connect_filtered(amxp_signal_mngr_t* const sig_mngr,
    @brief
    Connects a slot to all existing and future signals
 
-   This function does exaclty the same as @ref amxp_slot_connect where sig_name
-   is "*" and sig_mngr is NULL, if no signal regualar expression is
+   This function does exactly the same as @ref amxp_slot_connect where sig_name
+   is "*" and sig_mngr is NULL, if no signal regular expression is
    provided (NULL).
 
    If a regular expression is provided the slot is connected to all known and
@@ -194,7 +194,7 @@ int amxp_slot_connect_filtered(amxp_signal_mngr_t* const sig_mngr,
                when the signal is triggered
 
    @return
-   0 when connection was successful, otherwise an error occured
+   0 when connection was successful, otherwise an error occurred
  */
 int amxp_slot_connect_all(const char* const sig_reg_exp,
                           const char* const expression,
@@ -221,7 +221,7 @@ int amxp_slot_connect_all(const char* const sig_reg_exp,
    @param fn the slot function (callback function).
 
    @return
-   0 when disconnection was successful, otherwise an error occured.
+   0 when disconnection was successful, otherwise an error occurred.
  */
 int amxp_slot_disconnect(amxp_signal_mngr_t* const sig_mngr,
                          const char* const sig_name,
@@ -243,7 +243,7 @@ int amxp_slot_disconnect(amxp_signal_mngr_t* const sig_mngr,
    @param priv The private data pointer that was provided when connecting
 
    @return
-   0 when disconnection was successful, otherwise an error occured.
+   0 when disconnection was successful, otherwise an error occurred.
  */
 int amxp_slot_disconnect_with_priv(amxp_signal_mngr_t* sig_mngr,
                                    amxp_slot_fn_t fn,
@@ -260,7 +260,7 @@ int amxp_slot_disconnect_with_priv(amxp_signal_mngr_t* sig_mngr,
    @param fn the slot function (callback function)
 
    @return
-   0 when disconnection was successful, otherwise an error occured
+   0 when disconnection was successful, otherwise an error occurred
  */
 void amxp_slot_disconnect_all(amxp_slot_fn_t fn);
 

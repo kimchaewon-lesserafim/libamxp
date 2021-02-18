@@ -87,6 +87,9 @@
 
 #define AMXP_SUB_PROC_NR_PIPES  3
 
+#define AMXP_SUBPROC_FD_PARENT 0
+#define AMXP_SUBPROC_FD_CHILD  1
+
 static amxc_llist_t amxp_subprocs;
 
 static int amxp_subproc_child_status(amxp_subproc_t* subproc, int status) {
