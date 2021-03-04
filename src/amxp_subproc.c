@@ -369,6 +369,32 @@ exit:
     return retval;
 }
 
+int amxp_subproc_astart(amxp_subproc_t* const subproc,
+                        amxc_array_t* cmd) {
+    int retval = -1;
+    char** argv = NULL;
+    when_null(subproc, exit);
+    when_null(cmd, exit);
+    when_true(amxc_array_is_empty(cmd), exit);
+    when_true(subproc->is_running, exit);
+
+    argv = (char**) calloc(amxc_array_capacity(cmd) + 1, sizeof(char*));
+    when_null(argv, exit);
+
+    for(size_t i = 0; i < amxc_array_capacity(cmd); i++) {
+        if(amxc_array_get_data_at(cmd, i) == NULL) {
+            break;
+        }
+        argv[i] = (char*) amxc_array_get_data_at(cmd, i);
+    }
+
+    retval = amxp_subproc_vstart(subproc, argv);
+    free(argv);
+
+exit:
+    return retval;
+}
+
 int amxp_subproc_kill(const amxp_subproc_t* const subproc, const int sig) {
     int retval = -1;
     when_null(subproc, exit);

@@ -344,10 +344,8 @@ int amxp_sigmngr_remove_signal(amxp_signal_mngr_t* const sig_mngr,
 
     signal = amxc_htable_it_get_data(hit, amxp_signal_t, hit);
     amxc_htable_it_clean(hit, NULL);
-
     amxp_signal_disconnect_all(signal);
-
-    free(signal);
+    signal->mngr = NULL;
 
     retval = 0;
 
@@ -445,17 +443,16 @@ int amxp_signal_new(amxp_signal_mngr_t* sig_mngr,
 
     amxc_htable_it_init(&(*signal)->hit);
     amxc_llist_init(&(*signal)->slots);
-    when_failed(amxc_htable_insert(&sig_mngr->signals,
-                                   name,
-                                   &(*signal)->hit), exit);
-    (*signal)->name = amxc_htable_it_get_key(&(*signal)->hit);
+    if(amxc_htable_insert(&sig_mngr->signals, name, &(*signal)->hit) == 0) {
+        (*signal)->name = amxc_htable_it_get_key(&(*signal)->hit);
+        when_null((*signal)->name, exit);
+        amxc_llist_for_each(it, (&amxp_sigctrl.sigall->slots)) {
+            amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
+            amxp_slot_connect(sig_mngr, name, slot->expression, slot->fn, slot->priv);
+        }
 
-    amxc_llist_for_each(it, (&amxp_sigctrl.sigall->slots)) {
-        amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
-        amxp_slot_connect(sig_mngr, name, slot->expression, slot->fn, slot->priv);
+        retval = 0;
     }
-
-    retval = 0;
 
 exit:
     return retval;
@@ -470,13 +467,15 @@ int amxp_signal_delete(amxp_signal_t** const signal) {
 
     sig_mngr = (*signal)->mngr;
 
-    hit = amxc_htable_get(&sig_mngr->signals, (*signal)->name);
-    when_null(hit, exit);
-    when_true(hit != &(*signal)->hit, exit);
+    if(sig_mngr != NULL) {
+        hit = amxc_htable_get(&sig_mngr->signals, (*signal)->name);
+        when_null(hit, exit);
+        when_true(hit != &(*signal)->hit, exit);
 
-    amxc_htable_it_clean(hit, NULL);
+        amxc_htable_it_clean(hit, NULL);
 
-    amxp_signal_disconnect_all(*signal);
+        amxp_signal_disconnect_all(*signal);
+    }
 
     free(*signal);
     *signal = NULL;
@@ -487,7 +486,7 @@ exit:
     return retval;
 }
 
-void amxp_signal_trigger(const amxp_signal_t* const signal,
+void amxp_signal_trigger(amxp_signal_t* const signal,
                          const amxc_var_t* const data) {
     amxp_signal_mngr_t* sig_mngr = NULL;
     when_null(signal, exit);
@@ -498,9 +497,20 @@ void amxp_signal_trigger(const amxp_signal_t* const signal,
     amxc_llist_for_each(it, (&signal->slots)) {
         amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
         amxp_slot_trigger(slot, signal->name, data);
+        if(signal->mngr == NULL) {
+            // signal was removed in the slot function
+            // stop handling the signal
+            break;
+        }
     }
 
-    amxp_sigmngr_trigger_regexp(sig_mngr, signal->name, data);
+    if(signal->mngr != NULL) {
+        amxp_sigmngr_trigger_regexp(sig_mngr, signal->name, data);
+    }
+
+    if(signal->mngr == NULL) {
+        free(signal);
+    }
 
 exit:
     return;

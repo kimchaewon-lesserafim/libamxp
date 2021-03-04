@@ -163,6 +163,40 @@ void test_subproc_vstart(UNUSED void** state) {
     assert_ptr_equal(subproc, NULL);
 }
 
+void test_subproc_astart(UNUSED void** state) {
+    amxp_subproc_t* subproc = NULL;
+    amxc_array_t cmd;
+
+    amxc_array_init(&cmd, 2);
+    amxc_array_append_data(&cmd, "ls");
+    amxc_array_append_data(&cmd, "-la");
+
+    assert_int_equal(amxp_subproc_new(&subproc), 0);
+    assert_ptr_not_equal(subproc, NULL);
+
+    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc), "stop", NULL, slot_test_subproc_stop, NULL);
+    assert_int_equal(amxp_subproc_astart(subproc, &cmd), 0);
+    subproc_is_running = true;
+    assert_true(amxp_subproc_is_running(subproc));
+    assert_int_equal(amxp_subproc_astart(subproc, &cmd), -1);
+
+    while(amxp_syssig_read() == -1) {
+        printf("Waiting for sigchld");
+        sleep(1);
+    }
+    assert_false(subproc_is_running);
+    assert_false(amxp_subproc_is_running(subproc));
+
+    assert_int_equal(amxp_subproc_astart(NULL, NULL), -1);
+    assert_int_equal(amxp_subproc_astart(subproc, NULL), -1);
+
+    amxc_array_clean(&cmd, NULL);
+    assert_int_equal(amxp_subproc_astart(subproc, &cmd), -1);
+
+    assert_int_equal(amxp_subproc_delete(&subproc), 0);
+    assert_ptr_equal(subproc, NULL);
+}
+
 void test_subproc_vstart_read_stdout(UNUSED void** state) {
     amxp_subproc_t* subproc = NULL;
     char buffer[1024] = "";

@@ -70,6 +70,7 @@ int main(void) {
         cmocka_unit_test(test_subproc_new_delete),
         cmocka_unit_test(test_subproc_open_fd),
         cmocka_unit_test(test_subproc_vstart),
+        cmocka_unit_test(test_subproc_astart),
         cmocka_unit_test(test_subproc_vstart_read_stdout),
         cmocka_unit_test(test_subproc_start_read_stdout),
         cmocka_unit_test(test_subproc_start_crashing_app),

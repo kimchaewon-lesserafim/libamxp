@@ -218,6 +218,12 @@ int amxp_sigmngr_add_signal(amxp_signal_mngr_t* const sig_mngr,
    If no signal is found in the the signal manager with the given name,
    this function fails.
 
+   @note
+   This function removes the signal from the signal manager, but does not free
+   the memory allocated for the signal. When this function is called from
+   within a slot callback function, the memory will be freed automatically when
+   the slot callback function returns.
+
    @param sig_mngr ponter to the sig_mngr pointer. Will be set to NULL
    @param name the name of the signal
 
@@ -348,6 +354,9 @@ int amxp_signal_new(amxp_signal_mngr_t* sig_mngr,
 
    The signal is removed from the signal manager it was added to.
 
+   @note
+   It is not safe to delete a signal from within a slot callback function.
+
    @param signal pointer to the pointer that wil point to the new allocated signal.
 
    @return
@@ -369,7 +378,7 @@ int amxp_signal_delete(amxp_signal_t** signal);
    @param signal pointer to the signal structure.
    @param data the data that will be passed to all slots.
  */
-void amxp_signal_trigger(const amxp_signal_t* const signal,
+void amxp_signal_trigger(amxp_signal_t* const signal,
                          const amxc_var_t* const data);
 
 /**

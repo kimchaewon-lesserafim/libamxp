@@ -121,6 +121,16 @@ static void test_slot2(const char* const sig_name,
     count2++;
 }
 
+static void test_slot_remove_signal(const char* const sig_name,
+                                    UNUSED const amxc_var_t* const data,
+                                    UNUSED void* const priv) {
+    amxp_signal_mngr_t* local_sigmngr = (amxp_signal_mngr_t*) priv;
+    amxp_signal_t* sig1 = amxp_sigmngr_find_signal(local_sigmngr, sig_name);
+
+    assert_non_null(sig1);
+    amxp_sigmngr_remove_signal(local_sigmngr, sig_name);
+}
+
 void test_sigmngr_new_delete(UNUSED void** state) {
     amxp_signal_mngr_t* local_sigmngr = NULL;
     const amxc_htable_t* lsigs = NULL;
@@ -560,6 +570,7 @@ void test_sigmngr_disconnect_all_2(UNUSED void** state) {
 
 void test_sigmngr_add_remove_signal(UNUSED void** state) {
     amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig = NULL;
 
     assert_int_equal(amxp_sigmngr_new(&local_sigmngr), 0);
 
@@ -571,14 +582,27 @@ void test_sigmngr_add_remove_signal(UNUSED void** state) {
     assert_int_equal(amxp_sigmngr_add_signal(local_sigmngr, "test:signal2"), 0);
     assert_int_equal(amxp_sigmngr_add_signal(local_sigmngr, "test:signal3"), 0);
 
+    sig = amxp_sigmngr_find_signal(NULL, "test:signal1");
     assert_int_equal(amxp_sigmngr_remove_signal(NULL, "test:signal1"), 0);
+    amxp_signal_delete(&sig);
+
     assert_int_not_equal(amxp_sigmngr_remove_signal(local_sigmngr, NULL), 0);
     assert_int_not_equal(amxp_sigmngr_remove_signal(local_sigmngr, ""), 0);
 
     assert_int_not_equal(amxp_sigmngr_remove_signal(local_sigmngr, "test:signal4"), 0);
+
+    sig = amxp_sigmngr_find_signal(local_sigmngr, "test:signal1");
     assert_int_equal(amxp_sigmngr_remove_signal(local_sigmngr, "test:signal1"), 0);
+    amxp_signal_delete(&sig);
+
+    sig = amxp_sigmngr_find_signal(local_sigmngr, "test:signal2");
     assert_int_equal(amxp_sigmngr_remove_signal(local_sigmngr, "test:signal2"), 0);
+    amxp_signal_delete(&sig);
+
+    sig = amxp_sigmngr_find_signal(local_sigmngr, "test:signal3");
     assert_int_equal(amxp_sigmngr_remove_signal(local_sigmngr, "test:signal3"), 0);
+    amxp_signal_delete(&sig);
+
     assert_int_not_equal(amxp_sigmngr_remove_signal(local_sigmngr, "test:signal1"), 0);
 
     assert_int_equal(amxp_sigmngr_delete(&local_sigmngr), 0);
@@ -703,4 +727,21 @@ void test_sigmngr_disable(UNUSED void** state) {
 
 void test_sigmngr_trigger_unknown_signal_should_not_segfault(UNUSED void** state) {
     amxp_sigmngr_trigger_signal(NULL, "NotExisiting", NULL);
+}
+
+void test_removing_signal_in_slot(UNUSED void** state) {
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig1 = NULL;
+
+    assert_int_equal(amxp_sigmngr_new(&local_sigmngr), 0);
+    assert_ptr_not_equal(local_sigmngr, NULL);
+    assert_int_equal(amxp_signal_new(local_sigmngr, &sig1, "test:signal1"), 0);
+
+    assert_int_equal(amxp_slot_connect(local_sigmngr, "test:signal1", NULL, test_slot_remove_signal, local_sigmngr), 0);
+    amxp_signal_trigger(sig1, NULL);
+
+    sig1 = amxp_sigmngr_find_signal(local_sigmngr, "test:signal1");
+    assert_null(sig1);
+
+    assert_int_equal(amxp_sigmngr_delete(&local_sigmngr), 0);
 }

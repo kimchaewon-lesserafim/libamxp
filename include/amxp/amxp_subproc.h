@@ -208,6 +208,43 @@ int amxp_subproc_start(amxp_subproc_t* const subproc,
 /**
    @ingroup amxp_subproc
    @brief
+   Start a child process
+
+   Forks and executes a command. Will monitor the child process and handles
+   SIGCHLD.
+
+   The process name and its arguments must be passed as an amxc_array_t, where
+   all items must be char * and the first item (index 0) is the process name.
+
+   When an empty item is encountered in the array (item containing a NULL pointer),
+   it is considered as the end of the process argument list.
+
+   Example:
+   @code{.c}
+       amxc_array_t cmd;
+       amxc_array_init(&cmd, 10);
+       amxc_array_append_data(&cmd, "dropbear");
+       amxc_array_append_data(&cmd, "-p");
+       amxc_array_append_data(&cmd, "10022");
+       amxc_array_append_data(&cmd, "-F");
+       amxc_array_append_data(&cmd, "-E");
+       amxc_array_append_data(&cmd, "-R");
+       amxp_subproc_astart(subproc, &cmd);
+       amxc_array_clean(&cmd, NULL);
+   @endcode
+
+   @param subproc pointer to the subproc
+   @param cmd the child process
+
+   @return
+   0 when child process is launched, any other value when an error occurred
+ */
+int amxp_subproc_astart(amxp_subproc_t* const subproc,
+                        amxc_array_t* cmd);
+
+/**
+   @ingroup amxp_subproc
+   @brief
    Sends a Linux signal to the child process
 
    When the child process is not running this function has no effect.
@@ -239,14 +276,14 @@ int amxp_subproc_kill(const amxp_subproc_t* const subproc, const int sig);
    stopped or when a timeout occurs.
 
    @param subproc ponter to the subproc
-   @param timeout_sec time out in seconds
+   @param timeout_sec time out in milli-seconds
 
    @return
    -1 - an error occurred
    0 child exited
    1 timeout reached, child is still running
  */
-int amxp_subproc_wait(amxp_subproc_t* subproc, int timeout_sec);
+int amxp_subproc_wait(amxp_subproc_t* subproc, int timeout_msec);
 
 /**
    @ingroup amxp_subproc

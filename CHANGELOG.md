@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.6.6 - 2021-02-25(13:18:49 +0000)
+
+### Changes
+
+-  Migrate to new licenses format (baf)
+
+### Fixes
+
+- Removing a signal from within a slot causes a segmentation fault
+
 ## Release 0.6.5 - 2021-02-14(07:46:39 +0000)
 
 ### Changes
