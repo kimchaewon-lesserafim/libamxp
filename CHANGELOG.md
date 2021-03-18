@@ -8,6 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.6.7 - 2021-03-10(10:47:03 +0000)
+
+### Changes
+
+- Step-up version of libamxc for CI
+
+### New
+
+- Process controller - launch and monitor child processes and track children
+- Process info - fetch process information from /proc/<pid>/stat
+
+### Fixes
+
+- Blocks SIGINT for child processes
+
 ## Release 0.6.6 - 2021-02-25(13:18:49 +0000)
 
 ### Changes

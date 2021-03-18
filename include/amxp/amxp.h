@@ -70,9 +70,11 @@ extern "C"
 #include <amxp/amxp_slot.h>
 #include <amxp/amxp_expression.h>
 #include <amxp/amxp_subproc.h>
+#include <amxp/amxp_proc_info.h>
 #include <amxp/amxp_syssig.h>
 #include <amxp/amxp_timer.h>
 #include <amxp/variant_siginfo.h>
+#include <amxp/amxp_proc_ctrl.h>
 
 #ifdef __cplusplus
 }

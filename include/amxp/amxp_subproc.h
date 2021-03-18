@@ -276,7 +276,7 @@ int amxp_subproc_kill(const amxp_subproc_t* const subproc, const int sig);
    stopped or when a timeout occurs.
 
    @param subproc ponter to the subproc
-   @param timeout_sec time out in milli-seconds
+   @param timeout_msec time out in milli-seconds
 
    @return
    -1 - an error occurred

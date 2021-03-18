@@ -98,6 +98,8 @@ static void test_slot2(const char* const sig_name,
 }
 
 void test_slot_connect_regexp(UNUSED void** state) {
+    amxp_signal_t* sig = NULL;
+
     assert_int_equal(amxp_sigmngr_add_signal(NULL, "test:regexp-slot-1"), 0);
     assert_int_equal(amxp_sigmngr_add_signal(NULL, "test:regexp-slot-2"), 0);
     assert_int_equal(amxp_sigmngr_add_signal(NULL, "test:regexp-slot-3"), 0);
@@ -115,9 +117,17 @@ void test_slot_connect_regexp(UNUSED void** state) {
     amxp_sigmngr_trigger_signal(NULL, expected_sig_name, NULL);
     assert_int_equal(slot_trigger_count, 2);
 
+    sig = amxp_sigmngr_find_signal(NULL, "test:regexp-slot-1");
     amxp_sigmngr_remove_signal(NULL, "test:regexp-slot-1");
+    amxp_signal_delete(&sig);
+
+    sig = amxp_sigmngr_find_signal(NULL, "test:regexp-slot-2");
     amxp_sigmngr_remove_signal(NULL, "test:regexp-slot-2");
+    amxp_signal_delete(&sig);
+
+    sig = amxp_sigmngr_find_signal(NULL, "test:regexp-slot-3");
     amxp_sigmngr_remove_signal(NULL, "test:regexp-slot-3");
+    amxp_signal_delete(&sig);
 }
 
 void test_slot_connect_regexp_sigmngr(UNUSED void** state) {

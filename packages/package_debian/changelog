@@ -1,3 +1,12 @@
+libamxp (0.6.7) unstable; urgency=medium
+
+  * Step-up version of libamxc for CI
+  * Process controller - launch and monitor child processes and track children
+  * Process info - fetch process information from /proc/<pid>/stat
+  * Blocks SIGINT for child processes
+
+ -- Peter De Herdt <peter.deherdt@softathome.com>  Wed, 10 Mar 2021 10:47:09 +0000
+
 libamxp (0.6.6) unstable; urgency=medium
 
   * Removing a signal from within a slot causes a segmentation fault
