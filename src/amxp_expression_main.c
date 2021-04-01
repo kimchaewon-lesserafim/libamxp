@@ -228,9 +228,17 @@ static bool amxp_expr_in(amxp_expr_t* expr,
         retval = amxp_expr_in_list(lvalue, rvalue);
         break;
     case AMXC_VAR_ID_CSTRING:
+        retval = amxp_expr_in_string(lvalue, rvalue);
+        break;
     case AMXC_VAR_ID_SSV_STRING:
     case AMXC_VAR_ID_CSV_STRING:
-        retval = amxp_expr_in_string(lvalue, rvalue);
+        amxc_var_cast(rvalue, AMXC_VAR_ID_LIST);
+        retval = amxp_expr_in_list(lvalue, rvalue);
+        break;
+    case AMXC_VAR_ID_BOOL:
+        if(!expr->verify) {
+            expr->status = amxp_expr_status_invalid_value;
+        }
         break;
     default:
         expr->status = amxp_expr_status_invalid_value;

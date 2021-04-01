@@ -195,6 +195,7 @@ void test_can_fetch_fields(UNUSED void** state) {
     amxp_expr_status_t status = 0;
 
     eval_t evals[] = {
+        { true, "'brown' in CSVText"},
         { true, "TextField == \"This is text\"" },
         { true, "MyTable.Text == \"Hello World\"" },
         { true, ".MyTable.Number == 100" },
@@ -214,7 +215,9 @@ void test_can_fetch_fields(UNUSED void** state) {
         { true, "TextField matches \"This.*\""},
         { false, "TextField matches \"Not This.*\""},
         { true, "TextField starts with 'This'"},
-        { false, "TextField starts with 'But Not This'"}
+        { false, "TextField starts with 'But Not This'"},
+        { true, "'fox' in CSVText"},
+        { false, "'red' in CSVText"}
     };
 
     amxc_var_init(&data);
@@ -231,6 +234,7 @@ void test_can_fetch_fields(UNUSED void** state) {
     amxc_var_add(int64_t, subarray, -20000);
     amxc_var_add(bool, subarray, true);
     amxc_var_add(amxc_ts_t, subarray, &now);
+    amxc_var_add_key(csv_string_t, &data, "CSVText", "The,big,brown,fox,jumped");
 
     printf("Test data = ");
     fflush(stdout);
@@ -239,6 +243,7 @@ void test_can_fetch_fields(UNUSED void** state) {
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
         bool result = false;
         printf("Evaluating \"%s\" (expecting %s - ", evals[i].text, evals[i].result ? "true" : "false");
+        fflush(stdout);
         assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
         result = amxp_expr_eval_var(&expression, &data, &status);
         assert_int_equal(status, 0);
@@ -247,6 +252,9 @@ void test_can_fetch_fields(UNUSED void** state) {
         assert_true(result == evals[i].result);
         amxp_expr_clean(&expression);
     }
+
+    subarray = GETP_ARG(&data, "CSVText");
+    assert_int_equal(amxc_var_type_of(subarray), AMXC_VAR_ID_CSV_STRING);
 
     amxc_var_clean(&data);
 }

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.6.8 - 2021-03-24(10:55:03 +0000)
+
+### Fixes
+
+- when right value of in comparator is a csv_string or a ssv_string they must function as an list
+
 ## Release 0.6.7 - 2021-03-10(10:47:03 +0000)
 
 ### Changes

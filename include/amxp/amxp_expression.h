@@ -104,6 +104,10 @@ extern "C"
    - "matches" - matches a regular expression, right value must be a regular expression
    - "starts with" - string starts with a string, right value must be a string (text)
    - "in" - value is in an array of values, right value must be an array
+            When right value is a comma separated string or a space separated string
+            the strings are used as an array of values.
+            When the right value is a string, the check will verify if the value
+            occurst at least once in the string.
 
    Supported logical operators:
    - "not", "!" - not
