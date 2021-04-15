@@ -1,3 +1,9 @@
+libamxp (0.6.9) unstable; urgency=medium
+
+
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 08 Apr 2021 20:09:24 +0000
+
 libamxp (0.6.8) unstable; urgency=medium
 
   * when right value of in comparator is a csv_string or a ssv_string they must function as an list
@@ -16,7 +22,7 @@ libamxp (0.6.7) unstable; urgency=medium
 libamxp (0.6.6) unstable; urgency=medium
 
   * Removing a signal from within a slot causes a segmentation fault
-  * Migrate to new licenses format (baf)
+
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 25 Feb 2021 13:18:56 +0000
 
@@ -35,7 +41,7 @@ libamxp (0.6.4) unstable; urgency=medium
 
 libamxp (0.6.3) unstable; urgency=medium
 
-  * generate make files using build agnostic file (baf)
+
   * Only include objects in static library
 
  -- Peter De Herdt <peter.deherdt@softathome.com>  Mon, 18 Jan 2021 14:28:36 +0000
@@ -223,7 +229,7 @@ libamxp (0.1.13) unstable; urgency=medium
 libamxp (0.1.12) unstable; urgency=medium
 
   * Install libraries into target specific output directory
-  * Copybara file
+
 
  -- sah4009 <peter.deherdt@softathome.com>  Fri, 26 Jun 2020 16:58:10 +0000
 
