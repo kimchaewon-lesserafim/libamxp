@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release 0.6.10 - 2021-04-15(19:51:58 +0000)
+
+### Fixes
+
+- Double free when deleting signal in slot callback function 
+
+### Changes
+
+-  remove fakeroot dependency on host to build WRT image 
+
 ## Release 0.6.9 - 2021-04-08(20:09:23 +0000)
 
 ### Changes

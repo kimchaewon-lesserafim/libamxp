@@ -126,6 +126,7 @@ typedef struct _amxp_signal {
     amxc_llist_t slots;                  /**< Linked list containig callback functions */
     const char* name;                    /**< Unique name of the signal */
     amxp_signal_mngr_t* mngr;            /**< Pointer to the signal manager containin the signal */
+    bool triggered;                      /**< Is set to true while being triggered */
 } amxp_signal_t;
 
 /**

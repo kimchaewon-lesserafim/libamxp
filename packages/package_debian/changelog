@@ -1,3 +1,10 @@
+libamxp (0.6.10) unstable; urgency=medium
+
+  * Double free when deleting signal in slot callback function 
+  *  remove fakeroot dependency on host to build WRT image 
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 15 Apr 2021 19:51:58 +0000
+
 libamxp (0.6.9) unstable; urgency=medium
 
 

@@ -1,6 +1,6 @@
 variables:
   DOC_GEN_CMD: "make doc"
-  BUILD_DEPS: libamxc=1.0.11 flex bison
+  BUILD_DEPS: libamxc=1.0.12 flex bison
   BUILD_TARGET: libamxp
 
 include:

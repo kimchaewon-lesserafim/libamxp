@@ -477,7 +477,11 @@ int amxp_signal_delete(amxp_signal_t** const signal) {
         amxp_signal_disconnect_all(*signal);
     }
 
-    free(*signal);
+    if(!(*signal)->triggered) {
+        free(*signal);
+    } else {
+        (*signal)->mngr = NULL;
+    }
     *signal = NULL;
 
     retval = 0;
@@ -494,6 +498,7 @@ void amxp_signal_trigger(amxp_signal_t* const signal,
     sig_mngr = signal->mngr;
     when_true(!sig_mngr->enabled, exit);
 
+    signal->triggered = true;
     amxc_llist_for_each(it, (&signal->slots)) {
         amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
         amxp_slot_trigger(slot, signal->name, data);
@@ -503,6 +508,7 @@ void amxp_signal_trigger(amxp_signal_t* const signal,
             break;
         }
     }
+    signal->triggered = false;
 
     if(signal->mngr != NULL) {
         amxp_sigmngr_trigger_regexp(sig_mngr, signal->name, data);
