@@ -28,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes
 
-
+- Move copybara to baf
 
 ## Release 0.6.8 - 2021-03-24(10:55:03 +0000)
 
@@ -55,7 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changes
 
-
+-  Migrate to new licenses format (baf)
 
 ### Fixes
 
@@ -78,7 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### New
 
-
+- generate make files using build agnostic file (baf)
 
 ### Fixes
 
@@ -304,7 +304,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### New
 
-
+- Copybara file
 
 ## Release 0.1.11 - 2020-06-16(10:50:51 +0000)
 
