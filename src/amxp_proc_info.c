@@ -75,14 +75,10 @@
 #include <ctype.h>
 
 #include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp.h>
 
-#include <amxp/amxp_proc_info.h>
-#include <amxp/amxp_expression.h>
-
-#include "amxp_priv.h"
-#include "amxp_assert.h"
-
-static amxp_expr_status_t amxp_proci_expr_get_field(AMXP_UNUSED amxp_expr_t* expr,
+static amxp_expr_status_t amxp_proci_expr_get_field(UNUSED amxp_expr_t* expr,
                                                     amxc_var_t* value,
                                                     const char* path,
                                                     void* priv) {

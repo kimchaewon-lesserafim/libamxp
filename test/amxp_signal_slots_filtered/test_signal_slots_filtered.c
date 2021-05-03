@@ -78,8 +78,7 @@
 
 #include "test_signal_slots_filtered.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static int slot_trigger_count = 0;
 static const char* expected_sig_name = NULL;
 

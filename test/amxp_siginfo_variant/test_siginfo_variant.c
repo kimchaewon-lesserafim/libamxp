@@ -79,8 +79,7 @@
 #include "test_siginfo_variant.h"
 
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 void test_var_siginfo_new(UNUSED void** state) {
     amxc_var_t var;
     const amxp_siginfo_t* siginfo = NULL;

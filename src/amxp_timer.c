@@ -65,11 +65,8 @@
 #include <stdlib.h>
 
 #include <amxc/amxc.h>
-
-#include <amxp/amxp_timer.h>
-
-#include "amxp_assert.h"
-#include "amxp_priv.h"
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp.h>
 
 static amxc_llist_t timers;
 static struct timeval current;
@@ -306,10 +303,10 @@ amxp_timer_state_t amxp_timer_get_state(amxp_timer_t* timer) {
     return timer == NULL ? amxp_timer_off : timer->state;
 }
 
-AMXP_CONSTRUCTOR(101) static void amxp_timers_init(void) {
+CONSTRUCTOR_LVL(101) static void amxp_timers_init(void) {
     amxc_llist_init(&timers);
 }
 
-AMXP_DESTRUCTOR(101) static void amxp_timers_cleanup(void) {
+DESTRUCTOR_LVL(101) static void amxp_timers_cleanup(void) {
     amxc_llist_clean(&timers, amxp_timer_free_it);
 }

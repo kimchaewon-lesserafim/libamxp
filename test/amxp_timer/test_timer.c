@@ -76,8 +76,7 @@
 
 #include "test_timer.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static void timer_callback(amxp_timer_t* timer, void* priv) {
     check_expected(timer);
     check_expected(priv);

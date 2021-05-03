@@ -78,8 +78,7 @@
 
 #include "test_signal_slots_sigmngr.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static const char* expected_sig_name = NULL;
 static int count1 = 0;
 static int count2 = 0;

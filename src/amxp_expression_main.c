@@ -71,8 +71,8 @@
 #include <regex.h>
 
 #include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
 
-#include "amxp_assert.h"
 #include "amxp_expr_priv.h"
 #include "amxp_expr.tab.h"
 
@@ -89,13 +89,13 @@ typedef struct _amxp_expr_bfunc {
 static amxc_htable_t value_funcs;
 static amxc_htable_t bool_funcs;
 
-static void amxp_expr_vfunc_hit_free(AMXP_UNUSED const char* key,
+static void amxp_expr_vfunc_hit_free(UNUSED const char* key,
                                      amxc_htable_it_t* it) {
     amxp_expr_vfunc_t* vfn = amxc_htable_it_get_data(it, amxp_expr_vfunc_t, hit);
     free(vfn);
 }
 
-static void amxp_expr_bfunc_hit_free(AMXP_UNUSED const char* key,
+static void amxp_expr_bfunc_hit_free(UNUSED const char* key,
                                      amxc_htable_it_t* it) {
     amxp_expr_bfunc_t* bfn = amxc_htable_it_get_data(it, amxp_expr_bfunc_t, hit);
     free(bfn);
@@ -151,7 +151,7 @@ exit:
 
 static bool amxp_expr_string_compare(amxc_var_t* lvalue,
                                      amxc_var_t* rvalue,
-                                     AMXP_UNUSED amxp_expr_comp_t comperator) {
+                                     UNUSED amxp_expr_comp_t comperator) {
     bool retval = false;
     char* lstr = amxc_var_dyncast(cstring_t, lvalue);
     char* rstr = amxc_var_dyncast(cstring_t, rvalue);
@@ -276,7 +276,7 @@ static bool amxp_expr_comperator(int result, amxp_expr_comp_t type) {
     return retval;
 }
 
-static amxp_expr_status_t _value_first_of(AMXP_UNUSED amxp_expr_t* expr,
+static amxp_expr_status_t _value_first_of(UNUSED amxp_expr_t* expr,
                                           amxc_var_t* args,
                                           amxc_var_t* ret) {
     amxp_expr_status_t status = amxp_expr_status_invalid_value;
@@ -298,7 +298,7 @@ exit:
     return status;
 }
 
-static bool _bool_is_empty(AMXP_UNUSED amxp_expr_t* expr,
+static bool _bool_is_empty(UNUSED amxp_expr_t* expr,
                            amxc_var_t* args) {
     bool retval = false;
     amxc_llist_it_t* it = amxc_llist_get_first(&args->data.vl);
@@ -603,7 +603,7 @@ exit:
     return rv;
 }
 
-amxp_expr_status_t amxp_expr_get_field_var(AMXP_UNUSED amxp_expr_t* expr,
+amxp_expr_status_t amxp_expr_get_field_var(UNUSED amxp_expr_t* expr,
                                            amxc_var_t* value,
                                            const char* path,
                                            void* priv) {
@@ -653,7 +653,7 @@ exit:
     return retval;
 }
 
-AMXP_CONSTRUCTOR(101) static void amxp_expr_functions_init(void) {
+CONSTRUCTOR_LVL(101) static void amxp_expr_functions_init(void) {
     amxc_htable_init(&value_funcs, 5);
     amxc_htable_init(&bool_funcs, 5);
     amxp_expr_add_value_fn("first_existing", _value_first_of);
@@ -661,7 +661,7 @@ AMXP_CONSTRUCTOR(101) static void amxp_expr_functions_init(void) {
     amxp_expr_add_bool_fn("contains", _bool_contains);
 }
 
-AMXP_DESTRUCTOR(101) static void amxp_expr_functions_cleanup(void) {
+DESTRUCTOR_LVL(101) static void amxp_expr_functions_cleanup(void) {
     amxc_htable_clean(&value_funcs, amxp_expr_vfunc_hit_free);
     amxc_htable_clean(&bool_funcs, amxp_expr_bfunc_hit_free);
 }

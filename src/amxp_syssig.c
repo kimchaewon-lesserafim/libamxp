@@ -66,16 +66,9 @@
 #include <unistd.h>
 #include <string.h>
 
-#include <amxc/amxc_variant_type.h>
-#include <amxc/amxc_variant.h>
-#include <amxc/amxc_lqueue.h>
-
-#include <amxp/amxp_signal.h>
-#include <amxp/amxp_syssig.h>
-#include <amxp/variant_siginfo.h>
-
-#include <amxp_priv.h>
-#include <amxp_assert.h>
+#include <amxc/amxc_macros.h>
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
 
 static int sig_fd = -1;
 static sigset_t mask;
@@ -153,12 +146,12 @@ exit:
     return retval;
 }
 
-AMXP_CONSTRUCTOR(200) static void amxp_syssig_init(void) {
+CONSTRUCTOR_LVL(200) static void amxp_syssig_init(void) {
     sigemptyset(&mask);
     sig_fd = signalfd(sig_fd, &mask, SFD_NONBLOCK | SFD_CLOEXEC);
 }
 
-AMXP_DESTRUCTOR(200) static void amxp_syssig_cleanup(void) {
+DESTRUCTOR_LVL(200) static void amxp_syssig_cleanup(void) {
     close(sig_fd);
     sigemptyset(&mask);
 }

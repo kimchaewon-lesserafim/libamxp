@@ -80,8 +80,7 @@ typedef struct _evaluator {
     char text[512];
 } eval_t;
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 void test_can_create_expression(UNUSED void** state) {
     amxp_expr_t expression;
     amxp_expr_t* expr = NULL;

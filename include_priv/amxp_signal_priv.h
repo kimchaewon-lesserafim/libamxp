@@ -69,11 +69,9 @@ extern "C"
 #include <sys/types.h>
 #include <regex.h>
 
-#include <amxc/amxc_htable.h>
-#include <amxc/amxc_lqueue.h>
-#include <amxp/amxp_signal.h>
-#include <amxp/amxp_slot.h>
-#include <amxp_priv.h>
+#include <amxc/amxc_macros.h>
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
 
 typedef struct _amxp_slot {
     amxc_llist_it_t it;
@@ -83,14 +81,14 @@ typedef struct _amxp_slot {
     char* regexp;
 } amxp_slot_t;
 
-void AMXP_PRIVATE amxp_slot_delete(amxp_slot_t** slot);
+void PRIVATE amxp_slot_delete(amxp_slot_t** slot);
 
-void AMXP_PRIVATE amxp_get_sigmngrs(amxc_llist_t** sigmngrs,
-                                    amxc_llist_t** pending_sigmngrs);
+void PRIVATE amxp_get_sigmngrs(amxc_llist_t** sigmngrs,
+                               amxc_llist_t** pending_sigmngrs);
 
 amxp_signal_mngr_t* amxp_get_sigmngr(amxp_signal_mngr_t* sig_mngr);
 
-const amxc_htable_t AMXP_PRIVATE* amxp_get_signals(const amxp_signal_mngr_t* sig_mngr);
+const amxc_htable_t PRIVATE* amxp_get_signals(const amxp_signal_mngr_t* sig_mngr);
 
 #ifdef __cplusplus
 }

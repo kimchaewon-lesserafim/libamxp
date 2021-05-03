@@ -77,8 +77,7 @@
 
 #include "test_subproc.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static bool subproc_is_running = false;
 
 static void slot_test_subproc_stop(UNUSED const char* const sig_name,

@@ -69,9 +69,7 @@
 #include <amxc/amxc_rbuffer.h>
 #include <amxp/amxp_expression.h>
 
-#include <amxp_assert.h>
 #include <amxp_signal_priv.h>
-#include <amxp_priv.h>
 
 static amxp_slot_t* amxp_slot_find(const amxp_signal_t* const sig,
                                    amxp_slot_fn_t fn) {
@@ -299,7 +297,7 @@ static int amxp_slot_disconnect_name(amxp_signal_mngr_t* sig_mngr,
     return retval;
 }
 
-void AMXP_PRIVATE amxp_slot_delete(amxp_slot_t** slot) {
+void amxp_slot_delete(amxp_slot_t** slot) {
     amxc_llist_it_take(&(*slot)->it);
     free((*slot)->expression);
     free((*slot)->regexp);

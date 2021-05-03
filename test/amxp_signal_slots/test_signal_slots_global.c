@@ -80,8 +80,7 @@ static const char* expected_sig_name = NULL;
 static int count1 = 0;
 static int count2 = 0;
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 static void test_slot1(const char* const sig_name,
                        const amxc_var_t* const data,
                        UNUSED void* const priv) {

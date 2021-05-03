@@ -63,17 +63,10 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#include <amxc/amxc_variant.h>
-#include <amxc/amxc_lqueue.h>
-#include <amxc/amxc_rbuffer.h>
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
 
-#include <amxp/amxp_signal.h>
-#include <amxp/amxp_slot.h>
-#include <amxp/amxp_expression.h>
-#include <amxp_assert.h>
-
-#include <amxp_priv.h>
-#include <amxp_signal_priv.h>
+#include "amxp_signal_priv.h"
 
 typedef struct _signal_ctrl {
     int sigpipe[2];
@@ -97,7 +90,7 @@ static void amxp_free_slots(amxc_llist_it_t* it) {
     amxp_slot_delete(&slot);
 }
 
-static void amxp_free_signals(AMXP_UNUSED const char* key,
+static void amxp_free_signals(UNUSED const char* key,
                               amxc_htable_it_t* it) {
     amxp_signal_t* signal = amxc_htable_it_get_data(it, amxp_signal_t, hit);
     amxp_signal_disconnect_all(signal);
@@ -600,7 +593,7 @@ int amxp_signal_fd(void) {
     return amxp_sigctrl.sigpipe[0];
 }
 
-AMXP_CONSTRUCTOR(101) static void amxp_signals_init(void) {
+CONSTRUCTOR_LVL(101) static void amxp_signals_init(void) {
     amxp_signal_create_pipe();
     amxc_llist_init(&amxp_sigctrl.sigmngrs);
     amxc_lqueue_init(&amxp_sigctrl.pending_sigmngrs);
@@ -608,7 +601,7 @@ AMXP_CONSTRUCTOR(101) static void amxp_signals_init(void) {
     amxp_signal_new(&amxp_sigmngr, &amxp_sigctrl.sigall, "*");
 }
 
-AMXP_DESTRUCTOR(101) static void amxp_signals_cleanup(void) {
+DESTRUCTOR_LVL(101) static void amxp_signals_cleanup(void) {
     amxp_sigmngr_clean(&amxp_sigmngr);
     if(amxp_sigctrl.sigpipe[0] != -1) {
         close(amxp_sigctrl.sigpipe[0]);

@@ -81,8 +81,7 @@
 
 #include "test_syssig.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 int sig_pipe[20] = { -1, -1 };
 int count = 0;
 

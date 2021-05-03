@@ -73,17 +73,9 @@
 #include <poll.h>
 #include <time.h>
 
-#include <amxc/amxc_variant_type.h>
-#include <amxc/amxc_variant.h>
-#include <amxc/amxc_lqueue.h>
-
-#include <amxp/amxp_subproc.h>
-#include <amxp/amxp_signal.h>
-#include <amxp/amxp_slot.h>
-#include <amxp/variant_siginfo.h>
-
-#include <amxp_assert.h>
-#include <amxp_priv.h>
+#include <amxc/amxc_macros.h>
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
 
 #define AMXP_SUB_PROC_NR_PIPES  3
 
@@ -182,9 +174,9 @@ static void amxp_subproc_exec_child(amxp_subproc_t* const subproc,
     exit(EXIT_FAILURE);
 }
 
-static void amxp_subproc_sigchild(AMXP_UNUSED const char* const sig_name,
-                                  AMXP_UNUSED const amxc_var_t* const data,
-                                  AMXP_UNUSED void* const priv) {
+static void amxp_subproc_sigchild(UNUSED const char* const sig_name,
+                                  UNUSED const amxc_var_t* const data,
+                                  UNUSED void* const priv) {
     int status = -1;
     pid_t ret = -1;
     amxp_subproc_t* subproc;

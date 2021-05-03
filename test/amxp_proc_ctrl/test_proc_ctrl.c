@@ -76,8 +76,7 @@
 
 static amxc_string_t path;
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 int __wrap_kill(pid_t pid, int sig);
 
 FILE* __wrap_fopen(const char* pathname, const char* mode);

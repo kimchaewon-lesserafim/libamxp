@@ -66,8 +66,8 @@ extern "C"
 {
 #endif
 
+#include <amxc/amxc_macros.h>
 #include <amxp/amxp_expression.h>
-#include "amxp_priv.h"
 
 enum amxp_expr_tokens_t {
     token_eof
@@ -90,32 +90,32 @@ typedef enum _amxp_expr_comp {
     amxp_expr_comp_in
 } amxp_expr_comp_t;
 
-void AMXP_PRIVATE amxp_expr_create_lex(amxp_expr_t* expr);
-void AMXP_PRIVATE amxp_expr_destroy_lex(amxp_expr_t* expr);
+void PRIVATE amxp_expr_create_lex(amxp_expr_t* expr);
+void PRIVATE amxp_expr_destroy_lex(amxp_expr_t* expr);
 
-void AMXP_PRIVATE amxp_expr_msg(amxp_expr_t* expr, const char* format, ...) \
+void PRIVATE amxp_expr_msg(amxp_expr_t* expr, const char* format, ...) \
     __attribute__ ((format(printf, 2, 3)));
 
-int AMXP_PRIVATE amxp_expr_printf(const char* format, ...) \
+int PRIVATE amxp_expr_printf(const char* format, ...) \
     __attribute__ ((format(printf, 1, 2)));
 
-bool AMXP_PRIVATE amxp_expr_compare(amxp_expr_t* expr,
-                                    amxc_var_t* lvalue,
-                                    amxc_var_t* rvalue,
-                                    amxp_expr_comp_t comperator);
+bool PRIVATE amxp_expr_compare(amxp_expr_t* expr,
+                               amxc_var_t* lvalue,
+                               amxc_var_t* rvalue,
+                               amxp_expr_comp_t comperator);
 
-amxp_expr_status_t AMXP_PRIVATE amxp_expr_call_value_func(amxp_expr_t* expr,
-                                                          const char* func,
-                                                          amxc_var_t* args,
-                                                          amxc_var_t* ret);
+amxp_expr_status_t PRIVATE amxp_expr_call_value_func(amxp_expr_t* expr,
+                                                     const char* func,
+                                                     amxc_var_t* args,
+                                                     amxc_var_t* ret);
 
-bool AMXP_PRIVATE amxp_expr_call_bool_func(amxp_expr_t* expr,
-                                           const char* func,
-                                           amxc_var_t* args);
+bool PRIVATE amxp_expr_call_bool_func(amxp_expr_t* expr,
+                                      const char* func,
+                                      amxc_var_t* args);
 
-amxp_expr_status_t AMXP_PRIVATE amxp_expr_get_field(amxp_expr_t* expr,
-                                                    amxc_var_t* var,
-                                                    const char* path);
+amxp_expr_status_t PRIVATE amxp_expr_get_field(amxp_expr_t* expr,
+                                               amxc_var_t* var,
+                                               const char* path);
 
 #ifdef __cplusplus
 }

@@ -73,8 +73,7 @@
 
 #include "test_proc_info.h"
 
-#define UNUSED __attribute__((unused))
-
+#include <amxc/amxc_macros.h>
 DIR* __real_opendir(const char* name);
 DIR* __wrap_opendir(const char* name);
 

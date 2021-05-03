@@ -72,10 +72,8 @@
 #include <errno.h>
 
 #include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
 #include <amxp/amxp.h>
-
-#include "amxp_priv.h"
-#include "amxp_assert.h"
 
 #define PROC_CHILDREN "/proc/%d/task/%d/children"
 
@@ -84,7 +82,7 @@ static void amxp_proc_ctrl_free_char(amxc_array_it_t* it) {
     free(txt);
 }
 
-static void amxp_proc_ctrl_timer_callback(AMXP_UNUSED amxp_timer_t* const timer,
+static void amxp_proc_ctrl_timer_callback(UNUSED amxp_timer_t* const timer,
                                           void* data) {
     amxp_proc_ctrl_t* proc = (amxp_proc_ctrl_t*) data;
     amxc_var_t pid;
@@ -96,8 +94,8 @@ static void amxp_proc_ctrl_timer_callback(AMXP_UNUSED amxp_timer_t* const timer,
     amxc_var_clean(&pid);
 }
 
-static void amxp_proc_ctrl_stopped(AMXP_UNUSED const char* const event_name,
-                                   AMXP_UNUSED const amxc_var_t* const event_data,
+static void amxp_proc_ctrl_stopped(UNUSED const char* const event_name,
+                                   UNUSED const amxc_var_t* const event_data,
                                    void* const priv) {
     amxp_proc_ctrl_t* proc = (amxp_proc_ctrl_t*) priv;
     amxc_var_t pid;

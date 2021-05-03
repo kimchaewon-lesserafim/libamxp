@@ -61,11 +61,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <amxc/amxc_variant_type.h>
+#include <amxc/amxc_macros.h>
+#include <amxc/amxc.h>
 #include <amxp/variant_siginfo.h>
-
-#include <amxp_assert.h>
-#include <amxp_priv.h>
 
 static int variant_siginfo_init(amxc_var_t* const var) {
     int retval = -1;
@@ -122,11 +120,11 @@ static amxc_var_type_t variant_siginfo = {
     .name = AMXC_VAR_NAME_SIGINFO
 };
 
-AMXP_CONSTRUCTOR(200) static void variant_siginfo_register(void) {
+CONSTRUCTOR_LVL(200) static void variant_siginfo_register(void) {
     amxc_var_register_type(&variant_siginfo);
 }
 
-AMXP_DESTRUCTOR(200) static void variant_siginfo_unregister(void) {
+DESTRUCTOR_LVL(200) static void variant_siginfo_unregister(void) {
     amxc_var_unregister_type(&variant_siginfo);
 }
 
