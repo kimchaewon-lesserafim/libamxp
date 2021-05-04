@@ -1,3 +1,10 @@
+libamxp (0.6.12) unstable; urgency=medium
+
+  * Use common macros from libamxc
+  * Enable auto opensourcing
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 04 May 2021 07:17:25 +0000
+
 libamxp (0.6.11) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
