@@ -590,39 +590,6 @@ bool amxp_expr_eval(amxp_expr_t* expr, amxp_expr_status_t* status) {
     return amxp_expr_evaluate(expr, NULL, NULL, status);
 }
 
-bool amxp_expr_eval_var(amxp_expr_t* expr,
-                        const amxc_var_t* const data,
-                        amxp_expr_status_t* status) {
-    bool rv = false;
-    when_null(data, exit);
-    when_true(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE, exit);
-
-    rv = amxp_expr_evaluate(expr, amxp_expr_get_field_var, (void*) data, status);
-
-exit:
-    return rv;
-}
-
-amxp_expr_status_t amxp_expr_get_field_var(UNUSED amxp_expr_t* expr,
-                                           amxc_var_t* value,
-                                           const char* path,
-                                           void* priv) {
-    amxp_expr_status_t status = amxp_expr_status_unknown_error;
-    amxc_var_t* data = (amxc_var_t*) priv;
-    amxc_var_t* field = NULL;
-
-    if(path && (path[0] == '.')) {
-        field = amxc_var_get_path(data, path + 1, AMXC_VAR_FLAG_DEFAULT);
-    } else {
-        field = amxc_var_get_path(data, path, AMXC_VAR_FLAG_DEFAULT);
-    }
-    if(amxc_var_copy(value, field) == 0) {
-        status = amxp_expr_status_ok;
-    }
-
-    return status;
-}
-
 int amxp_expr_add_value_fn(const char* fn_name,
                            amxp_expr_value_func_t fn) {
     int retval = -1;
