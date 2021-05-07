@@ -407,6 +407,129 @@ amxc_var_t* amxp_expr_find_var(const amxc_var_t* const var,
 /**
    @ingroup amxp_expression
    @brief
+   Search matching variant paths in a composite variant
+
+   Using expressions or a wildcard '*' at the position of a list variant or a
+   table variant the mathcing variants are filtered out. The expressions must be
+   put between square brackets.
+
+   All matching variant paths are added to the linked list. The value of each
+   matching variant can be fetched using the GET macros provided in libamxc
+
+   Example:
+
+   Data set in json notation
+   @code{.json}
+   {
+      "00:01:02:03:44:f0": [
+      ],
+      "94:83:c4:06:da:66": [
+          {
+              "Extender": true,
+              "MACAddress": "00:01:02:03:44:f0"
+          },
+          {
+              "Extender": false,
+              "MACAddress" : "00:00:55:3b:05",
+          }
+      ]
+   }
+   @endcode
+
+   Search path: "94:83:c4:06:da:66.[MACAddress == '00:01:02:03:44:f0'].Extender"
+   Result: ["'94:83:c4:06:da:66'.0.'Extender'"]
+
+   Search path: "94:83:c4:06:da:66.*.Extender"
+   Result: ["'94:83:c4:06:da:66'.0.'Extender'", "'94:83:c4:06:da:66'.1.'Extender'"]
+
+   @param var the composite variant
+   @param paths a linked list that will be filled with all paths to the variants
+                that match
+   @param path the variant path, it may contain wildcards or expressions
+
+   @return
+   0 when successfull, any other value indicates an error.
+ */
+int amxp_expr_find_var_paths(const amxc_var_t* const var,
+                             amxc_llist_t* paths,
+                             const char* path);
+
+/**
+   @ingroup amxp_expression
+   @brief
+   Search matching variant paths in a composite variant
+
+   Using expressions or a wildcard '*' at the position of a list variant or a
+   table variant the mathcing variants are filtered out. The expressions must be
+   put between square brackets.
+
+   All matching variant paths are added to the hash table. The keys in the table
+   are the matching variant paths, the values are copies of the mathcing variants.
+
+   Example:
+
+   Data set in json notation
+   @code{.json}
+   {
+      "00:01:02:03:44:f0": [
+      ],
+      "94:83:c4:06:da:66": [
+          {
+              "Extender": true,
+              "MACAddress": "00:01:02:03:44:f0"
+          },
+          {
+              "Extender": false,
+              "MACAddress" : "00:00:55:3b:05",
+          }
+      ]
+   }
+   @endcode
+
+   Search path: "94:83:c4:06:da:66.[MACAddress == '00:01:02:03:44:f0'].Extender"
+   Result: {"'94:83:c4:06:da:66'.0.'Extender'" = true}
+
+   Search path: "94:83:c4:06:da:66.*.Extender"
+   Result: {"'94:83:c4:06:da:66'.0.'Extender'" = true, "'94:83:c4:06:da:66'.1.'Extender'" = false }
+
+   @param var the composite variant
+   @param paths a htable that will be filled with all paths and values of the variants
+                that match the given path
+   @param path the variant path, it may contain wildcards or expressions
+
+   @return
+   0 when successfull, any other value indicates an error.
+ */
+int amxp_expr_find_var_values(const amxc_var_t* const var,
+                              amxc_htable_t* values,
+                              const char* path);
+
+/**
+   @ingroup amxp_expression
+   @brief
+   Search a matching variant and returns a pointer to that variant
+
+   Using expressions or a wildcard '*' at the position of a list variant or a
+   table variant the mathcing variants are filtered out. The expressions must be
+   put between square brackets.
+
+   When multiple variants are matching the path, a NULL pointer is returned.
+
+   When multiple variants paths can match you can use @ref amxp_expr_find_var_values
+   or @ref amxp_expr_find_var_paths instead.
+
+   @param var the composite variant
+   @param path the variant path, it may contain wildcards or expressions
+
+   @return
+   NULL when zero or more then one variants are matching, or a pointer to a
+   variant is there is exactly one matching.
+ */
+amxc_var_t* amxp_expr_find_var(const amxc_var_t* const var,
+                               const char* path);
+/**
+   @ingroup amxp_expression
+   @brief
    Variant field fetcher implementation
 
    Used by @ref amxp_expr_eval_var.
