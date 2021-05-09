@@ -394,16 +394,6 @@ bool amxp_expr_eval_var(amxp_expr_t* expr,
                         const amxc_var_t* const data,
                         amxp_expr_status_t* status);
 
-int amxp_expr_find_var_paths(const amxc_var_t* const var,
-                             amxc_llist_t* paths,
-                             const char* path);
-
-int amxp_expr_find_var_values(const amxc_var_t* const var,
-                              amxc_htable_t* values,
-                              const char* path);
-
-amxc_var_t* amxp_expr_find_var(const amxc_var_t* const var,
-                               const char* path);
 /**
    @ingroup amxp_expression
    @brief
