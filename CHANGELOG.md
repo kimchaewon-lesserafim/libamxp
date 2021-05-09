@@ -8,12 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
-## Release v0.7.0 - 2021-05-09(19:46:58 +0000)
-
-### New
-
-- Make it possible to use expressions in variant paths
-
 ## Release v0.6.12 - 2021-05-04(07:17:25 +0000)
 
 ### Changes
