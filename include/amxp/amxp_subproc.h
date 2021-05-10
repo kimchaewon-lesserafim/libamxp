@@ -130,7 +130,7 @@ int amxp_subproc_new(amxp_subproc_t** subproc);
    This function doesn't stop the child process. To stop a child process use
    @ref amxp_subproc_kill
 
-   @param subproc ponter to the subproc pointer. Will be set to NULL
+   @param subproc pointer to the subproc pointer. Will be set to NULL
 
    @return
    0 when successful, otherwise an error code
@@ -143,9 +143,9 @@ int amxp_subproc_delete(amxp_subproc_t** subproc);
    Opens standard file descriptor to the child process.
 
    It is possible to read the child stdout or stderr to monitor it's output or
-   to write to the childs' stdin file descriptor.
+   to write to the child stdin file descriptor.
 
-   @param subproc ponter to the subproc
+   @param subproc pointer to the subproc
    @param requested must be one of STDIN_FILENO, STDOUT_FILENO or STDERR_FILENO
 
    @return
@@ -170,7 +170,7 @@ int amxp_subproc_open_fd(amxp_subproc_t* subproc, int requested);
        amxp_subproc_vstart(subproc, (char **) cmd);
    @endcode
 
-   @param subproc ponter to the subproc
+   @param subproc pointer to the subproc
    @param argv the child process and its arguments
 
    @return
@@ -195,7 +195,7 @@ int amxp_subproc_vstart(amxp_subproc_t* const subproc,
        amxp_subproc_start(subproc, (char*)"dropbear", "-p", "10022", "-F", "-E", "-R", NULL);
    @endcode
 
-   @param subproc ponter to the subproc
+   @param subproc pointer to the subproc
    @param cmd the child process
 
    @return
@@ -259,7 +259,7 @@ int amxp_subproc_astart(amxp_subproc_t* const subproc,
        amxp_subproc_wait(subproc, 2);
    @endcode
 
-   @param subproc ponter to the subproc
+   @param subproc pointer to the subproc
    @param sig the signal id
 
    @return
@@ -275,7 +275,7 @@ int amxp_subproc_kill(const amxp_subproc_t* const subproc, const int sig);
    This function is blocking and will return either when the child process has
    stopped or when a timeout occurs.
 
-   @param subproc ponter to the subproc
+   @param subproc pointer to the subproc
    @param timeout_msec time out in milli-seconds
 
    @return
@@ -298,7 +298,7 @@ int amxp_subproc_wait(amxp_subproc_t* subproc, int timeout_msec);
    This function first launches the child process by calling @ref amxp_subproc_vstart
    and then waits until it exits using @ref amxp_subproc_wait.
 
-   @param subproc ponter to the subproc
+   @param subproc pointer to the subproc
    @param timeout_msec time out in milli seconds
    @param cmd the command used to launch the child process
 
@@ -322,7 +322,7 @@ int amxp_subproc_vstart_wait(amxp_subproc_t* subproc, int timeout_msec, char** c
    This function calls @ref amxp_subproc_vstart_wait to launch the child
    process and to wait until the child exits.
 
-   @param subproc ponter to the subproc
+   @param subproc pointer to the subproc
    @param timeout_msec time out in milli seconds
    @param cmd the command used to launch the child process
 
@@ -379,7 +379,7 @@ pid_t amxp_subproc_get_pid(const amxp_subproc_t* const subproc);
    @see @ref amxp_signal_slots for more information about the Ambiorix
    signal/slot mechanism (observer)
 
-   @param subproc ponter to the @ref amxp_subproc_t structure
+   @param subproc pointer to the @ref amxp_subproc_t structure
 
    @return
    Pointer to the signal manager (@ref amxp_signal_mngr_t)
@@ -393,7 +393,7 @@ amxp_signal_mngr_t* amxp_subproc_get_sigmngr(const amxp_subproc_t* const subproc
 
    Returns true when the child process is running
 
-   @param subproc ponter to the @ref amxp_subproc_t structure
+   @param subproc pointer to the @ref amxp_subproc_t structure
 
    @return
    true when running, false otherwise
@@ -408,7 +408,7 @@ bool amxp_subproc_is_running(const amxp_subproc_t* const subproc);
    Evaluates to a non-zero value if status was returned for a child process that
    terminated normally.
 
-   @param subproc ponter to the @ref amxp_subproc_t structure
+   @param subproc pointer to the @ref amxp_subproc_t structure
 
    @return
    non-zero value if status was returned for a child process that terminated normally.
@@ -423,7 +423,7 @@ int amxp_subproc_ifexited(amxp_subproc_t* subproc);
    Evaluates to a non-zero value if status was returned for a child process that
    terminated due to the receipt of a signal that was not caught (see <signal.h>).
 
-   @param subproc ponter to the @ref amxp_subproc_t structure
+   @param subproc pointer to the @ref amxp_subproc_t structure
 
    @return
    non-zero value if status was returned for a child process that terminated
@@ -440,7 +440,7 @@ int amxp_subproc_ifsignaled(amxp_subproc_t* subproc);
    the low-order 8 bits of the status argument that the child process passed to
     _exit() or exit(), or the value the child process returned from main().
 
-   @param subproc ponter to the @ref amxp_subproc_t structure
+   @param subproc pointer to the @ref amxp_subproc_t structure
 
    @return
    Child process exit code
@@ -455,7 +455,7 @@ int amxp_subproc_get_exitstatus(amxp_subproc_t* subproc);
    If the value of WIFSIGNALED(stat_val) is non-zero, this function evaluates to
    the number of the signal that caused the termination of the child process.
 
-   @param subproc ponter to the @ref amxp_subproc_t structure
+   @param subproc pointer to the @ref amxp_subproc_t structure
 
    @return
    Signal id that caused the child process to stop
