@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.1 - 2021-05-21(10:57:14 +0000)
+
+### Fixes
+
+- Fix typos in amxp_subproc.h
+
 ## Release v0.7.0 - 2021-05-09(20:00:56 +0000)
 
 ### New

@@ -1,3 +1,9 @@
+libamxp (0.7.1) unstable; urgency=medium
+
+  * Fix typos in amxp_subproc.h
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 21 May 2021 10:57:14 +0000
+
 libamxp (0.7.0) unstable; urgency=medium
 
   * Make it possible to use expressions in variant paths
