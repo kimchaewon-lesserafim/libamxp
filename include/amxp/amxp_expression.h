@@ -103,6 +103,10 @@ extern "C"
    - ">=" - is bigger then or equal to
    - "matches" - matches a regular expression, right value must be a regular expression
    - "starts with" - string starts with a string, right value must be a string (text)
+                     or a list of strings.
+                     When the right value is a list of strings and the left value
+                     starts with any of the strings in the list it is considered a
+                     match.
    - "in" - value is in an array of values, right value must be an array
             When right value is a comma separated string or a space separated string
             the strings are used as an array of values.

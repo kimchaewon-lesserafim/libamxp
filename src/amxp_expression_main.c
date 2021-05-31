@@ -149,16 +149,32 @@ exit:
     return retval;
 }
 
-static bool amxp_expr_string_compare(amxc_var_t* lvalue,
-                                     amxc_var_t* rvalue,
-                                     UNUSED amxp_expr_comp_t comperator) {
+static bool amxp_expr_string_starts_with(amxc_var_t* lvalue,
+                                         amxc_var_t* rvalue,
+                                         UNUSED amxp_expr_comp_t comperator) {
     bool retval = false;
     char* lstr = amxc_var_dyncast(cstring_t, lvalue);
-    char* rstr = amxc_var_dyncast(cstring_t, rvalue);
-    int length = strlen(rstr);
-    retval = strncmp(lstr, rstr, length) == 0;
+    char* rstr = NULL;
+
+    if(amxc_var_type_of(rvalue) == AMXC_VAR_ID_LIST) {
+        amxc_var_for_each(var, rvalue) {
+            int length = 0;
+            rstr = amxc_var_dyncast(cstring_t, var);
+            length = strlen(rstr);
+            retval = strncmp(lstr, rstr, length) == 0;
+            free(rstr);
+            if(retval) {
+                break;
+            }
+        }
+    } else {
+        int length = 0;
+        rstr = amxc_var_dyncast(cstring_t, rvalue);
+        length = strlen(rstr);
+        retval = strncmp(lstr, rstr, length) == 0;
+        free(rstr);
+    }
     free(lstr);
-    free(rstr);
     return retval;
 }
 
@@ -382,7 +398,7 @@ bool amxp_expr_compare(amxp_expr_t* expr,
         retval = amxp_expr_match_regexp(expr, lvalue, rvalue);
         break;
     case amxp_expr_comp_starts_with:
-        retval = amxp_expr_string_compare(lvalue, rvalue, comperator);
+        retval = amxp_expr_string_starts_with(lvalue, rvalue, comperator);
         break;
     case amxp_expr_comp_in:
         retval = amxp_expr_in(expr, lvalue, rvalue);
