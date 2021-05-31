@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.2 - 2021-05-31(08:22:45 +0000)
+
+### Changes
+
+- Extend starts with compare operator for expressions
+
 ## Release v0.7.1 - 2021-05-21(10:57:14 +0000)
 
 ### Fixes
