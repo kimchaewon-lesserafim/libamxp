@@ -386,7 +386,7 @@ bool amxp_expr_compare(amxp_expr_t* expr,
     int result = 0;
     bool retval = false;
 
-    if(comperator != amxp_expr_comp_in) {
+    if((comperator != amxp_expr_comp_in) && (comperator != amxp_expr_comp_starts_with)) {
         if(!amxp_expr_are_simple_types(lvalue, rvalue)) {
             expr->status = amxp_expr_status_invalid_value;
             goto exit;
