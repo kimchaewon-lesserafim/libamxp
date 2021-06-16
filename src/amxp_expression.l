@@ -205,10 +205,10 @@ starts[ \t]{1,}with       { yylval->comp = amxp_expr_comp_starts_with;
 in                        { yylval->comp = amxp_expr_comp_in;
                             return COMPERATOR;
                           }
-true                      { yylval->boolean = true;
+(?i:true)                 { yylval->boolean = true;
                             return BOOL;
                           }
-false                     { yylval->boolean = false;
+(?i:false)                { yylval->boolean = false;
                             return BOOL;
                           }
 

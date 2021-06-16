@@ -105,9 +105,15 @@ void test_can_evaluate_expression(UNUSED void** state) {
     eval_t evals[] = {
         { true, "true" },
         { false, "false"},
+        { true, "True"},
+        { false, "False"},
+        { true, "TrUe"},
+        { false, "FaLsE"},
         { false, "true && false" },
         { true, "true || false" },
-        { true, "" }
+        { true, "" },
+        { true, "True || False" },
+        { false, "True && False" }
     };
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {

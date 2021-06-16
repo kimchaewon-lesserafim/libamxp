@@ -94,6 +94,9 @@ extern "C"
    - a constant value - string, number, array, boolean, ...
    - a function - must be a function that returns a value
 
+   Boolean values are case insensitive. There will be a match for true, True or even TrUe.
+   The same comment applies to false.
+
    The supported COMPARE OPERATORS are:
    - "==" - is equal to
    - "!=" - is not equal to
