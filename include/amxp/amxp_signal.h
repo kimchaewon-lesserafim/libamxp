@@ -114,6 +114,8 @@ typedef struct _amxp_signal_mngr {
     amxc_llist_t regexp_slots;        /**< Slots connected to the signal manager using a regular expression */
     amxc_llist_it_t it;               /**< Linked list iterator, used to add the signal manager to the list of signal managers */
     bool enabled;                     /**< When set to false no signals are handled, signal manager is disabled */
+    bool deleted;                     /**< Signal manager is deleted while handling signals */
+    bool triggered;                   /**< Signal manager is currently handling signals */
 } amxp_signal_mngr_t;
 
 /**
@@ -272,7 +274,7 @@ amxp_signal_t* amxp_sigmngr_find_signal(const amxp_signal_mngr_t* const sig_mngr
    @param name the name of the signal
    @param data the data that is passed to all the slots.
  */
-void amxp_sigmngr_trigger_signal(const amxp_signal_mngr_t* const sig_mngr,
+void amxp_sigmngr_trigger_signal(amxp_signal_mngr_t* const sig_mngr,
                                  const char* name,
                                  const amxc_var_t* const data);
 

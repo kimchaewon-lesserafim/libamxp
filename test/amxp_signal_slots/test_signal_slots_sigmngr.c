@@ -83,6 +83,21 @@ static const char* expected_sig_name = NULL;
 static int count1 = 0;
 static int count2 = 0;
 
+amxp_signal_mngr_t* my_sigmngr = NULL;
+
+static void test_slot_delete_sigmngr(UNUSED const char* const sig_name,
+                                     UNUSED const amxc_var_t* const data,
+                                     UNUSED void* const priv) {
+    amxp_sigmngr_delete(&my_sigmngr);
+}
+
+static void test_slot_check_deleted_sigmngr(UNUSED const char* const sig_name,
+                                            UNUSED const amxc_var_t* const data,
+                                            UNUSED void* const priv) {
+    amxp_sigmngr_delete(&my_sigmngr);
+}
+
+
 static void test_slot1(const char* const sig_name,
                        const amxc_var_t* const data,
                        UNUSED void* const priv) {
@@ -743,4 +758,18 @@ void test_removing_signal_in_slot(UNUSED void** state) {
     assert_null(sig1);
 
     assert_int_equal(amxp_sigmngr_delete(&local_sigmngr), 0);
+}
+
+void test_delete_sigmngr_in_slot(UNUSED void** state) {
+    amxp_signal_t* sig1 = NULL;
+
+    assert_int_equal(amxp_sigmngr_new(&my_sigmngr), 0);
+    assert_ptr_not_equal(my_sigmngr, NULL);
+    assert_int_equal(amxp_signal_new(my_sigmngr, &sig1, "test:signal1"), 0);
+
+    assert_int_equal(amxp_slot_connect(my_sigmngr, "test:signal1", NULL, test_slot_delete_sigmngr, NULL), 0);
+    assert_int_equal(amxp_slot_connect(my_sigmngr, "test:signal1", NULL, test_slot_check_deleted_sigmngr, NULL), 0);
+    amxp_signal_trigger(sig1, NULL);
+
+    assert_null(my_sigmngr);
 }
