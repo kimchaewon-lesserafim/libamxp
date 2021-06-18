@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.0 - 2021-06-18(16:06:10 +0000)
+
+### New
+
+- When using an amxc_set_t it must be possible to evaluate a flag expression with it
+
+### Fixes
+
+- Issue: 21 Deleting signal manager from callback function causes segmentation fault
+
+### Changes
+
+- Expressions with True or False should give matches
+
 ## Release v0.7.4 - 2021-06-08(08:15:41 +0000)
 
 ### Fixes

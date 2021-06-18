@@ -1,3 +1,11 @@
+libamxp (0.8.0) unstable; urgency=medium
+
+  * When using an amxc_set_t it must be possible to evaluate a flag expression with it
+  * Issue: 21 Deleting signal manager from callback function causes segmentation fault
+  * Expressions with True or False should give matches
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 18 Jun 2021 16:06:10 +0000
+
 libamxp (0.7.4) unstable; urgency=medium
 
   * [tr181 plugins][makefile] Dangerous clean target for all tr181 components
