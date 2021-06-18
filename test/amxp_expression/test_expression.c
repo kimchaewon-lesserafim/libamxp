@@ -274,7 +274,7 @@ void test_invalid_field_names(UNUSED void** state) {
 
     eval_t evals[] = {
         { false, "MyArray.NotExisting == \"Item1\""},
-        { false, "MyTable.0"},
+        { false, "MyTable.99"},
         { false, "Rubbish data and invalid data"},
         { false, "\"TEXT\" matches Not.Existing.Field.0"},
     };
@@ -686,4 +686,23 @@ void test_contains_invalid_usage(UNUSED void** state) {
     amxp_expr_clean(&expression);
 
     amxc_var_clean(&data);
+}
+
+void test_flag_expressions(UNUSED void** state) {
+    amxp_expr_t expression;
+    amxp_expr_status_t status = 0;
+    amxc_set_t set;
+
+    amxc_set_init(&set, false);
+    amxc_set_parse(&set, "bridge ipv6 global lan interface");
+
+    assert_int_equal(amxp_expr_init(&expression, "ipv4 || (ipv6 && global)"), 0);
+    assert_true(amxp_expr_eval_set(&expression, &set, &status));
+
+    amxc_set_remove_flag(&set, "ipv6");
+
+    assert_false(amxp_expr_eval_set(&expression, &set, &status));
+
+    amxc_set_clean(&set);
+    amxp_expr_clean(&expression);
 }

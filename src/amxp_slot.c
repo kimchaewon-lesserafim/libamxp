@@ -65,8 +65,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <amxc/amxc_variant.h>
-#include <amxc/amxc_rbuffer.h>
+#include <amxc/amxc.h>
 #include <amxp/amxp_expression.h>
 
 #include <amxp_signal_priv.h>

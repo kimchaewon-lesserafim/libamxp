@@ -79,5 +79,6 @@ void test_contains(void** state);
 void test_contains_no_get_field(void** state);
 void test_contains_no_data(void** state);
 void test_contains_invalid_usage(void** state);
+void test_flag_expressions(void** state);
 
 #endif // __TEST_EXPRESSION_H__

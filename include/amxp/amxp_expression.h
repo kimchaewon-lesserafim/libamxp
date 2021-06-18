@@ -383,7 +383,7 @@ bool amxp_expr_eval(amxp_expr_t* expr, amxp_expr_status_t* status);
 /**
    @ingroup amxp_expression
    @brief
-   Evaluates an expression
+   Evaluates an expression against a composite variant
 
    Calls @ref amxp_expr_evaluate with a field fetcher callback function (see
    @ref amxp_expr_get_field_var)
@@ -541,6 +541,49 @@ amxc_var_t* amxp_expr_find_var(const amxc_var_t* const var,
    The status code
  */
 amxp_expr_status_t amxp_expr_get_field_var(amxp_expr_t* expr,
+                                           amxc_var_t* value,
+                                           const char* path,
+                                           void* priv);
+
+/**
+   @ingroup amxp_expression
+   @brief
+   Evaluates an expression against a set
+
+   Calls @ref amxp_expr_evaluate with a field fetcher callback function (see
+   @ref amxp_expr_get_field_set)
+   The values of the fields in the expression are flags that are or are not in the
+   given set.
+
+   @param expr a pointer to the expression structure
+   @param data a set
+   @param status will contain the status code,
+
+   @return
+   - true when the expression evaluates to true
+   - false when the expression evaluates to false
+ */
+bool amxp_expr_eval_set(amxp_expr_t* expr,
+                        const amxc_set_t* const data,
+                        amxp_expr_status_t* status);
+
+/**
+   @ingroup amxp_expression
+   @brief
+   Flag field fetcher implementation for sets
+
+   Used by @ref amxp_expr_eval_set.
+   This function should not be called directly.
+
+   @param expr a pointer to the expression structure
+   @param value the value of the field, filled by this function
+   @param path the flag name
+   @param priv the private data as provided to @ref amxp_expr_evaluate
+
+   @return
+   The status code
+ */
+amxp_expr_status_t amxp_expr_get_field_set(amxp_expr_t* expr,
                                            amxc_var_t* value,
                                            const char* path,
                                            void* priv);
