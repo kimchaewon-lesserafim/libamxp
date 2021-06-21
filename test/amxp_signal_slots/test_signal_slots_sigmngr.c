@@ -60,6 +60,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <setjmp.h>
@@ -143,6 +144,25 @@ static void test_slot_remove_signal(const char* const sig_name,
 
     assert_non_null(sig1);
     amxp_sigmngr_remove_signal(local_sigmngr, sig_name);
+}
+
+static void test_deferred_func(UNUSED const amxc_var_t* const data,
+                               void* const priv) {
+    check_expected(priv);
+}
+
+static void test_deferred_func_remove_sigmngr(UNUSED const amxc_var_t* const data,
+                                              void* const priv) {
+    check_expected(priv);
+    amxp_sigmngr_delete(&my_sigmngr);
+}
+
+static void handle_events(void) {
+    printf("Handling events ");
+    while(amxp_signal_read() == 0) {
+        printf(".");
+    }
+    printf("\n");
 }
 
 void test_sigmngr_new_delete(UNUSED void** state) {
@@ -771,5 +791,35 @@ void test_delete_sigmngr_in_slot(UNUSED void** state) {
     assert_int_equal(amxp_slot_connect(my_sigmngr, "test:signal1", NULL, test_slot_check_deleted_sigmngr, NULL), 0);
     amxp_signal_trigger(sig1, NULL);
 
+    assert_null(my_sigmngr);
+}
+
+void test_deferred_call(UNUSED void** state) {
+    char* data = calloc(1, 10);
+    strcpy(data, "abcdefg");
+
+    assert_int_equal(amxp_sigmngr_new(&my_sigmngr), 0);
+    assert_ptr_not_equal(my_sigmngr, NULL);
+
+    expect_memory(test_deferred_func, priv, data, 10);
+    assert_int_equal(amxp_sigmngr_deferred_call(my_sigmngr, test_deferred_func, NULL, (void*) data), 0);
+    handle_events();
+
+    free(data);
+    assert_int_equal(amxp_sigmngr_delete(&my_sigmngr), 0);
+}
+
+void test_deferred_call_delete_sigmngr(UNUSED void** state) {
+    char* data = calloc(1, 10);
+    strcpy(data, "abcdefg");
+
+    assert_int_equal(amxp_sigmngr_new(&my_sigmngr), 0);
+    assert_ptr_not_equal(my_sigmngr, NULL);
+
+    expect_memory(test_deferred_func_remove_sigmngr, priv, data, 10);
+    assert_int_equal(amxp_sigmngr_deferred_call(my_sigmngr, test_deferred_func_remove_sigmngr, NULL, (void*) data), 0);
+    handle_events();
+
+    free(data);
     assert_null(my_sigmngr);
 }

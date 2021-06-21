@@ -132,6 +132,18 @@ typedef struct _amxp_signal {
 } amxp_signal_t;
 
 /**
+   @ingroup amxp_slots
+   @brief
+   Deferred callback function signature
+
+   Deferred functions are called from the eventloop
+
+   @param data some data
+   @param priv a pointer to some data
+ */
+typedef void (* amxp_deferred_fn_t) (const amxc_var_t* const data,
+                                     void* const priv);
+/**
    @ingroup amxp_signal_mngr
    @brief
    Constructor function, creates a new signal manager instance.
@@ -307,6 +319,35 @@ int amxp_sigmngr_emit_signal(const amxp_signal_mngr_t* const sig_mngr,
                              const char* name,
                              const amxc_var_t* const data);
 
+/**
+   @ingroup amxp_signal
+   @brief
+   Defers a function call
+
+   Adds a function call to the singal queue. This function will be called at the
+   moment the queue is being handled. Using deferred function calls it is
+   possible to make synchronous functions behave asynchronously.
+
+   When sig_mngr is NULL, the function call is added to the queue of global
+   signal manager.
+
+   The function will be called when reading the amxp signal file descriptor
+   using function @ref amxp_signal_read.
+
+   To be able to use this method it is recommended to implement an eventloop.
+
+   @param sig_mngr pointer to the sig_mngr pointer. Will be set to NULL
+   @param fn the deferred function
+   @param data the data that is passed to the function.
+   @param priv some pointer to private data
+
+   @return
+   0 when successful, otherwise an error code
+ */
+int amxp_sigmngr_deferred_call(amxp_signal_mngr_t* const sig_mngr,
+                               amxp_deferred_fn_t fn,
+                               const amxc_var_t* const data,
+                               void* priv);
 /**
    @ingroup amxp_signal
    @brief

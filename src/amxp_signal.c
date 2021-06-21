@@ -80,6 +80,8 @@ typedef struct _signal_queue_item {
     amxc_var_t sig_data;
     amxc_lqueue_it_t it;
     amxp_signal_mngr_t* sig_mngr;
+    amxp_deferred_fn_t fn;
+    void* priv;
 } signal_queue_item_t;
 
 static signal_ctrl_t amxp_sigctrl;
@@ -125,6 +127,33 @@ exit:
     if((retval != 0) && (item != NULL)) {
         free(item->sig_name);
         amxc_var_clean(&item->sig_data);
+        free(item);
+    }
+    return retval;
+}
+
+static int amxp_deferred_queue(amxp_signal_mngr_t* sigmngr,
+                               amxp_deferred_fn_t fn,
+                               const amxc_var_t* const data,
+                               void* priv) {
+    int retval = -1;
+    signal_queue_item_t* item = (signal_queue_item_t*) calloc(1, sizeof(signal_queue_item_t));
+
+    amxc_var_init(&item->sig_data);
+    if(data != NULL) {
+        when_failed(amxc_var_copy(&item->sig_data, data), exit);
+    }
+    item->fn = fn;
+    item->priv = priv;
+    amxc_lqueue_add(&sigmngr->signal_queue, &item->it);
+    amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &sigmngr->it);
+
+    retval = 0;
+
+exit:
+    if((retval != 0) && (item != NULL)) {
+        amxc_var_clean(&item->sig_data);
+        free(item);
     }
     return retval;
 }
@@ -420,6 +449,25 @@ exit:
     return retval;
 }
 
+int amxp_sigmngr_deferred_call(amxp_signal_mngr_t* const sig_mngr,
+                               amxp_deferred_fn_t fn,
+                               const amxc_var_t* const data,
+                               void* priv) {
+    int retval = -1;
+    int write_length = 0;
+    amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
+
+    when_null(fn, exit);
+
+    write_length = write(amxp_sigctrl.sigpipe[1], "S", 1);
+    when_true(write_length != 1, exit);
+
+    retval = amxp_deferred_queue(mngr, fn, data, priv);
+
+exit:
+    return retval;
+}
+
 int amxp_sigmngr_enable(amxp_signal_mngr_t* const sig_mngr,
                         bool enable) {
     int retval = 0;
@@ -573,11 +621,14 @@ int amxp_signal_read(void) {
     item = amxp_signal_dequeue();
     when_null(item, exit);
 
-    hit = amxc_htable_get(&item->sig_mngr->signals, item->sig_name);
-    signal = amxc_htable_it_get_data(hit, amxp_signal_t, hit);
-    when_null(signal, exit);
-    amxp_signal_trigger(signal, &item->sig_data);
-
+    if(item->sig_name != NULL) {
+        hit = amxc_htable_get(&item->sig_mngr->signals, item->sig_name);
+        signal = amxc_htable_it_get_data(hit, amxp_signal_t, hit);
+        when_null(signal, exit);
+        amxp_signal_trigger(signal, &item->sig_data);
+    } else if(item->fn != NULL) {
+        item->fn(&item->sig_data, item->priv);
+    }
     retval = 0;
 
 exit:
