@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.9.0 - 2021-06-21(07:07:18 +0000)
+
+### New
+
+- Make it possible to defer function calls
+
 ## Release v0.8.0 - 2021-06-18(16:06:10 +0000)
 
 ### New
