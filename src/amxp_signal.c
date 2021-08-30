@@ -89,6 +89,7 @@ static amxp_signal_mngr_t amxp_sigmngr;
 
 static void amxp_free_slots(amxc_llist_it_t* it) {
     amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
+    slot->deleted = true;
     amxp_slot_delete(&slot);
 }
 
@@ -234,6 +235,10 @@ static void amxp_sigmngr_trigger_regexp(amxp_signal_mngr_t* sig_mngr,
     amxc_llist_for_each(it, (&sig_mngr->regexp_slots)) {
         regex_t regexp;
         amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
+        if(slot->deleted) {
+            amxp_slot_delete(&slot);
+            continue;
+        }
         regcomp(&regexp, slot->regexp, REG_NOSUB | REG_EXTENDED);
         if(regexec(&regexp, name, 0, NULL, 0) == 0) {
             amxp_slot_trigger(slot, name, data);
@@ -504,6 +509,10 @@ int amxp_signal_new(amxp_signal_mngr_t* sig_mngr,
         when_null((*signal)->name, exit);
         amxc_llist_for_each(it, (&amxp_sigctrl.sigall->slots)) {
             amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
+            if(slot->deleted) {
+                amxp_slot_delete(&slot);
+                continue;
+            }
             amxp_slot_connect(sig_mngr, name, slot->expression, slot->fn, slot->priv);
         }
 
@@ -559,6 +568,10 @@ void amxp_signal_trigger(amxp_signal_t* const signal,
     signal->triggered = true;
     amxc_llist_for_each(it, (&signal->slots)) {
         amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
+        if(slot->deleted) {
+            amxp_slot_delete(&slot);
+            continue;
+        }
         amxp_slot_trigger(slot, signal->name, data);
         if((signal->mngr == NULL) ||
            sig_mngr->deleted) {

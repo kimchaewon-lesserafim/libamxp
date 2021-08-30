@@ -79,6 +79,7 @@ typedef struct _amxp_slot {
     void* priv;
     char* expression;
     char* regexp;
+    bool deleted;
 } amxp_slot_t;
 
 void PRIVATE amxp_slot_delete(amxp_slot_t** slot);
