@@ -73,5 +73,5 @@ int main(void) {
         cmocka_unit_test(test_get_filtered_value_fails_when_multiple_matches_found),
         cmocka_unit_test(test_filter_fails_if_on_simple_type),
     };
-    return cmocka_run_group_tests(tests, test_var_search_setup, test_var_search_teardown);
+    return cmocka_run_group_tests_name("amxp-var-search", tests, test_var_search_setup, test_var_search_teardown);
 }

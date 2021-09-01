@@ -87,5 +87,5 @@ int main(void) {
         cmocka_unit_test(test_contains_invalid_usage),
         cmocka_unit_test(test_flag_expressions),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxp-expression", tests, NULL, NULL);
 }

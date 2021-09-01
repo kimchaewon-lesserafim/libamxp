@@ -2,10 +2,12 @@ PKG_CONFIG_LIBDIR := /usr/lib/pkgconfig:/lib/pkgconfig:/usr/lib/x86_64-linux-gnu
 MACHINE = $(shell $(CC) -dumpmachine)
 SUBDIRS := $(wildcard amxp_*)
 OBJDIR = ../output/$(MACHINE)/coverage
+RESULTSDIR = ../output/result
 COVERREPORT = report
 
-run: $(OBJDIR)/
-	@for dir in $(SUBDIRS); do make -C $$dir $@  || exit -1; done
+run: $(OBJDIR)/ $(RESULTSDIR)/
+	mkdir -p $(RESULTSDIR)/test
+	@for dir in $(SUBDIRS); do CMOCKA_XML_FILE=../$(RESULTSDIR)/test/$$dir.xml CMOCKA_MESSAGE_OUTPUT=xml make -C $$dir $@  || exit -1; done
 	@rm -rf $(OBJDIR)/test_*
 
 clean: 
@@ -22,7 +24,11 @@ coverage: $(OBJDIR)/$(COVERREPORT)/
 	cd $(OBJDIR)/.. && gcovr -k -p -r ../.. -s -g --html --html-details -o ./coverage/$(COVERREPORT)/index.html
 	cd $(OBJDIR)/.. && gcovr -k -p -r ../.. -s -g | tee ./coverage/$(COVERREPORT)/gcovr_summary.txt
 
+
 $(OBJDIR)/:
+	mkdir -p $@
+
+$(RESULTSDIR)/:
 	mkdir -p $@
 
 $(OBJDIR)/$(COVERREPORT)/:

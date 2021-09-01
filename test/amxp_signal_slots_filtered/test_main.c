@@ -75,5 +75,5 @@ int main(void) {
         cmocka_unit_test(test_slot_connect_filtered_signals_invalid_expression),
         cmocka_unit_test(test_trigger_not_registered_signal),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxp-signal-slots-filtered", tests, NULL, NULL);
 }

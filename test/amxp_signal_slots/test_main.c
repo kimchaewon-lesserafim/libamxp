@@ -103,5 +103,5 @@ int main(void) {
 
         cmocka_unit_test(test_signal_slot_verify_cleanup), // must be last
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxp-signal-slots", tests, NULL, NULL);
 }

@@ -71,5 +71,5 @@ int main(void) {
         cmocka_unit_test(test_proc_info_find_filtered),
         cmocka_unit_test(test_proc_info_find_fails_with_invalid_expr),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxp-proc-info", tests, NULL, NULL);
 }

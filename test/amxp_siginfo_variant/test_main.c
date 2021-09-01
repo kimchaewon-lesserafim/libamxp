@@ -71,5 +71,5 @@ int main(void) {
         cmocka_unit_test(test_var_siginfo_delete),
         cmocka_unit_test(test_var_siginfo_set_copy),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxp-siginfo-variant", tests, NULL, NULL);
 }

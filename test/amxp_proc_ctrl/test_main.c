@@ -74,5 +74,5 @@ int main(void) {
         cmocka_unit_test(test_proc_can_stop_timer),
         cmocka_unit_test(test_proc_can_stop_children),
     };
-    return cmocka_run_group_tests(tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxp-proc-ctrl", tests, NULL, NULL);
 }
