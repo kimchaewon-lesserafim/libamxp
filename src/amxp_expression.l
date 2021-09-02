@@ -205,6 +205,9 @@ starts[ \t]{1,}with       { yylval->comp = amxp_expr_comp_starts_with;
 in                        { yylval->comp = amxp_expr_comp_in;
                             return COMPERATOR;
                           }
+"~="                      { yylval->comp = amxp_expr_comp_in;
+                            return COMPERATOR;
+                          }
 (?i:true)                 { yylval->boolean = true;
                             return BOOL;
                           }

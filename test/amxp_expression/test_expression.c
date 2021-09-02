@@ -706,3 +706,23 @@ void test_flag_expressions(UNUSED void** state) {
     amxc_set_clean(&set);
     amxp_expr_clean(&expression);
 }
+
+
+void test_in_operators(UNUSED void** state) {
+    amxp_expr_t expression;
+    amxp_expr_status_t status = 0;
+    eval_t evals[] = {
+        { true, "'Some text' in ['Some text', 'other value']"},
+        { false, "'Some text' in ['some value', 'other value']"},
+        { true, "'Some text' ~= ['Some text', 'other value']"},
+        { false, "'Some text' ~= ['some value', 'other value']"},
+    };
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        assert_true(amxp_expr_eval_var(&expression, NULL, &status) == evals[i].result);
+        assert_int_equal(status, 0);
+        amxp_expr_clean(&expression);
+    }
+}
