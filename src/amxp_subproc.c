@@ -118,7 +118,8 @@ static int amxp_subproc_child_status(amxp_subproc_t* subproc, int status) {
         goto exit;
     }
 
-    amxp_sigmngr_trigger_signal(subproc->sigmngr, "stop", exit_info);
+
+    amxp_sigmngr_emit_signal(subproc->sigmngr, "stop", exit_info);
     amxc_var_delete(&exit_info);
 
     retval = 0;

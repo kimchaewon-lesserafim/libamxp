@@ -109,6 +109,14 @@ static void read_sigalrm(void) {
     }
 }
 
+static void handle_events(void) {
+    printf("Handling events ");
+    while(amxp_signal_read() == 0) {
+        printf(".");
+    }
+    printf("\n");
+}
+
 static int test_cmd_builder(amxc_array_t* cmd, UNUSED amxc_var_t* settings) {
     int rv = mock();
 
@@ -207,6 +215,7 @@ void test_proc_ctrl_start_stop(UNUSED void** state) {
     assert_true(ctrl->proc->is_running);
 
     assert_int_equal(amxp_proc_ctrl_stop(ctrl), 0);
+    handle_events();
     assert_false(ctrl->proc->is_running);
 
     amxp_proc_ctrl_delete(&ctrl);
@@ -235,6 +244,7 @@ void test_proc_is_stopped_when_timer_expires(UNUSED void** state) {
     read_sigalrm();
     amxp_timers_calculate();
     amxp_timers_check();
+    handle_events();
 
     assert_false(amxp_subproc_is_running(ctrl->proc));
 
@@ -262,6 +272,7 @@ void test_proc_is_stopped_when_timer_is_set_after_start(UNUSED void** state) {
     read_sigalrm();
     amxp_timers_calculate();
     amxp_timers_check();
+    handle_events();
 
     assert_false(amxp_subproc_is_running(ctrl->proc));
 

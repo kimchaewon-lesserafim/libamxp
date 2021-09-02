@@ -86,6 +86,15 @@ static void slot_test_subproc_stop(UNUSED const char* const sig_name,
     subproc_is_running = false;
 }
 
+
+static void handle_events(void) {
+    printf("Handling events ");
+    while(amxp_signal_read() == 0) {
+        printf(".");
+    }
+    printf("\n");
+}
+
 void test_subproc_new_delete(UNUSED void** state) {
     amxp_subproc_t* subproc = NULL;
 
@@ -151,6 +160,9 @@ void test_subproc_vstart(UNUSED void** state) {
         printf("Waiting for sigchld");
         sleep(1);
     }
+
+    handle_events();
+
     assert_false(subproc_is_running);
     assert_false(amxp_subproc_is_running(subproc));
 
@@ -183,6 +195,9 @@ void test_subproc_astart(UNUSED void** state) {
         printf("Waiting for sigchld");
         sleep(1);
     }
+
+    handle_events();
+
     assert_false(subproc_is_running);
     assert_false(amxp_subproc_is_running(subproc));
 
@@ -219,6 +234,9 @@ void test_subproc_vstart_read_stdout(UNUSED void** state) {
                 printf("%s", buffer);
             }
         }
+
+        handle_events();
+
         assert_false(subproc_is_running);
         assert_false(amxp_subproc_is_running(subproc));
     }
@@ -251,6 +269,9 @@ void test_subproc_start_read_stdout(UNUSED void** state) {
                 printf("%s", buffer);
             }
         }
+
+        handle_events();
+
         assert_false(subproc_is_running);
         assert_false(amxp_subproc_is_running(subproc));
     }
@@ -274,6 +295,9 @@ void test_subproc_start_crashing_app(UNUSED void** state) {
     while(amxp_syssig_read() == -1) {
         sleep(1);
     }
+
+    handle_events();
+
     assert_false(subproc_is_running);
     assert_false(amxp_subproc_is_running(subproc));
 
@@ -292,12 +316,14 @@ void test_subproc_kill(UNUSED void** state) {
     assert_int_equal(amxp_subproc_start(subproc, "test_app/a.out", "wsignal", NULL), 0);
     subproc_is_running = true;
     assert_true(amxp_subproc_is_running(subproc));
-    printf("HERE\n");
 
     while(amxp_syssig_read() == -1) {
         amxp_subproc_kill(subproc, SIGTERM);
         sleep(1);
     }
+
+    handle_events();
+
     assert_false(subproc_is_running);
     assert_false(amxp_subproc_is_running(subproc));
 
