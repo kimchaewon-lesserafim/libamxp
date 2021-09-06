@@ -1,3 +1,13 @@
+libamxp (0.9.5) unstable; urgency=medium
+
+  * Disconnecting slots in slot callback function can lead to segmentation fault
+  * When child process is killed it stays in <defunc>
+  * Adds support for bbf in operator ~=
+  * Generate junit xml files with unit-tests
+  * Issue: ambiorix/libraries/libamxp#36 Generate junit xml files with unit-tests
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 06 Sep 2021 13:00:12 +0000
+
 libamxp (0.9.4) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml

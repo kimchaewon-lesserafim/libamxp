@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.9.5 - 2021-09-06(13:00:12 +0000)
+
+### Fixes
+
+- Disconnecting slots in slot callback function can lead to segmentation fault
+- When child process is killed it stays in <defunc>
+
+### Changes
+
+- Adds support for bbf in operator ~=
+
+### Other
+
+- Generate junit xml files with unit-tests
+- Issue: ambiorix/libraries/libamxp#36 Generate junit xml files with unit-tests
+
 ## Release v0.9.4 - 2021-08-23(10:09:45 +0000)
 
 ### Changes
