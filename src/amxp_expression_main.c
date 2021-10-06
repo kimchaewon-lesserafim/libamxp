@@ -386,7 +386,9 @@ bool amxp_expr_compare(amxp_expr_t* expr,
     int result = 0;
     bool retval = false;
 
-    if((comperator != amxp_expr_comp_in) && (comperator != amxp_expr_comp_starts_with)) {
+    if((comperator != amxp_expr_comp_in) &&
+       (comperator != amxp_expr_comp_starts_with) &&
+       (comperator != amxp_expr_comp_contains)) {
         if(!amxp_expr_are_simple_types(lvalue, rvalue)) {
             expr->status = amxp_expr_status_invalid_value;
             goto exit;
@@ -402,6 +404,9 @@ bool amxp_expr_compare(amxp_expr_t* expr,
         break;
     case amxp_expr_comp_in:
         retval = amxp_expr_in(expr, lvalue, rvalue);
+        break;
+    case amxp_expr_comp_contains:
+        retval = amxp_expr_in(expr, rvalue, lvalue);
         break;
     default:
         amxc_var_compare(lvalue, rvalue, &result);

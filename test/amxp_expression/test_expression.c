@@ -714,8 +714,8 @@ void test_in_operators(UNUSED void** state) {
     eval_t evals[] = {
         { true, "'Some text' in ['Some text', 'other value']"},
         { false, "'Some text' in ['some value', 'other value']"},
-        { true, "'Some text' ~= ['Some text', 'other value']"},
-        { false, "'Some text' ~= ['some value', 'other value']"},
+        { true, "['Some text', 'other value'] ~= 'Some text'"},
+        { false, "['some value', 'other value'] ~= 'Some text"},
     };
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {

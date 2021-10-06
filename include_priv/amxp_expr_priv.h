@@ -87,7 +87,8 @@ typedef enum _amxp_expr_comp {
     amxp_expr_comp_bigger_equal,
     amxp_expr_comp_matches,
     amxp_expr_comp_starts_with,
-    amxp_expr_comp_in
+    amxp_expr_comp_in,
+    amxp_expr_comp_contains,
 } amxp_expr_comp_t;
 
 void PRIVATE amxp_expr_create_lex(amxp_expr_t* expr);
