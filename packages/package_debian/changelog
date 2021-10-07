@@ -1,3 +1,10 @@
+libamxp (0.9.8) unstable; urgency=medium
+
+  * Update implementation of ~= operator
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 07 Oct 2021 14:19:09 +0000
+
 libamxp (0.9.7) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
