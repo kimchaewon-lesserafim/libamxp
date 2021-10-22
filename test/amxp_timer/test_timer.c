@@ -235,3 +235,20 @@ void test_can_start_interval_timer(UNUSED void** state) {
     amxp_timer_delete(&timer1);
     amxp_timer_delete(&timer2);
 }
+
+void test_can_restart_timer(UNUSED void** state) {
+    amxc_ts_t start_time;
+    amxc_ts_t end_time;
+
+    amxp_timer_t* timer = NULL;
+    amxp_timer_new(&timer, NULL, NULL);
+    amxp_timer_start(timer, 3000);
+    sleep(1);
+    amxc_ts_now(&start_time);
+    amxp_timer_start(timer, 3000);
+    read_sigalrm();
+    amxc_ts_now(&end_time);
+    assert_int_equal(end_time.sec - start_time.sec, 3);
+
+    amxp_timer_delete(&timer);
+}

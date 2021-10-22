@@ -104,24 +104,26 @@ static void amxp_timer_update_current(struct timeval* elapsed) {
     }
 }
 
-static void amxp_timer_start_timer(amxp_timer_t* timer) {
+static void amxp_timer_start_timer(amxp_timer_t* timer, struct timeval* smallest) {
     timer->state = amxp_timer_running;
     // *INDENT-OFF*
-    if(!timerisset(&current) || timercmp(&current, &timer->timer.it_value, >)) {
-        current = timer->timer.it_value;
+    if(!timerisset(smallest) || timercmp(smallest, &timer->timer.it_value, >)) {
+        (*smallest) = timer->timer.it_value;
     }
     // *INDENT-ON*
 }
 
-static bool amxp_timer_update(amxp_timer_t* timer, struct timeval* elapsed) {
+static bool amxp_timer_update(amxp_timer_t* timer,
+                              struct timeval* smallest,
+                              struct timeval* elapsed) {
     timersub(&timer->timer.it_value, elapsed, &timer->timer.it_value);
     if(!((timer->timer.it_value.tv_sec < 0) ||
          !timerisset(&timer->timer.it_value))) {
 
         // *INDENT-OFF*
-        if(!timerisset(&current) ||
-           timercmp(&current, &timer->timer.it_value, >)) {
-            current = timer->timer.it_value;
+        if(!timerisset(smallest) ||
+           timercmp(smallest, &timer->timer.it_value, >)) {
+            (*smallest) = timer->timer.it_value;
         }
         // *INDENT-ON*
         return true;
@@ -134,9 +136,9 @@ static bool amxp_timer_update(amxp_timer_t* timer, struct timeval* elapsed) {
     if(timerisset(&timer->timer.it_interval)) {
         timer->timer.it_value = timer->timer.it_interval;
         // *INDENT-OFF*
-        if(!timerisset(&current) ||
-           timercmp(&current, &timer->timer.it_value, >)) {
-            current = timer->timer.it_value;
+        if(!timerisset(smallest) ||
+           timercmp(smallest, &timer->timer.it_value, >)) {
+            (*smallest) = timer->timer.it_value;
         }
         // *INDENT-ON*
         return true;
@@ -149,8 +151,11 @@ void amxp_timers_calculate(void) {
     struct timeval elapsed = { 0, 0 };
     bool active_timer = false;
     struct itimerval ti;
+    struct timeval smallest;
+
     elapsed = amxp_timer_get_elapsed_time();
 
+    timerclear(&smallest);
     amxp_timer_update_current(&elapsed);
 
     amxc_llist_for_each(it, (&timers)) {
@@ -160,15 +165,16 @@ void amxp_timers_calculate(void) {
         }
 
         if(timer->state == amxp_timer_started) {
-            amxp_timer_start_timer(timer);
+            amxp_timer_start_timer(timer, &smallest);
             active_timer = true;
             continue;
         }
 
-        active_timer |= amxp_timer_update(timer, &elapsed);
+        active_timer |= amxp_timer_update(timer, &smallest, &elapsed);
     }
 
     timerclear(&ti.it_interval);
+    current = smallest;
     if(active_timer) {
         if(!timerisset(&current)) {
             current.tv_usec = 100000; /* 100 ms */
