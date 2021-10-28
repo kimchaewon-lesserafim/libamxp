@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.9.10 - 2021-10-28(21:48:41 +0000)
+
+### Fixes
+
+- Restarting timers can lead to early sigalrm
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.9.9 - 2021-10-20(18:25:18 +0000)
 
 ### Changes
