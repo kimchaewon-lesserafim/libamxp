@@ -100,6 +100,11 @@ int main(void) {
         cmocka_unit_test(test_deferred_call),
         cmocka_unit_test(test_deferred_call_delete_sigmngr),
         cmocka_unit_test(test_can_disconnect_in_slot),
+        cmocka_unit_test(test_can_delete_signal_in_slot),
+        cmocka_unit_test(test_can_delete_signal_in_multiple_slots),
+        cmocka_unit_test(test_can_trigger_non_registered_signal),
+        cmocka_unit_test(test_delete_sigmngr_in_regexp_slot),
+        cmocka_unit_test(test_delete_sigmngr_in_slot_and_trigger_slot),
 
         cmocka_unit_test(test_signal_slot_verify_cleanup), // must be last
     };

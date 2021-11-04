@@ -82,5 +82,10 @@ void test_delete_sigmngr_in_slot(void** state);
 void test_deferred_call(void** state);
 void test_deferred_call_delete_sigmngr(void** state);
 void test_can_disconnect_in_slot(void** state);
+void test_can_delete_signal_in_slot(void** state);
+void test_can_delete_signal_in_multiple_slots(void** state);
+void test_can_trigger_non_registered_signal(void** state);
+void test_delete_sigmngr_in_regexp_slot(void** state);
+void test_delete_sigmngr_in_slot_and_trigger_slot(void** state);
 
 #endif // __TEST_SIGNAL_SLOTS_SIGMNGR_H__

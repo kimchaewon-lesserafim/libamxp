@@ -92,6 +92,13 @@ static void test_slot_delete_sigmngr(UNUSED const char* const sig_name,
     amxp_sigmngr_delete(&my_sigmngr);
 }
 
+static void test_delete_sigmngr_and_trigger_slot(UNUSED const char* const sig_name,
+                                                 UNUSED const amxc_var_t* const data,
+                                                 UNUSED void* const priv) {
+    amxp_sigmngr_delete(&my_sigmngr);
+    amxp_sigmngr_trigger_signal(my_sigmngr, "test:signal2", NULL);
+}
+
 static void test_slot_check_deleted_sigmngr(UNUSED const char* const sig_name,
                                             UNUSED const amxc_var_t* const data,
                                             UNUSED void* const priv) {
@@ -133,6 +140,20 @@ static void test_slot2(const char* const sig_name,
     }
 
     count2++;
+}
+
+static void test_delete_signal_slot(const char* const sig_name,
+                                    UNUSED const amxc_var_t* const data,
+                                    UNUSED void* const priv) {
+    amxp_signal_t* sig = amxp_sigmngr_find_signal(NULL, sig_name);
+    amxp_signal_delete(&sig);
+}
+
+static void test_delete_signal_slot2(const char* const sig_name,
+                                     UNUSED const amxc_var_t* const data,
+                                     UNUSED void* const priv) {
+    amxp_signal_t* sig = amxp_sigmngr_find_signal(NULL, sig_name);
+    amxp_signal_delete(&sig);
 }
 
 static void test_slot_disconnect_all(UNUSED const char* const sig_name,
@@ -798,12 +819,25 @@ void test_delete_sigmngr_in_slot(UNUSED void** state) {
     assert_int_equal(amxp_slot_connect(my_sigmngr, "test:signal1", NULL, test_slot_check_deleted_sigmngr, NULL), 0);
     amxp_signal_trigger(sig1, NULL);
 
+    sig1 = NULL;
     assert_null(my_sigmngr);
+
+    assert_int_equal(amxp_sigmngr_new(&my_sigmngr), 0);
+    assert_ptr_not_equal(my_sigmngr, NULL);
+    assert_int_equal(amxp_signal_new(my_sigmngr, &sig1, "test:signal1"), 0);
+
+    assert_int_equal(amxp_slot_connect(my_sigmngr, "test:signal1", NULL, test_slot_delete_sigmngr, NULL), 0);
+    assert_int_equal(amxp_slot_connect(my_sigmngr, "test:signal1", NULL, test_slot_check_deleted_sigmngr, NULL), 0);
+    amxp_sigmngr_trigger_signal(my_sigmngr, "test:signal1", NULL);
 }
 
 void test_deferred_call(UNUSED void** state) {
+    amxc_var_t var_data;
     char* data = calloc(1, 10);
     strcpy(data, "abcdefg");
+
+    amxc_var_init(&var_data);
+    amxc_var_set(cstring_t, &var_data, "Hello");
 
     assert_int_equal(amxp_sigmngr_new(&my_sigmngr), 0);
     assert_ptr_not_equal(my_sigmngr, NULL);
@@ -812,7 +846,12 @@ void test_deferred_call(UNUSED void** state) {
     assert_int_equal(amxp_sigmngr_deferred_call(my_sigmngr, test_deferred_func, NULL, (void*) data), 0);
     handle_events();
 
+    expect_memory(test_deferred_func, priv, data, 10);
+    assert_int_equal(amxp_sigmngr_deferred_call(my_sigmngr, test_deferred_func, &var_data, (void*) data), 0);
+    handle_events();
+
     free(data);
+    amxc_var_clean(&var_data);
     assert_int_equal(amxp_sigmngr_delete(&my_sigmngr), 0);
 }
 
@@ -859,4 +898,74 @@ void test_can_disconnect_in_slot(UNUSED void** state) {
     assert_int_equal(count2, 0);
 
     assert_int_equal(amxp_sigmngr_delete(&local_sigmngr), 0);
+}
+
+void test_can_delete_signal_in_slot(UNUSED void** state) {
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+
+    assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
+    assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);
+
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_delete_signal_slot, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", NULL, test_delete_signal_slot, NULL), 0);
+
+    amxp_signal_trigger(sig1, NULL);
+    amxp_signal_trigger(sig2, NULL);
+}
+
+void test_can_delete_signal_in_multiple_slots(UNUSED void** state) {
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+
+    assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
+    assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);
+
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_delete_signal_slot, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_delete_signal_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", NULL, test_delete_signal_slot, NULL), 0);
+    assert_int_equal(amxp_slot_connect_filtered(NULL, "^test:.*$", NULL, test_delete_signal_slot, NULL), 0);
+
+    amxp_sigmngr_trigger_signal(NULL, "test:signal1", NULL);
+    amxp_sigmngr_trigger_signal(NULL, "test:signal2", NULL);
+}
+
+void test_can_trigger_non_registered_signal(UNUSED void** state) {
+    assert_int_equal(amxp_slot_connect_filtered(NULL, "^test:.*", NULL, test_slot1, NULL), 0);
+
+    count1 = 0;
+    count2 = 0;
+    expected_sig_name = NULL;
+
+    amxp_sigmngr_trigger_signal(NULL, "test:signal1", NULL);
+    assert_int_equal(count1, 1);
+    assert_int_equal(count2, 0);
+
+    amxp_slot_disconnect_all(test_slot1);
+}
+
+void test_delete_sigmngr_in_regexp_slot(UNUSED void** state) {
+    assert_int_equal(amxp_sigmngr_new(&my_sigmngr), 0);
+    assert_ptr_not_equal(my_sigmngr, NULL);
+    assert_int_equal(amxp_slot_connect_filtered(my_sigmngr, "^test:.*", NULL, test_slot_delete_sigmngr, NULL), 0);
+
+    amxp_sigmngr_trigger_signal(my_sigmngr, "test:signal1", NULL);
+    assert_null(my_sigmngr);
+}
+
+void test_delete_sigmngr_in_slot_and_trigger_slot(UNUSED void** state) {
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+
+    assert_int_equal(amxp_sigmngr_new(&my_sigmngr), 0);
+    assert_ptr_not_equal(my_sigmngr, NULL);
+
+    assert_int_equal(amxp_signal_new(my_sigmngr, &sig1, "test:signal1"), 0);
+    assert_int_equal(amxp_signal_new(my_sigmngr, &sig2, "test:signal2"), 0);
+
+    assert_int_equal(amxp_slot_connect(my_sigmngr, "test:signal1", NULL, test_delete_sigmngr_and_trigger_slot, NULL), 0);
+    assert_int_equal(amxp_slot_connect(my_sigmngr, "test:signal2", NULL, test_slot2, NULL), 0);
+
+    amxp_sigmngr_trigger_signal(my_sigmngr, "test:signal1", NULL);
+    assert_null(my_sigmngr);
 }
