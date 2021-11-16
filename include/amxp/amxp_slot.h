@@ -252,6 +252,31 @@ int amxp_slot_disconnect_with_priv(amxp_signal_mngr_t* sig_mngr,
 /**
    @ingroup amxp_slots
    @brief
+   Disconnects a slot from a signal.
+
+   Disconnecting a slot using this function will:
+   - Remove all connections of the slot with the matching private data from the
+     signal with the given name or from all signals when no signal name is given.
+   - Remove all connections with a regular expression and matching private data
+     when no signal name is given.
+
+   A removed slot will not be called anymore when the signal is triggered.
+
+   @param sig_mngr the signal manager, or null for the global signal manager
+   @param sig_name the signal name, or NULL for all.
+   @param fn the slot function (callback function).
+   @param priv The private data pointer that was provided when connecting
+
+   @return
+   0 when disconnection was successful, otherwise an error occurred.
+ */
+int amxp_slot_disconnect_signal_with_priv(amxp_signal_mngr_t* sig_mngr,
+                                          const char* sig_name,
+                                          amxp_slot_fn_t fn,
+                                          void* priv);
+/**
+   @ingroup amxp_slots
+   @brief
    Disconnects a slot from all signals it was connected to
 
    The slot is removed from all signals it was connected to, including
