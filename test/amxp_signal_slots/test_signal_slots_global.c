@@ -414,6 +414,7 @@ void test_slot_disconnect(UNUSED void** state) {
 
     assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);
     assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot2, NULL), 0);
+    assert_true(amxp_signal_has_slots(sig1));
 
     expected_sig_name = NULL;
     count1 = 0;
@@ -425,20 +426,22 @@ void test_slot_disconnect(UNUSED void** state) {
     assert_int_equal(count1, 1);
     assert_int_equal(count2, 1);
 
-    assert_int_equal(amxp_slot_disconnect(NULL, "test:signal1", test_slot2), 0);
-    amxp_signal_trigger(sig1, &var);
-    assert_int_equal(count1, 2);
-    assert_int_equal(count2, 1);
-
-    assert_int_not_equal(amxp_slot_disconnect(NULL, "test:signal1", test_slot2), 0);
-    amxp_signal_trigger(sig1, &var);
-    assert_int_equal(count1, 3);
-    assert_int_equal(count2, 1);
-
     assert_int_equal(amxp_slot_disconnect(NULL, "test:signal1", test_slot1), 0);
+    assert_true(amxp_signal_has_slots(sig1));
     amxp_signal_trigger(sig1, &var);
-    assert_int_equal(count1, 3);
-    assert_int_equal(count2, 1);
+    assert_int_equal(count1, 1);
+    assert_int_equal(count2, 2);
+
+    assert_int_not_equal(amxp_slot_disconnect(NULL, "test:signal1", test_slot1), 0);
+    amxp_signal_trigger(sig1, &var);
+    assert_int_equal(count1, 1);
+    assert_int_equal(count2, 3);
+
+    assert_int_equal(amxp_slot_disconnect(NULL, "test:signal1", test_slot2), 0);
+    assert_false(amxp_signal_has_slots(sig1));
+    amxp_signal_trigger(sig1, &var);
+    assert_int_equal(count1, 1);
+    assert_int_equal(count2, 3);
 
     assert_int_not_equal(amxp_slot_disconnect(NULL, "not_existing", test_slot2), 0);
     assert_int_not_equal(amxp_slot_disconnect(NULL, NULL, test_slot2), 0);
