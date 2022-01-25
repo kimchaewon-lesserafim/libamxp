@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.9.13 - 2022-01-25(06:16:09 +0000)
+
+### Fixes
+
+- amxp_signal_has_slots only checks the first slot
+
 ## Release v0.9.12 - 2021-11-16(17:13:04 +0000)
 
 ## Release v0.9.11 - 2021-11-10(12:17:48 +0000)

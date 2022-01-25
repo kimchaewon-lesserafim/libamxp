@@ -1,3 +1,9 @@
+libamxp (0.9.13) unstable; urgency=medium
+
+  * amxp_signal_has_slots only checks the first slot
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 25 Jan 2022 06:16:09 +0000
+
 libamxp (0.9.12) unstable; urgency=medium
 
 
