@@ -145,6 +145,7 @@ static void amxp_subproc_close_fds(void) {
 static void amxp_subproc_exec_child(amxp_subproc_t* const subproc,
                                     char** argv) {
     int fd_null = -1;
+    int ret;
     sigset_t sig_set;
 
     prctl(PR_SET_PDEATHSIG, SIGKILL);
@@ -170,9 +171,12 @@ static void amxp_subproc_exec_child(amxp_subproc_t* const subproc,
     sigaddset(&sig_set, SIGINT);
     pthread_sigmask(SIG_BLOCK, &sig_set, NULL);
 
-    execvp(argv[0], argv);
+    ret = execvp(argv[0], argv);
+    if(ret){
+        exit(-8);
+    }
 
-    exit(EXIT_FAILURE);
+    exit(-7);
 }
 
 static void amxp_subproc_sigchild(UNUSED const char* const sig_name,
