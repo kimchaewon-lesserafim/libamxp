@@ -72,6 +72,7 @@
 #include <sys/resource.h>
 #include <poll.h>
 #include <time.h>
+#include <errno.h>
 
 #include <amxc/amxc_macros.h>
 #include <amxc/amxc.h>
@@ -173,6 +174,11 @@ static void amxp_subproc_exec_child(amxp_subproc_t* const subproc,
 
     ret = execvp(argv[0], argv);
     if(ret){
+        int errsv = errno;
+        FILE *fp = fopen ("/tmp/amxp_errno", "a");
+        fprintf(fp, "Errno (%d): %s\n", errsv, strerror(errno));
+        fclose(fp);
+
         exit(-8);
     }
 
