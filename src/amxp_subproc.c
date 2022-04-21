@@ -172,7 +172,7 @@ static void amxp_subproc_exec_child(amxp_subproc_t* const subproc,
 
     execvp(argv[0], argv);
 
-    exit(EXIT_FAILURE);
+    _exit(EXIT_FAILURE);
 }
 
 static void amxp_subproc_sigchild(UNUSED const char* const sig_name,
