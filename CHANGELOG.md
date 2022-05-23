@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.9.19 - 2022-05-23(10:46:30 +0000)
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
+### Other
+
+- [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when...
+
 ## Release v0.9.18 - 2022-05-19(14:54:46 +0000)
 
 ### Changes

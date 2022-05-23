@@ -1,3 +1,10 @@
+libamxp (0.9.19) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+  * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when...
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 23 May 2022 10:46:30 +0000
+
 libamxp (0.9.18) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
