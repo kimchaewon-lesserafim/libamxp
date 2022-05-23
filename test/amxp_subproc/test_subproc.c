@@ -466,6 +466,9 @@ void test_subproc_helper_functions(UNUSED void** state) {
     result = amxp_subproc_get_exitstatus(subproc);
     assert_int_equal(result, 0);
 
+    assert_int_equal(amxp_subproc_delete(&subproc), 0);
+    assert_int_equal(amxp_subproc_new(&subproc), 0);
+
     assert_int_equal(amxp_subproc_start(subproc, "test_app/a.out", "crash", NULL), 0);
     assert_true(amxp_subproc_is_running(subproc));
 
@@ -475,6 +478,9 @@ void test_subproc_helper_functions(UNUSED void** state) {
 
     result = amxp_subproc_ifexited(subproc);
     assert_int_equal(result, 0);
+
+    assert_int_equal(amxp_subproc_delete(&subproc), 0);
+    assert_int_equal(amxp_subproc_new(&subproc), 0);
 
     assert_int_equal(amxp_subproc_start(subproc, "test_app/a.out", "wsignal", NULL), 0);
     assert_true(amxp_subproc_is_running(subproc));
