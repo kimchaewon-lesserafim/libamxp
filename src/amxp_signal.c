@@ -170,11 +170,17 @@ exit:
 }
 
 static signal_queue_item_t* amxp_signal_dequeue(void) {
-    amxc_llist_it_t* it = amxc_llist_get_first(&amxp_sigctrl.pending_sigmngrs);
-    amxp_signal_mngr_t* sig_mngr = amxc_llist_it_get_data(it, amxp_signal_mngr_t, it);
+    signal_queue_item_t* item = NULL;
+    amxp_signal_mngr_t* sig_mngr = NULL;
+    amxc_lqueue_it_t* sig_it = NULL;
 
-    amxc_lqueue_it_t* sig_it = amxc_lqueue_remove(&sig_mngr->signal_queue);
-    signal_queue_item_t* item = amxc_llist_it_get_data(sig_it, signal_queue_item_t, it);
+    amxc_llist_it_t* it = amxc_llist_get_first(&amxp_sigctrl.pending_sigmngrs);
+    when_null(it, exit);
+
+    sig_mngr = amxc_llist_it_get_data(it, amxp_signal_mngr_t, it);
+
+    sig_it = amxc_lqueue_remove(&sig_mngr->signal_queue);
+    item = amxc_llist_it_get_data(sig_it, signal_queue_item_t, it);
 
     item->sig_mngr = sig_mngr;
 
@@ -182,6 +188,7 @@ static signal_queue_item_t* amxp_signal_dequeue(void) {
         amxc_llist_append(&amxp_sigctrl.sigmngrs, it);
     }
 
+exit:
     return item;
 }
 
