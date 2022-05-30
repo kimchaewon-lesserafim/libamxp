@@ -65,6 +65,7 @@ void test_sigmngr_new_delete(void** state);
 void test_sigmngr_delete_pending_sigs(void** state);
 void test_sigmngr_trigger(void** state);
 void test_sigmngr_emit(void** state);
+void test_sigmngr_suspend_resume(void** state);
 void test_sigmngr_connect_all(void** state);
 void test_sigmngr_connect_all2(void** state);
 void test_sigmngr_disconnect_all_1(void** state);

@@ -116,6 +116,7 @@ typedef struct _amxp_signal_mngr {
     bool enabled;                     /**< When set to false no signals are handled, signal manager is disabled */
     bool deleted;                     /**< Signal manager is deleted while handling signals */
     bool triggered;                   /**< Signal manager is currently handling signals */
+    bool suspended;                   /**< Signal manager is suspended, all events are queued but not handled until resumed  */
 } amxp_signal_mngr_t;
 
 /**
@@ -351,20 +352,61 @@ int amxp_sigmngr_deferred_call(amxp_signal_mngr_t* const sig_mngr,
 /**
    @ingroup amxp_signal
    @brief
-   Enables or disables the emitting of signals
+   Enables or disables the signal manager
 
-   When signal emitting is turned of, all emitted signals are discared, including
-   the signal data.
+   When a signal manager is disabled, all emitted signals or triggered signals
+   are discarded, including the signal data.
 
-   @param sig_mngr ponter to the sig_mngr pointer. Will be set to NULL
-   @param enable when true signal emitting is enabled, when false emitting of
-                 signals is blocked
+   @param sig_mngr pointer to the signal manager. Use NULL for the global signal manager.
+   @param enable when true signal emitting and triggering is enabled, when false emitting
+                 and triggering of signals is blocked for this signal manager.
 
    @return
    0 when successful, otherwise an error code
  */
 int amxp_sigmngr_enable(amxp_signal_mngr_t* const sig_mngr,
                         bool enable);
+
+/**
+   @ingroup amxp_signal
+   @brief
+   Suspends the handling of signals for the signal manager
+
+   When a signal manager is suspended, all emitted signals are queued but not handled
+   until the signal manager is resumed with @ref amxp_sigmngr_resume.
+
+   When a signal manager is suspended, all triggered signals are dropped including
+   the signal data.
+
+   When the signal manager was already suspended this functions returns a none-zero
+   value.
+
+   @param sig_mngr pointer to the signal manager. Use NULL for the global signal manager.
+
+   @return
+   0 when successful, otherwise an error code
+ */
+int amxp_sigmngr_suspend(amxp_signal_mngr_t* const sig_mngr);
+
+/**
+   @ingroup amxp_signal
+   @brief
+   Resumes the handling of signals for the signal manager
+
+   When a signal manager is resumed, all queued signals will be handled by the
+   eventloop.
+
+   After resuming a signal manager it will be possible to trigger signals again.
+
+   When the signal manager was not suspended this functions returns a none-zero
+   value.
+
+   @param sig_mngr pointer to the signal manager. Use NULL for the global signal manager.
+
+   @return
+   0 when successful, otherwise an error code
+ */
+int amxp_sigmngr_resume(amxp_signal_mngr_t* const sig_mngr);
 
 /**
    @ingroup amxp_signal

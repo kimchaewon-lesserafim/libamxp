@@ -124,7 +124,10 @@ static int amxp_signal_queue(const amxp_signal_t* const signal,
     }
     strcpy(item->sig_name, signal->name);
     amxc_lqueue_add(&signal->mngr->signal_queue, &item->it);
-    amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &signal->mngr->it);
+
+    if(!signal->mngr->suspended) {
+        amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &signal->mngr->it);
+    }
 
     retval = 0;
 
@@ -151,7 +154,10 @@ static int amxp_deferred_queue(amxp_signal_mngr_t* sigmngr,
     item->fn = fn;
     item->priv = priv;
     amxc_lqueue_add(&sigmngr->signal_queue, &item->it);
-    amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &sigmngr->it);
+
+    if(!sigmngr->suspended) {
+        amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &sigmngr->it);
+    }
 
     retval = 0;
 
@@ -321,6 +327,7 @@ int amxp_sigmngr_init(amxp_signal_mngr_t* sig_mngr) {
     sig_mngr->enabled = true;
     sig_mngr->deleted = false;
     sig_mngr->triggered = false;
+    sig_mngr->suspended = false;
 
     retval = 0;
 
@@ -419,7 +426,8 @@ void amxp_sigmngr_trigger_signal(amxp_signal_mngr_t* const sig_mngr,
     amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
 
     when_null(name, exit);
-    when_true(*name == 0, exit)
+    when_true(*name == 0, exit);
+    when_true(mngr->suspended, exit);
 
     signal = amxp_sigmngr_find_signal(mngr, name);
     if(signal != NULL) {
@@ -470,8 +478,10 @@ int amxp_sigmngr_deferred_call(amxp_signal_mngr_t* const sig_mngr,
 
     when_null(fn, exit);
 
-    write_length = write(amxp_sigctrl.sigpipe[1], "S", 1);
-    when_true(write_length != 1, exit);
+    if(!mngr->suspended) {
+        write_length = write(amxp_sigctrl.sigpipe[1], "S", 1);
+        when_true(write_length != 1, exit);
+    }
 
     retval = amxp_deferred_queue(mngr, fn, data, priv);
 
@@ -486,6 +496,45 @@ int amxp_sigmngr_enable(amxp_signal_mngr_t* const sig_mngr,
 
     mngr->enabled = enable;
 
+    return retval;
+}
+
+int amxp_sigmngr_suspend(amxp_signal_mngr_t* const sig_mngr) {
+    int retval = -1;
+    char buffer[1];
+    amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
+
+    when_true(mngr->suspended, exit);
+
+    amxc_llist_iterate(it, &mngr->signal_queue) {
+        when_true(read(amxp_sigctrl.sigpipe[0], buffer, 1) == -1, exit);
+    }
+
+    amxc_llist_append(&amxp_sigctrl.sigmngrs, &mngr->it);
+    mngr->suspended = true;
+    retval = 0;
+
+exit:
+    return retval;
+}
+
+int amxp_sigmngr_resume(amxp_signal_mngr_t* const sig_mngr) {
+    int retval = -1;
+    int write_length = 0;
+    amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
+
+    when_false(mngr->suspended, exit);
+    mngr->suspended = false;
+
+    amxc_llist_iterate(it, &mngr->signal_queue) {
+        write_length = write(amxp_sigctrl.sigpipe[1], "S", 1);
+        when_true(write_length != 1, exit);
+    }
+
+    amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &mngr->it);
+    retval = 0;
+
+exit:
     return retval;
 }
 
@@ -571,6 +620,7 @@ void amxp_signal_trigger(amxp_signal_t* const signal,
     sig_mngr = signal->mngr;
     when_false(sig_mngr->enabled, exit);
     when_true(sig_mngr->deleted, exit);
+    when_true(sig_mngr->suspended, exit);
 
     sig_name = strdup(signal->name);
     sig_mngr->triggered = true;
@@ -616,8 +666,10 @@ int amxp_signal_emit(const amxp_signal_t* const signal,
     when_false(sig_mngr->enabled, exit);
     when_true(sig_mngr->deleted, exit);
 
-    write_length = write(amxp_sigctrl.sigpipe[1], "S", 1);
-    when_true(write_length != 1, exit);
+    if(!sig_mngr->suspended) {
+        write_length = write(amxp_sigctrl.sigpipe[1], "S", 1);
+        when_true(write_length != 1, exit);
+    }
 
     retval = amxp_signal_queue(signal, data);
 
