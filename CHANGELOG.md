@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.1 - 2022-06-01(11:53:37 +0000)
+
+### Other
+
+- [amx] crash on amxp signal read
+
 ## Release v0.10.0 - 2022-05-30(08:19:52 +0000)
 
 ### New
