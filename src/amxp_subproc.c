@@ -251,8 +251,6 @@ int amxp_subproc_delete(amxp_subproc_t** subproc) {
     when_null(subproc, exit);
     when_null(*subproc, exit);
 
-    amxc_llist_it_take(&(*subproc)->it);
-
     for(int i = 0; i < AMXP_SUB_PROC_NR_PIPES; i++) {
         if((*subproc)->fd[i][AMXP_SUBPROC_FD_PARENT] >= 0) {
             close((*subproc)->fd[i][AMXP_SUBPROC_FD_PARENT]);
