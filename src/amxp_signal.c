@@ -178,6 +178,7 @@ static signal_queue_item_t* amxp_signal_dequeue(void) {
     when_null(it, exit);
 
     sig_mngr = amxc_llist_it_get_data(it, amxp_signal_mngr_t, it);
+    amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &sig_mngr->it);
 
     sig_it = amxc_lqueue_remove(&sig_mngr->signal_queue);
     item = amxc_llist_it_get_data(sig_it, signal_queue_item_t, it);

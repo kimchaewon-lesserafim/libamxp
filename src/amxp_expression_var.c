@@ -266,18 +266,20 @@ static void var_update_collection(amxc_llist_t* vars, amxc_string_t* part) {
         offset = 1;
     }
 
-    amxc_llist_for_each(it, vars) {
-        var_collector_t* c = amxc_container_of(it, var_collector_t, it);
+    amxc_llist_for_each(it1, vars) {
+        var_collector_t* c = amxc_container_of(it1, var_collector_t, it);
 
         if((token[0] == '*') || (token[0] == '[')) {
             var_update_filtered(c, &new_entries, token);
         } else {
             var_update_entry(c, token + offset);
         }
+
+        c = NULL;
     }
 
-    amxc_llist_for_each(it, &new_entries) {
-        amxc_llist_append(vars, it);
+    amxc_llist_for_each(it2, &new_entries) {
+        amxc_llist_append(vars, it2);
     }
 
     free(token);
