@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.4 - 2022-08-18(12:50:15 +0000)
+
+### Changes
+
+- [GL-B1300] Various components failing to open Service in firewall due to high load and multiple interface toggling
+
 ## Release v0.10.3 - 2022-08-17(08:30:11 +0000)
 
 ### Changes
