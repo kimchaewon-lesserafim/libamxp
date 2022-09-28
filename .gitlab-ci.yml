@@ -7,3 +7,8 @@ variables:
 include:
   - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
 
+check:scan-build:
+  extends: .check:scan-build
+  allow_failure: false
+  artifacts:
+    when: on_failure
