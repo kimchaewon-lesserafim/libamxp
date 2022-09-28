@@ -30,7 +30,7 @@ CFLAGS += -Werror -Wall -Wextra \
           -Wformat=2 -Wno-unused-parameter -Wshadow \
           -Wwrite-strings  -Wredundant-decls \
 		  -Wpedantic -Wno-format-nonliteral \
-          -fPIC -g3 -Wmissing-declarations  \
+          -fPIC -g3 -O2 -Wmissing-declarations  \
 		  $(addprefix -I ,$(INCDIRS)) -I$(OBJDIR) \
 		  -pthread
 
