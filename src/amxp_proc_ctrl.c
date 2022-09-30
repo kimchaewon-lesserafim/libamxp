@@ -107,7 +107,7 @@ static void amxp_proc_ctrl_stopped(UNUSED const char* const event_name,
     amxp_timer_stop(proc->timer);
     amxp_proc_ctrl_stop_childs(proc);
 
-    amxp_sigmngr_trigger_signal(NULL, "proc:stopped", &pid);
+    amxp_sigmngr_emit_signal(NULL, "proc:stopped", &pid);
 
 leave:
     amxc_var_clean(&pid);

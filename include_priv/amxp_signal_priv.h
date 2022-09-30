@@ -82,7 +82,7 @@ typedef struct _amxp_slot {
     bool deleted;
 } amxp_slot_t;
 
-void PRIVATE amxp_slot_delete(amxp_slot_t** slot);
+void PRIVATE amxp_free_slots(amxc_llist_it_t* it);
 
 void PRIVATE amxp_get_sigmngrs(amxc_llist_t** sigmngrs,
                                amxc_llist_t** pending_sigmngrs);

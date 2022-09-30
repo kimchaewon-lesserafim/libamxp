@@ -245,6 +245,8 @@ void test_slot_connect_all(UNUSED void** state) {
 
     amxp_slot_disconnect_all(test_slot1);
     amxp_slot_disconnect_all(test_slot2);
+    assert_int_equal(amxc_llist_size(&sig1->slots), 0);
+    assert_int_equal(amxc_llist_size(&sig2->slots), 0);
 
     amxp_signal_trigger(sig1, NULL);
     amxp_signal_trigger(sig2, NULL);
