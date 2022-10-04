@@ -490,7 +490,7 @@ int amxp_expr_find_var_paths(const amxc_var_t* const var,
    Result: {"'94:83:c4:06:da:66'.0.'Extender'" = true, "'94:83:c4:06:da:66'.1.'Extender'" = false }
 
    @param var the composite variant
-   @param paths a htable that will be filled with all paths and values of the variants
+   @param values a htable that will be filled with all paths and values of the variants
                 that match the given path
    @param path the variant path, it may contain wildcards or expressions
 

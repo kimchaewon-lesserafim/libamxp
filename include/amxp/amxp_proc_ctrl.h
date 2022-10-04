@@ -190,9 +190,6 @@ int amxp_proc_ctrl_stop(amxp_proc_ctrl_t* proc);
 
    @param proc pointer to amxp_proc_ctrl_t structure, previously allocated with @ref amxp_proc_ctrl_new
    @param minutes new active time
-
-   @return
-   0 when successful, otherwise an error code
  */
 void amxp_proc_ctrl_set_active_duration(amxp_proc_ctrl_t* proc, uint32_t minutes);
 

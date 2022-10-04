@@ -283,9 +283,6 @@ int amxp_slot_disconnect_signal_with_priv(amxp_signal_mngr_t* sig_mngr,
    regular expression slot (see @ref amxp_slot_connect_filtered)
 
    @param fn the slot function (callback function)
-
-   @return
-   0 when disconnection was successful, otherwise an error occurred
  */
 void amxp_slot_disconnect_all(amxp_slot_fn_t fn);
 
