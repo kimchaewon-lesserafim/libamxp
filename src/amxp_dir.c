@@ -189,7 +189,7 @@ int amxp_dir_owned_make(const char* path, const mode_t mode, uid_t uid, gid_t gi
 
         retval = mkdir(dir, mode);
         when_failed(retval, exit);
-        if((uid != 0) && (gid != 0)) {
+        if((uid != 0) || (gid != 0)) {
             retval = chown(dir, uid, gid);
             when_failed(retval, exit);
         }
@@ -200,7 +200,7 @@ int amxp_dir_owned_make(const char* path, const mode_t mode, uid_t uid, gid_t gi
     if(stat(dir, &sb) != 0) {
         retval = mkdir(dir, mode);
         when_failed(retval, exit);
-        if((uid != 0) && (gid != 0)) {
+        if((uid != 0) || (gid != 0)) {
             retval = chown(dir, uid, gid);
         }
     }
