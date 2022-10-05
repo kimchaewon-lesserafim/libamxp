@@ -8,6 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.0 - 2022-10-05(12:00:54 +0000)
+
+### New
+
+- Add directory utility functions
+
+### Fixes
+
+- When signals are triggered in a recursive way it can lead to segfaults
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.10.6 - 2022-09-12(12:26:18 +0000)
 
 ### Changes
