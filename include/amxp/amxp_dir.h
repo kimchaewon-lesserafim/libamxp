@@ -90,8 +90,12 @@ extern "C"
 
    @param name full path of the matching file or directory
    @param priv a pointer to some data, provided to @ref amxp_dir_scan
+
+   @return
+   When the callback function returns a non-zero value, the scan of the
+   directory stops.
  */
-typedef  void (* amxp_dir_match_fn_t) (const char* name, void* priv);
+typedef  int (* amxp_dir_match_fn_t) (const char* name, void* priv);
 
 /**
    @ingroup amxp_dir
@@ -110,6 +114,26 @@ typedef  void (* amxp_dir_match_fn_t) (const char* name, void* priv);
    0 when all directories has been created, otherwise an error occurred
  */
 int amxp_dir_make(const char* path, const mode_t mode);
+
+/**
+   @ingroup amxp_dir
+   @brief
+   Creates sub-directories and changes ownership.
+
+   This function will create all sub-directories, if not existing yet.
+
+   When a (sub)directory is created and the given user id and group id are not 0,
+   ownership is changed and set to the given user id and group id.
+
+   @param path relative or absolute path to sub-directories that needs to be created
+   @param mode the argument mode specifies the permissions to use
+   @param uid a user id
+   @param gid a group id
+
+   @return
+   0 when all directories has been created, otherwise an error occurred
+ */
+int amxp_dir_owned_make(const char* path, const mode_t mode, uid_t uid, gid_t gid);
 
 /**
    @ingroup amxp_dir
@@ -145,6 +169,23 @@ int amxp_dir_scan(const char* path,
                   bool recursive,
                   amxp_dir_match_fn_t fn,
                   void* priv);
+
+/**
+   @ingroup amxp_dir
+   @brief
+   Checks if a directory is empty
+
+   A directory is considered empty when it doesn't contain any file or sub-directory.
+
+   if the given path doesn't exist or is not a directory this function will return
+   false.
+
+   @param path relative or absolute path to a directory that needs to be scanned
+
+   @return
+   true when the directory is empty.
+ */
+bool amxp_dir_is_empty(const char* path);
 
 #ifdef __cplusplus
 }

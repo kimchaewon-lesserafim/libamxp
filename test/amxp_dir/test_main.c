@@ -69,6 +69,7 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_dir_make),
         cmocka_unit_test(test_dir_scan),
+        cmocka_unit_test(test_dir_is_empty),
     };
     return cmocka_run_group_tests_name("amxp-dir", tests, NULL, NULL);
 }

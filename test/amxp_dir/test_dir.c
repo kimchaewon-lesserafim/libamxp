@@ -79,13 +79,15 @@
 
 #include "test_dir.h"
 
-static void test_add_to_list(const char* name, void* priv) {
+static int test_add_to_list(const char* name, void* priv) {
     amxc_string_t* f = NULL;
     amxc_llist_t* l = (amxc_llist_t*) priv;
 
     amxc_string_new(&f, 0);
     amxc_string_setf(f, "%s", name);
     amxc_llist_append(l, &f->it);
+
+    return 0;
 }
 
 void test_dir_make(UNUSED void** state) {
@@ -119,7 +121,11 @@ void test_dir_scan(UNUSED void** state) {
     assert_int_equal(amxc_llist_size(&files), 0);
     amxc_llist_clean(&files, amxc_string_list_it_free);
 
-    assert_int_equal(amxp_dir_scan(".", "d_type in [DT_BLK, DT_CHR, DT_FIFO, DT_SOCK]", true, test_add_to_list, &files), 0);
+    assert_int_equal(amxp_dir_scan(".", "d_type in [DT_BLK, DT_CHR, DT_FIFO, DT_SOCK, DT_UNKNOWN]", true, test_add_to_list, &files), 0);
+    assert_int_equal(amxc_llist_size(&files), 0);
+    amxc_llist_clean(&files, amxc_string_list_it_free);
+
+    assert_int_equal(amxp_dir_scan(".", "d_type == DT_INVALID", true, test_add_to_list, &files), 0);
     assert_int_equal(amxc_llist_size(&files), 0);
     amxc_llist_clean(&files, amxc_string_list_it_free);
 
@@ -129,4 +135,24 @@ void test_dir_scan(UNUSED void** state) {
 
     assert_int_not_equal(amxp_dir_scan("/notexisting", NULL, true, test_add_to_list, &files), 0);
     assert_true(amxc_llist_is_empty(&files));
+
+    assert_int_not_equal(amxp_dir_scan(NULL, NULL, true, test_add_to_list, &files), 0);
+    assert_true(amxc_llist_is_empty(&files));
+
+    assert_int_not_equal(amxp_dir_scan("", NULL, true, test_add_to_list, &files), 0);
+    assert_true(amxc_llist_is_empty(&files));
+
+    assert_int_not_equal(amxp_dir_scan("./test_dir.c", NULL, true, test_add_to_list, &files), 0);
+    assert_true(amxc_llist_is_empty(&files));
+}
+
+void test_dir_is_empty(UNUSED void** state) {
+    assert_false(amxp_dir_is_empty("."));
+    assert_false(amxp_dir_is_empty(""));
+    assert_false(amxp_dir_is_empty(NULL));
+
+    assert_false(amxp_dir_is_empty("./subdir"));
+    assert_true(amxp_dir_is_empty("./subdir/nextlevel"));
+
+    assert_false(amxp_dir_is_empty("./test_dir.c"));
 }

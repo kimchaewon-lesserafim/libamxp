@@ -110,6 +110,10 @@ static amxp_expr_status_t amxp_expr_dir_get_field(UNUSED amxp_expr_t* expr,
     return status;
 }
 
+static int amxp_dir_check_is_empty(UNUSED const char* name, UNUSED void* priv) {
+    return -1;
+}
+
 static int amxp_dir_scan_impl(const char* path,
                               amxp_expr_t* expr,
                               bool recursive,
@@ -124,6 +128,8 @@ static int amxp_dir_scan_impl(const char* path,
     dp = opendir(path);
     when_null(dp, exit);
 
+    retval = 0;
+
     for(ep = readdir(dp); ep; ep = readdir(dp)) {
         if(ep->d_name[0] == '.') {
             continue;
@@ -131,7 +137,8 @@ static int amxp_dir_scan_impl(const char* path,
         amxc_string_setf(&filename, "%s/%s", path, ep->d_name);
         if((expr == NULL) || amxp_expr_evaluate(expr, amxp_expr_dir_get_field, ep, NULL)) {
             if(fn != NULL) {
-                fn(amxc_string_get(&filename, 0), priv);
+                retval = fn(amxc_string_get(&filename, 0), priv);
+                when_failed(retval, exit);
             }
         }
         if(recursive && (ep->d_type == DT_DIR)) {
@@ -139,8 +146,6 @@ static int amxp_dir_scan_impl(const char* path,
             when_failed(retval, exit);
         }
     }
-
-    retval = 0;
 
 exit:
     amxc_string_clean(&filename);
@@ -150,7 +155,7 @@ exit:
     return retval;
 }
 
-int amxp_dir_make(const char* path, const mode_t mode) {
+int amxp_dir_owned_make(const char* path, const mode_t mode, uid_t uid, gid_t gid) {
     int retval = -1;
     char* dir = NULL;
     char* current = NULL;
@@ -184,17 +189,29 @@ int amxp_dir_make(const char* path, const mode_t mode) {
 
         retval = mkdir(dir, mode);
         when_failed(retval, exit);
+        if((uid != 0) && (gid != 0)) {
+            retval = chown(dir, uid, gid);
+            when_failed(retval, exit);
+        }
         *current = '/';
         current = strchr(current + 1, '/');
     }
 
     if(stat(dir, &sb) != 0) {
         retval = mkdir(dir, mode);
+        when_failed(retval, exit);
+        if((uid != 0) && (gid != 0)) {
+            retval = chown(dir, uid, gid);
+        }
     }
 
 exit:
     free(dir);
     return retval;
+}
+
+int amxp_dir_make(const char* path, const mode_t mode) {
+    return amxp_dir_owned_make(path, mode, 0, 0);
 }
 
 int amxp_dir_scan(const char* path,
@@ -222,4 +239,14 @@ exit:
     amxp_expr_delete(&expr);
     return retval;
 
+}
+
+bool amxp_dir_is_empty(const char* path) {
+    bool retval = true;
+
+    if(amxp_dir_scan(path, NULL, false, amxp_dir_check_is_empty, NULL)) {
+        retval = false;
+    }
+
+    return retval;
 }
