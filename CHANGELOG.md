@@ -8,12 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
-## Release v0.11.1 - 2022-10-05(13:51:03 +0000)
-
-### Fixes
-
-- Apply change owner when uid or gid is different from zero
-
 ## Release v0.11.0 - 2022-10-05(12:00:54 +0000)
 
 ### New
