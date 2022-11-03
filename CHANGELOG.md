@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.4 - 2022-11-03(11:09:45 +0000)
+
+### Other
+
+- Add ^= expression operator
+
 ## Release v0.11.3 - 2022-11-03(10:11:45 +0000)
 
 ### Other
