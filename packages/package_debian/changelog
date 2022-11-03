@@ -1,3 +1,9 @@
+libamxp (0.11.3) unstable; urgency=medium
+
+  * Add function to check if string is safe to build expressions with
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 03 Nov 2022 10:11:45 +0000
+
 libamxp (0.11.2) unstable; urgency=medium
 
 

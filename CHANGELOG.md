@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.3 - 2022-11-03(10:11:45 +0000)
+
+### Other
+
+- Add function to check if string is safe to build expressions with
+
 ## Release v0.11.2 - 2022-10-14(11:32:03 +0000)
 
 ## Release v0.11.1 - 2022-10-05(13:51:03 +0000)
