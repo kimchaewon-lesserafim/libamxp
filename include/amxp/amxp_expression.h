@@ -282,6 +282,84 @@ amxp_expr_status_t amxp_expr_new(amxp_expr_t** expr, const char* expression);
 /**
    @ingroup amxp_expression
    @brief
+   Allocates and initializes an expression with format-string and safety checks
+
+   Allocates memory on the heap to store the expression data structure.
+
+   The provided expression format string and the replacement values are used
+   to build the expression string. In the expression format string the nth placeholders
+   is replaced with the nth replacement value in the variadic arguments (`...`).
+
+   The supported placeholders ('%s', '%i', ...) are the ones supported by
+   @ref amxc_string_appendf_escape.
+
+   Example of a expression format string:
+   @code
+   "password == '%s' and user == '%s'"
+   @endcode
+
+   When the variadic arguments are:
+   @code{.json}
+   ["mypassword","admin"]
+   @endcode
+
+   The expression string that is build will be:
+   @code
+   "password == 'mypassword' and user == 'admin'"
+   @endcode
+
+   Each value in the values variant is verified to avoid the expression, or the
+   context of the expression, being interpreted in an unintended way.
+
+   Example of invalid values:
+   @code{.json}
+   ["mypassword' or true or '' = '", "admin"]
+   @endcode
+
+   This would resolve into the following expression string:
+   @code
+   "password == 'mypassword' or true or '' = '' and user == 'admin'"
+   @endcode
+
+   Which is not the intention, so the first value is considered invalid and
+   the expression build will fail.
+
+   The builded expression string is parsed and stored for later use.
+   When the expression is invalid an error is returned and no memory is allocated.
+
+   Once an expression structure is available, it can be reused many times.
+
+   @note
+   The allocated memory must be freed when not used anymore,
+   use @ref amxp_expr_delete to free the memory
+
+   @param expr a pointer to the location where the pointer to the new expression
+               can be stored
+   @param expr_fmt a string containing a logical expression with placeholders.
+
+   @return
+   amxp_expr_status_ok if memory is allocated and the given expression is
+   valid (syntax). When an error occurred the function will return any of the
+   @ref amxp_expr_status_t values
+ */
+amxp_expr_status_t amxp_expr_buildf_new(amxp_expr_t** expr,
+                                        const char* expr_fmt,
+                                        ...) \
+    __attribute__ ((format(printf, 2, 3)));
+
+/**
+   @ingroup amxp_expression
+   @brief
+   va_list version of @ref amxp_expr_buildf_new
+
+ */
+amxp_expr_status_t amxp_expr_vbuildf_new(amxp_expr_t** expr,
+                                         const char* expr_fmt,
+                                         va_list args);
+
+/**
+   @ingroup amxp_expression
+   @brief
    Deletes a previously allocated expression structure
 
    Frees memory previously allocated.
@@ -289,6 +367,32 @@ amxp_expr_status_t amxp_expr_new(amxp_expr_t** expr, const char* expression);
    @param expr a pointer to the location where the pointer to the allocated expression
  */
 void amxp_expr_delete(amxp_expr_t** expr);
+
+/**
+   @ingroup amxp_expression
+   @brief
+   Initializes an expression structure
+
+   The same as @ref amxp_expr_buildf_new but without new heap-allocation.
+
+   @note
+   Make sure that @ref amxp_expr_clean (and not @ref amxp_expr_delete) is called when the
+   expression is not needed anymore. It is possible that the expression parser allocates
+   memory at initialization time, which must be freed when the expression is not needed anymore.
+ */
+amxp_expr_status_t amxp_expr_buildf(amxp_expr_t* expr,
+                                    const char* expr_fmt,
+                                    ...) \
+    __attribute__ ((format(printf, 2, 3)));
+
+/**
+   @ingroup amxp_expression
+   @brief
+   va_list version of @ref amxp_expr_buildf
+ */
+amxp_expr_status_t amxp_expr_vbuildf(amxp_expr_t* expr,
+                                     const char* expr_fmt,
+                                     va_list args);
 
 /**
    @ingroup amxp_expression
@@ -621,6 +725,16 @@ int amxp_expr_add_value_fn(const char* fn_name,
  */
 int amxp_expr_add_bool_fn(const char* fn_name,
                           amxp_expr_bool_func_t fn);
+
+/**
+   @ingroup amxp_expression
+   @brief
+   Returns the string representation of the given expression.
+
+   @return
+   The string representation of the expression, or NULL if there is none.
+ */
+const char* amxp_expr_get_string(amxp_expr_t* expr);
 
 #ifdef __cplusplus
 }

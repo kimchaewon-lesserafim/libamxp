@@ -86,6 +86,14 @@ int main(void) {
         cmocka_unit_test(test_contains_no_data),
         cmocka_unit_test(test_contains_invalid_usage),
         cmocka_unit_test(test_flag_expressions),
+        cmocka_unit_test(test_buildf_expression),
+        cmocka_unit_test(test_buildf_expression_allocate),
+        cmocka_unit_test(test_buildf_expression_invalid_value),
+        cmocka_unit_test(test_buildf_expression_all_whitelisted),
+        cmocka_unit_test(test_buildf_expression_invalid_args),
+        cmocka_unit_test(test_buildf_are_strings_safe),
+        cmocka_unit_test(test_get_string),
+        cmocka_unit_test(test_get_string_null),
     };
     return cmocka_run_group_tests_name("amxp-expression", tests, NULL, NULL);
 }

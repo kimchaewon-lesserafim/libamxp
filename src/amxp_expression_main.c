@@ -364,6 +364,25 @@ exit:
     return retval;
 }
 
+static bool amxp_expr_is_safe_value(const char* string) {
+    if(string == NULL) {
+        return false;
+    }
+    for(const char* c = string; *c != '\0'; c++) {
+        bool is_whitelisted =
+            *c == ' '
+            || *c == '!'
+            || (*c >= '#' && *c <= '&')
+            || (*c >= '(' && *c <= '[')
+            || (*c >= ']' && *c <= '_')
+            || (*c >= 'a' && *c <= '~');
+        if(!is_whitelisted) {
+            return false;
+        }
+    }
+    return true;
+}
+
 void amxp_expr_msg(amxp_expr_t* expr, const char* format, ...) {
     va_list args;
     va_start(args, format);
@@ -519,6 +538,38 @@ exit:
     return;
 }
 
+amxp_expr_status_t amxp_expr_vbuildf_new(amxp_expr_t** expr,
+                                         const char* expr_fmt,
+                                         va_list args) {
+    amxp_expr_status_t retval = amxp_expr_status_unknown_error;
+    when_null(expr, exit);
+    when_null(expr_fmt, exit);
+
+    *expr = (amxp_expr_t*) calloc(1, sizeof(amxp_expr_t));
+    when_null((*expr), exit);
+
+    retval = amxp_expr_vbuildf(*expr, expr_fmt, args);
+
+exit:
+    if((retval != 0) && (expr != NULL) && (*expr != NULL)) {
+        amxp_expr_clean(*expr);
+        free(*expr);
+        *expr = NULL;
+    }
+    return retval;
+}
+
+amxp_expr_status_t amxp_expr_buildf_new(amxp_expr_t** expr,
+                                        const char* expr_fmt,
+                                        ...) {
+    va_list args;
+    amxp_expr_status_t retval = amxp_expr_status_unknown_error;
+    va_start(args, expr_fmt);
+    retval = amxp_expr_vbuildf_new(expr, expr_fmt, args);
+    va_end(args);
+    return retval;
+}
+
 amxp_expr_status_t amxp_expr_init(amxp_expr_t* expr,
                                   const char* expression) {
     amxp_expr_status_t retval = amxp_expr_status_unknown_error;
@@ -547,6 +598,40 @@ exit:
     return retval;
 }
 
+amxp_expr_status_t amxp_expr_vbuildf(amxp_expr_t* expr,
+                                     const char* expr_fmt,
+                                     va_list args) {
+    amxp_expr_status_t retval = amxp_expr_status_unknown_error;
+    int status = -1;
+    amxc_string_t expression;
+
+    amxc_string_init(&expression, 0);
+
+    when_null(expr, exit);
+    when_null(expr_fmt, exit);
+
+    memset(expr, 0, sizeof(amxp_expr_t));
+
+    status = amxc_string_vappendf_checked(&expression, amxp_expr_is_safe_value, expr_fmt, args);
+    when_failed(status, exit);
+    retval = amxp_expr_init(expr, amxc_string_get(&expression, 0));
+
+exit:
+    amxc_string_clean(&expression);
+    return retval;
+}
+
+amxp_expr_status_t amxp_expr_buildf(amxp_expr_t* expr,
+                                    const char* expr_fmt,
+                                    ...) {
+    va_list args;
+    amxp_expr_status_t retval = amxp_expr_status_unknown_error;
+    va_start(args, expr_fmt);
+    retval = amxp_expr_vbuildf(expr, expr_fmt, args);
+    va_end(args);
+    return retval;
+}
+
 void amxp_expr_clean(amxp_expr_t* expr) {
     when_null(expr, exit);
 
@@ -569,6 +654,7 @@ bool amxp_expr_evaluate(amxp_expr_t* expr,
     bool rv = false;
     int length = 0;
     when_null(expr, exit);
+    when_null(expr->expression, exit);
 
     expr->status = amxp_expr_status_ok;
     length = strlen(expr->expression);
@@ -639,6 +725,10 @@ int amxp_expr_add_bool_fn(const char* fn_name,
 
 exit:
     return retval;
+}
+
+const char* amxp_expr_get_string(amxp_expr_t* expr) {
+    return expr ? expr->expression : NULL;
 }
 
 CONSTRUCTOR_LVL(101) static void amxp_expr_functions_init(void) {

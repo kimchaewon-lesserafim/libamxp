@@ -707,7 +707,6 @@ void test_flag_expressions(UNUSED void** state) {
     amxp_expr_clean(&expression);
 }
 
-
 void test_in_operators(UNUSED void** state) {
     amxp_expr_t expression;
     amxp_expr_status_t status = 0;
@@ -725,4 +724,112 @@ void test_in_operators(UNUSED void** state) {
         assert_int_equal(status, 0);
         amxp_expr_clean(&expression);
     }
+}
+
+void test_buildf_expression(UNUSED void** state) {
+    amxp_expr_t expression;
+    const char* expr_fmt = "'Some text' in ['%s', '%s']";
+
+    printf("Building \"%s\"\n", expr_fmt);
+    assert_int_equal(amxp_expr_buildf(&expression, expr_fmt, "some value", "other value"), amxp_expr_status_ok);
+    amxp_expr_clean(&expression);
+}
+
+void test_buildf_expression_allocate(UNUSED void** state) {
+    amxp_expr_t* expression = NULL;
+    const char* expr_fmt = "'Some text' in ['%s', '%s']";
+
+    printf("Building \"%s\"\n", expr_fmt);
+    assert_int_equal(amxp_expr_buildf_new(&expression, expr_fmt, "some value", "other value"), amxp_expr_status_ok);
+    amxp_expr_delete(&expression);
+}
+
+void test_buildf_expression_invalid_value(UNUSED void** state) {
+    amxp_expr_t expression;
+    const char* expr_fmt = "password == '%s'";
+
+    printf("Building \"%s\"\n", expr_fmt);
+    assert_int_not_equal(amxp_expr_buildf(&expression, expr_fmt, "not password' or '' == '"), amxp_expr_status_ok);
+    amxp_expr_clean(&expression);
+}
+
+void test_buildf_expression_all_whitelisted(UNUSED void** state) {
+    amxp_expr_t expression;
+    const char* expr_fmt = "test == '%s'";
+
+    printf("Building \"%s\"\n", expr_fmt);
+    assert_int_equal(amxp_expr_buildf(&expression, expr_fmt, "Whitelisted according to specs:"
+                                      "!#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~",
+                                      "other value"), amxp_expr_status_ok);
+    amxp_expr_clean(&expression);
+}
+
+void test_buildf_expression_invalid_args(UNUSED void** state) {
+    amxp_expr_t expression;
+    const char* bad_expr_fmt = "test == '%s']";
+    const char* good_expr_fmt = "test == '%s'";
+
+    assert_int_not_equal(amxp_expr_buildf(&expression, bad_expr_fmt, "test", "other value"), amxp_expr_status_ok);
+    assert_int_not_equal(amxp_expr_buildf(NULL, good_expr_fmt, "test"), amxp_expr_status_ok);
+    assert_int_not_equal(amxp_expr_buildf(&expression, NULL), amxp_expr_status_ok);
+
+    amxp_expr_clean(&expression);
+}
+
+static void s_testhelper_buildf(bool expect_accepted, const char* string) {
+    amxp_expr_t expression;
+    amxp_expr_status_t status_eval = amxp_expr_status_unknown_error;
+    amxp_expr_status_t status_build = amxp_expr_buildf(&expression, "'%s' == '%s'", string, string);
+    bool matched = amxp_expr_eval(&expression, &status_eval);
+    if(expect_accepted) {
+        assert_true(matched);
+        assert_int_equal(status_build, amxp_expr_status_ok);
+        amxp_expr_clean(&expression);
+    } else {
+        assert_false(matched);
+        assert_int_not_equal(status_build, amxp_expr_status_ok);
+    }
+}
+
+void test_buildf_are_strings_safe(UNUSED void** state) {
+    s_testhelper_buildf(true, "192.168.1.1");
+    s_testhelper_buildf(true, "AA:BB:CC:DD:EE:FF");
+    s_testhelper_buildf(true, "Hello world!");
+    s_testhelper_buildf(true, "Whitelisted according to specs: !#$%&()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~");
+    s_testhelper_buildf(true, "");
+
+    s_testhelper_buildf(false, "notpasword' or '' == '");
+    s_testhelper_buildf(false, "notpasword\" or \"\" == \"");
+    s_testhelper_buildf(false, "192.168.1.1\"); PasswordManager.MasterPassword=hacked; #");
+    s_testhelper_buildf(false, "192.168.1.1\\");
+    s_testhelper_buildf(false, "We ♥ UTF-8 but it is currently not whitelisted");
+}
+
+void test_get_string(UNUSED void** state) {
+    const char* expr_string = NULL;
+
+    // GIVEN an expression
+    amxp_expr_t expr;
+    amxp_expr_buildf(&expr, "username == '%s'", "Alice");
+
+    // WHEN retrieiving its string representation
+    expr_string = amxp_expr_get_string(&expr);
+
+    // THEN the string representation is returned
+    assert_string_equal("username == 'Alice'", expr_string);
+
+    amxp_expr_clean(&expr);
+}
+
+void test_get_string_null(UNUSED void** state) {
+    const char* expr_string = NULL;
+
+    // GIVEN a NULL expression
+    amxp_expr_t* expr = NULL;
+
+    // WHEN retrieving its string representation
+    expr_string = amxp_expr_get_string(expr);
+
+    // THEN NULL is returned
+    assert_null(expr_string);
 }

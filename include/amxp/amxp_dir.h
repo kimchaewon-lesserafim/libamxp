@@ -68,7 +68,7 @@ extern "C"
 
 #include <stdbool.h>
 #include <unistd.h>
-#include <fcntl.h> 
+#include <fcntl.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 

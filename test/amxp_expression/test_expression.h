@@ -81,5 +81,13 @@ void test_contains_no_data(void** state);
 void test_contains_invalid_usage(void** state);
 void test_flag_expressions(void** state);
 void test_in_operators(void** state);
+void test_buildf_expression(void** state);
+void test_buildf_expression_allocate(void** state);
+void test_buildf_expression_invalid_value(void** state);
+void test_buildf_expression_all_whitelisted(void** state);
+void test_buildf_expression_invalid_args(void** state);
+void test_buildf_are_strings_safe(void** state);
+void test_get_string(void** state);
+void test_get_string_null(void** state);
 
 #endif // __TEST_EXPRESSION_H__
