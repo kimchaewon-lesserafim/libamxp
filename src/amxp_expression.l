@@ -208,6 +208,9 @@ in                        { yylval->comp = amxp_expr_comp_in;
 "~="                      { yylval->comp = amxp_expr_comp_contains;
                             return COMPERATOR;
                           }
+"^="                      { yylval->comp = amxp_expr_comp_equals_ignorecase;
+                            return COMPERATOR;
+                          }
 (?i:true)                 { yylval->boolean = true;
                             return BOOL;
                           }

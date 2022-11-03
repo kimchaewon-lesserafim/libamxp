@@ -81,6 +81,7 @@ typedef struct _evaluator {
 } eval_t;
 
 #include <amxc/amxc_macros.h>
+
 void test_can_create_expression(UNUSED void** state) {
     amxp_expr_t expression;
     amxp_expr_t* expr = NULL;
@@ -714,13 +715,13 @@ void test_in_operators(UNUSED void** state) {
         { true, "'Some text' in ['Some text', 'other value']"},
         { false, "'Some text' in ['some value', 'other value']"},
         { true, "['Some text', 'other value'] ~= 'Some text'"},
-        { false, "['some value', 'other value'] ~= 'Some text"},
+        { false, "['some value', 'other value'] ~= 'Some text'"},
     };
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
         printf("Evaluating \"%s\"\n", evals[i].text);
         assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
-        assert_true(amxp_expr_eval_var(&expression, NULL, &status) == evals[i].result);
+        assert_true(amxp_expr_evaluate(&expression, NULL, NULL, &status) == evals[i].result);
         assert_int_equal(status, 0);
         amxp_expr_clean(&expression);
     }
@@ -833,3 +834,60 @@ void test_get_string_null(UNUSED void** state) {
     // THEN NULL is returned
     assert_null(expr_string);
 }
+
+void test_equals_ignorecase(UNUSED void** state) {
+    amxc_var_t data;
+
+    eval_t evals[] = {
+        // Case: Exactly the same
+        { true, "'HELLO world' ^= 'HELLO world'"},
+        // Case: upper/lowercase different
+        { true, "'HELLO world' ^= 'hello WORLD'"},
+        { true, "'HELLO WORLD' ^= 'hello world'"},
+        { true, "'hello world' ^= 'HELLO WORLD'"},
+        // Case: different characters
+        { false, "'hello world' ^= 'hallo world'"},
+        // Expression is substring
+        { false, "'abcd' ^= 'abc'"},
+        { false, "'abcd' ^= 'bcd'"},
+        { false, "'abcd' ^= 'bc'"},
+        { false, "'abcd' ^= ''"},
+        // Expression is superstring
+        { false, "'abc' ^= 'abcd'"},
+        { false, "'bcd' ^= 'abcd'"},
+        { false, "'bc' ^= 'abcd'"},
+        { false, "'' ^= 'abcd'"},
+        // Case: Special characters
+        { true, "'~♥!@#$%^&*(){}?+_SZVWwvzs-/=][' ^= '~♥!@#$%^&*(){}?+_SZVWwvzs-/=]['"},
+        { false, "'~♥!@#$%^&*(){}?+_SZVWwvzs-/=][' ^= '~♥!@#$%^&*(){}?+_SZVWwvzs-/=[]'"},
+        // Case: quote characters
+        { true, "'He said: \"Hello.\"' ^= 'He said: \"Hello.\"'"},
+        { true, "\"He said: 'Hello.'\" ^= \"He said: 'Hello.'\""},
+        { false, "\"He said: 'Hello.'\" ^= 'He said: \"Hello.\"'"},
+        // Case: Not a string
+        { true, "Number ^= '100'" },
+        { true, "Boolean ^= \"false\"" },
+        { true, "Boolean ^= \"FaLsE\"" },
+        { false, "Boolean ^= \"true\"" },
+        { true, "CSVText ^= \"the,BIG,brown,fox,jumped\""},
+    };
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(uint32_t, &data, "Number", 100);
+    amxc_var_add_key(bool, &data, "Boolean", false);
+    amxc_var_add_key(csv_string_t, &data, "CSVText", "The,big,brown,fox,jumped");
+
+    for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        amxp_expr_t expression;
+        amxp_expr_status_t status = amxp_expr_status_unknown_error;
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        assert_int_equal(amxp_expr_eval_var(&expression, &data, &status), evals[i].result);
+        assert_int_equal(status, 0);
+        amxp_expr_clean(&expression);
+    }
+
+    amxc_var_clean(&data);
+}
+

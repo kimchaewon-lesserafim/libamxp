@@ -115,6 +115,13 @@ extern "C"
             the strings are used as an array of values.
             When the right value is a string, the check will verify if the value
             occurst at least once in the string.
+   - "~=" - checks if an array of values contains a value, left value must be an array.
+            When left value is a comma separated string or a space sperated string
+            the strings are used as an array of values.
+            If the left value is a string, the check will verify if the value occurs
+            at least once in the string.
+   - "^=" - string comparison ignoring uppercase/lowercase. Both the left value and the right value
+            are converted to string before doing the comparison.
 
    Supported logical operators:
    - "not", "!" - not

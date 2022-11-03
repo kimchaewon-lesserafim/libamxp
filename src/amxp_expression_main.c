@@ -217,6 +217,34 @@ static bool amxp_expr_in_string(amxc_var_t* lvalue,
     return retval;
 }
 
+static bool amxp_expr_equals_ignorecase(amxp_expr_t* expr,
+                                        amxc_var_t* lvalue,
+                                        amxc_var_t* rvalue) {
+    bool retval = false;
+    char* lvalue_str = NULL;
+    char* rvalue_str = NULL;
+
+    lvalue_str = amxc_var_dyncast(cstring_t, lvalue);
+    if(lvalue_str == NULL) {
+        expr->status = amxp_expr_status_invalid_value;
+        goto exit;
+    }
+
+    rvalue_str = amxc_var_dyncast(cstring_t, rvalue);
+    if(rvalue_str == NULL) {
+        expr->status = amxp_expr_status_unknown_error;
+        goto exit;
+    }
+
+    retval = 0 == strcasecmp(lvalue_str, rvalue_str);
+
+exit:
+    free(lvalue_str);
+    free(rvalue_str);
+
+    return retval;
+}
+
 static bool amxp_expr_is_simple_type(amxc_var_t* value) {
     int type = amxc_var_type_of(value);
     return !(type == AMXC_VAR_ID_HTABLE || type == AMXC_VAR_ID_LIST);
@@ -426,6 +454,9 @@ bool amxp_expr_compare(amxp_expr_t* expr,
         break;
     case amxp_expr_comp_contains:
         retval = amxp_expr_in(expr, rvalue, lvalue);
+        break;
+    case amxp_expr_comp_equals_ignorecase:
+        retval = amxp_expr_equals_ignorecase(expr, rvalue, lvalue);
         break;
     default:
         amxc_var_compare(lvalue, rvalue, &result);

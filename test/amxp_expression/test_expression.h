@@ -81,6 +81,7 @@ void test_contains_no_data(void** state);
 void test_contains_invalid_usage(void** state);
 void test_flag_expressions(void** state);
 void test_in_operators(void** state);
+void test_equals_ignorecase(void** state);
 void test_buildf_expression(void** state);
 void test_buildf_expression_allocate(void** state);
 void test_buildf_expression_invalid_value(void** state);
