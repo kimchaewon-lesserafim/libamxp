@@ -169,6 +169,7 @@ int amxp_dir_owned_make(const char* path, const mode_t mode, uid_t uid, gid_t gi
     }
 
     dir = strdup(path);
+    when_null(dir, exit);
     /* 'dir' does not exist. Create it, from left to right. */
     current = strchr(dir, '/');
 

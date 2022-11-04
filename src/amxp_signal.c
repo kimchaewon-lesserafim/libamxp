@@ -117,6 +117,7 @@ static int amxp_signal_queue(const amxp_signal_t* const signal,
                              const amxc_var_t* const data) {
     int retval = -1;
     signal_queue_item_t* item = (signal_queue_item_t*) calloc(1, sizeof(signal_queue_item_t));
+    when_null(item, exit);
     item->sig_name = (char*) calloc(1, strlen(signal->name) + 1);
     when_null(item->sig_name, exit);
 
@@ -148,6 +149,7 @@ static int amxp_deferred_queue(amxp_signal_mngr_t* sigmngr,
                                void* priv) {
     int retval = -1;
     signal_queue_item_t* item = (signal_queue_item_t*) calloc(1, sizeof(signal_queue_item_t));
+    when_null(item, exit);
 
     amxc_var_init(&item->sig_data);
     if(data != NULL) {

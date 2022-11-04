@@ -91,12 +91,14 @@ static var_collector_t* var_collector_new(const char* path,
                                           const amxc_var_t* var,
                                           amxc_llist_t* vars) {
     var_collector_t* c = (var_collector_t*) calloc(1, sizeof(var_collector_t));
+    when_null(c, exit);
     amxc_string_new(&c->path, 0);
     amxc_string_setf(c->path, "%s", path);
     c->var = var;
 
     amxc_llist_append(vars, &c->it);
 
+exit:
     return c;
 }
 

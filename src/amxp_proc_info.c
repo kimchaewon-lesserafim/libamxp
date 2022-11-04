@@ -150,6 +150,7 @@ static amxp_proc_info_t* amxp_proci_read_stat(amxc_string_t* file) {
 
     read = getline(&line, &len, fp);
     if(read == -1) {
+        fclose(fp);
         free(line);
         goto exit;
     }
