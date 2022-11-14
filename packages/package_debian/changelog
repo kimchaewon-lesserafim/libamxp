@@ -1,3 +1,11 @@
+libamxp (0.11.5) unstable; urgency=medium
+
+  * Compile regular expressions and validate expressions only once
+  * Investigate and fix klocwork reports for ambiorix libs and tools
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 14 Nov 2022 07:19:50 +0000
+
 libamxp (0.11.4) unstable; urgency=medium
 
   * Add ^= expression operator

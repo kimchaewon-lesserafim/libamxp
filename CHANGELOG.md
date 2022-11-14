@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.5 - 2022-11-14(07:19:50 +0000)
+
+### Fixes
+
+- Compile regular expressions and validate expressions only once
+- Investigate and fix klocwork reports for ambiorix libs and tools
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.11.4 - 2022-11-03(11:09:45 +0000)
 
 ### Other
