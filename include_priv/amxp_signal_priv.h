@@ -77,7 +77,7 @@ typedef struct _amxp_slot {
     amxc_llist_it_t it;
     amxp_slot_fn_t fn;
     void* priv;
-    char* expression;
+    amxp_expr_t* expr;
     char* regexp;
     bool deleted;
 } amxp_slot_t;

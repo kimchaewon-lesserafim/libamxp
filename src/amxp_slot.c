@@ -117,17 +117,13 @@ static amxp_slot_t* amxp_slot_new(amxp_slot_fn_t fn,
     slot->priv = priv;
     slot->regexp = regexp == NULL ? NULL : strdup(regexp);
     if(expression != NULL) {
-        amxp_expr_t expr;
-        slot->expression = strdup(expression);
-        when_null(slot->expression, exit);
-        when_failed(amxp_expr_init(&expr, slot->expression), exit);
-        amxp_expr_clean(&expr);
+        when_failed(amxp_expr_new(&slot->expr, expression), exit);
     }
     retval = 0;
 
 exit:
     if((retval != 0) && (slot != NULL)) {
-        free(slot->expression);
+        amxp_expr_delete(&slot->expr);
         free(slot->regexp);
         free(slot);
         slot = NULL;
@@ -144,7 +140,7 @@ static int amxp_slot_connect_impl(amxp_signal_t* sig,
 
     slot = amxp_slot_find(sig, fn, NULL);
     if(slot != NULL) {
-        if((expression == NULL) && (slot->expression == NULL) && (priv == NULL)) {
+        if((expression == NULL) && (slot->expr == NULL) && (priv == NULL)) {
             if(slot->deleted) {
                 slot->deleted = false;
             }

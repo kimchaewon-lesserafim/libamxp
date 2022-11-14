@@ -94,7 +94,7 @@ static amxp_signal_mngr_t amxp_sigmngr;
 void amxp_free_slots(amxc_llist_it_t* it) {
     amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
     amxc_llist_it_take(it);
-    free(slot->expression);
+    amxp_expr_delete(&slot->expr);
     free(slot->regexp);
     free(slot);
 }
@@ -220,29 +220,12 @@ exit:
     return retval;
 }
 
-static bool amxp_signal_can_trigger_slot(const amxc_var_t* const data,
-                                         const amxp_slot_t* const slot) {
-    bool retval = true;
-    amxp_expr_t expr;
-    amxp_expr_status_t status = amxp_expr_status_ok;
-    when_null(data, exit);
-
-    retval = false;
-    status = amxp_expr_init(&expr, slot->expression);
-    when_failed(status, exit);
-
-    retval = amxp_expr_eval_var(&expr, data, &status);
-    amxp_expr_clean(&expr);
-
-exit:
-    return retval;
-}
-
 static void amxp_slot_trigger(const amxp_slot_t* const slot,
                               const char* name,
                               const amxc_var_t* const data) {
-    if(slot->expression != NULL) {
-        if(amxp_signal_can_trigger_slot(data, slot)) {
+    if(slot->expr != NULL) {
+        amxp_expr_status_t status = amxp_expr_status_ok;
+        if((data == NULL) || amxp_expr_eval_var(slot->expr, data, &status)) {
             slot->fn(name, data, slot->priv);
         }
     } else {
@@ -624,7 +607,11 @@ int amxp_signal_new(amxp_signal_mngr_t* sig_mngr,
             if(slot->deleted) {
                 continue;
             }
-            amxp_slot_connect(sig_mngr, name, slot->expression, slot->fn, slot->priv);
+            amxp_slot_connect(sig_mngr,
+                              name,
+                              slot->expr == NULL? NULL:slot->expr->expression,
+                              slot->fn,
+                              slot->priv);
         }
 
         retval = 0;

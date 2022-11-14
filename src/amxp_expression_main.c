@@ -76,6 +76,7 @@
 #include "amxp_expr_priv.h"
 #include "amxp_expr.tab.h"
 
+#define REGEXP_STORE_SIZE   40
 typedef struct _amxp_expr_vfunc {
     amxc_htable_it_t hit;
     amxp_expr_value_func_t fn;
@@ -86,8 +87,44 @@ typedef struct _amxp_expr_bfunc {
     amxp_expr_bool_func_t fn;
 } amxp_expr_bfunc_t;
 
+typedef struct _amxp_regexp {
+    amxc_htable_it_t hit;
+    amxc_llist_it_t lit;
+    regex_t regexp;
+} amxp_regexp_t;
+
 static amxc_htable_t value_funcs;
 static amxc_htable_t bool_funcs;
+static amxc_htable_t regexp_store;
+static amxc_llist_t regexp_store_list;
+
+static void amxp_regexp_clean(amxc_llist_it_t* it) {
+    amxp_regexp_t* amxp_regexp = (amxp_regexp_t*) amxc_container_of(it, amxp_regexp_t, lit);
+    amxc_htable_it_clean(&amxp_regexp->hit, NULL);
+    regfree(&amxp_regexp->regexp);
+    free(amxp_regexp);
+}
+
+static amxp_regexp_t* amxp_regexp_get(const char* regexp_str) {
+    amxp_regexp_t* regexp = NULL;
+    amxc_htable_it_t* it = amxc_htable_get(&regexp_store, regexp_str);
+    if(it != NULL) {
+        regexp = amxc_container_of(it, amxp_regexp_t, hit);
+        amxc_llist_append(&regexp_store_list, &regexp->lit);
+    }
+
+    return regexp;
+}
+
+CONSTRUCTOR static void amxp_regexp_store_init(void) {
+    amxc_llist_init(&regexp_store_list);
+    amxc_htable_init(&regexp_store, REGEXP_STORE_SIZE);
+}
+
+DESTRUCTOR static void amxp_regexp_store_cleanup(void) {
+    amxc_llist_clean(&regexp_store_list, amxp_regexp_clean);
+    amxc_htable_clean(&regexp_store, NULL);
+}
 
 static void amxp_expr_vfunc_hit_free(UNUSED const char* key,
                                      amxc_htable_it_t* it) {
@@ -115,7 +152,7 @@ static bool amxp_expr_match_regexp(amxp_expr_t* expr,
                                    amxc_var_t* lvalue,
                                    amxc_var_t* rvalue) {
     bool retval = false;
-    regex_t regexp;
+    amxp_regexp_t* regexp = NULL;
     char* regexp_str = NULL;
     char* value_str = NULL;
 
@@ -131,16 +168,27 @@ static bool amxp_expr_match_regexp(amxp_expr_t* expr,
         goto exit;
     }
 
-    if(regcomp(&regexp, regexp_str, REG_EXTENDED) != 0) {
-        expr->status = amxp_expr_status_invalid_regexp;
-        goto exit;
+    regexp = amxp_regexp_get(regexp_str);
+    if(regexp == NULL) {
+        regexp = (amxp_regexp_t*) calloc(1, sizeof(amxp_regexp_t));
+        when_null_status(regexp, exit, expr->status = amxp_expr_status_invalid_regexp);
+        if(regcomp(&regexp->regexp, regexp_str, REG_EXTENDED) != 0) {
+            expr->status = amxp_expr_status_invalid_regexp;
+            free(regexp);
+            goto exit;
+        }
+        amxc_htable_insert(&regexp_store, regexp_str, &regexp->hit);
+        amxc_llist_append(&regexp_store_list, &regexp->lit);
+
+        if(amxc_htable_size(&regexp_store) > REGEXP_STORE_SIZE) {
+            amxc_llist_it_t* it = amxc_llist_take_first(&regexp_store_list);
+            amxp_regexp_clean(it);
+        }
     }
 
-    if(regexec(&regexp, value_str, 0, NULL, 0) == 0) {
+    if(regexec(&regexp->regexp, value_str, 0, NULL, 0) == 0) {
         retval = true;
     }
-
-    regfree(&regexp);
 
 exit:
     free(regexp_str);
