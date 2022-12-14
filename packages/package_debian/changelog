@@ -1,3 +1,9 @@
+libamxp (0.11.10) unstable; urgency=medium
+
+  * [multisettings] Using triggers is not effective
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 14 Dec 2022 08:32:41 +0000
+
 libamxp (0.11.9) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
