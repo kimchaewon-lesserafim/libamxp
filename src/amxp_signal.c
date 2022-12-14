@@ -236,6 +236,11 @@ static void amxp_slot_trigger(const amxp_slot_t* const slot,
 static void amxp_sigmngr_trigger_regexp(amxp_signal_mngr_t* sig_mngr,
                                         const char* name,
                                         const amxc_var_t* const data) {
+    amxp_signal_t* signal = amxp_sigmngr_find_signal(sig_mngr, name);
+    if(signal != NULL) {
+        signal->triggered = true;
+    }
+
     sig_mngr->triggered = true;
     amxc_llist_for_each(it, (&sig_mngr->regexp_slots)) {
         regex_t regexp;
@@ -252,34 +257,38 @@ static void amxp_sigmngr_trigger_regexp(amxp_signal_mngr_t* sig_mngr,
             break;
         }
     }
+
+    if(signal != NULL) {
+        signal->triggered = false;
+    }
     sig_mngr->triggered = false;
 }
 
 static void amxp_signal_cleanup(amxp_signal_mngr_t* sig_mngr,
                                 amxp_signal_t* signal) {
-    if(sig_mngr->deleted && (sig_mngr != &amxp_sigmngr)) {
-        amxp_sigmngr_delete(&sig_mngr);
-        goto exit;
-    } else {
-        sig_mngr->deleted = false;
-        amxc_htable_for_each(hit, &sig_mngr->signals) {
-            amxp_signal_t* sig = amxc_container_of(hit, amxp_signal_t, hit);
-            if(signal == sig) {
-                signal = NULL;
-            }
-            if(sig->mngr == NULL) {
-                amxp_signal_disconnect_all(sig);
-                amxc_htable_it_clean(&sig->hit, NULL);
-                free(sig);
+    if(sig_mngr != NULL) {
+        if(sig_mngr->deleted && (sig_mngr != &amxp_sigmngr)) {
+            amxp_sigmngr_delete(&sig_mngr);
+            goto exit;
+        } else {
+            sig_mngr->deleted = false;
+            amxc_htable_for_each(hit, &sig_mngr->signals) {
+                amxp_signal_t* sig = amxc_container_of(hit, amxp_signal_t, hit);
+                if(signal == sig) {
+                    signal = NULL;
+                }
+                if(sig->mngr == NULL) {
+                    amxp_signal_disconnect_all(sig);
+                    amxc_htable_it_clean(&sig->hit, NULL);
+                    free(sig);
+                }
             }
         }
     }
 
     if(signal != NULL) {
         if(signal->mngr == NULL) {
-            amxp_signal_disconnect_all(signal);
-            amxc_htable_it_clean(&signal->hit, NULL);
-            free(signal);
+            amxc_htable_it_clean(&signal->hit, amxp_free_signals);
             goto exit;
         }
 
@@ -623,24 +632,11 @@ exit:
 
 int amxp_signal_delete(amxp_signal_t** const signal) {
     int retval = -1;
-    amxc_htable_it_t* hit = NULL;
-    amxp_signal_mngr_t* sig_mngr = NULL;
     when_null(signal, exit);
     when_null(*signal, exit);
 
-    sig_mngr = (*signal)->mngr;
-
-    if(sig_mngr != NULL) {
-        hit = amxc_htable_get(&sig_mngr->signals, (*signal)->name);
-        when_null(hit, exit);
-        when_true(hit != &(*signal)->hit, exit);
-
-        amxc_htable_it_clean(hit, NULL);
-    }
-
     if(!(*signal)->triggered) {
-        amxp_signal_disconnect_all(*signal);
-        free(*signal);
+        amxc_htable_it_clean(&(*signal)->hit, amxp_free_signals);
     } else {
         (*signal)->mngr = NULL;
     }
@@ -674,11 +670,8 @@ void amxp_signal_trigger(amxp_signal_t* const signal,
         if(slot->deleted) {
             continue;
         }
-        // a signal where the signal manager becomes null or removed
-        // from the signal manager, no more slots of this signal should be called
-        if(signal->mngr == NULL) {
-            break;
-        }
+        // always call the remaining slots (if not marked as deleted), even
+        // if the signal is removed (signal->mngr == NULL)
         amxp_slot_trigger(slot, sig_name, data);
 
     }
@@ -693,9 +686,9 @@ void amxp_signal_trigger(amxp_signal_t* const signal,
         // garbage collect all deleted slots, signals or the signal manager
         amxp_signal_cleanup(sig_mngr, signal);
     }
+    free(sig_name);
 
 exit:
-    free(sig_name);
     return;
 }
 
@@ -737,7 +730,7 @@ int amxp_signal_read(void) {
 
     if(item->sig_name != NULL) {
         hit = amxc_htable_get(&item->sig_mngr->signals, item->sig_name);
-        signal = amxc_htable_it_get_data(hit, amxp_signal_t, hit);
+        signal = amxc_container_of(hit, amxp_signal_t, hit);
         when_null(signal, exit);
         amxp_signal_trigger(signal, &item->sig_data);
     } else if(item->fn != NULL) {

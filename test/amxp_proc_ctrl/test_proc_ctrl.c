@@ -135,7 +135,6 @@ int __wrap_kill(UNUSED pid_t pid, UNUSED int sig) {
 FILE* __wrap_fopen(const char* pathname, const char* mode) {
     const char* f = amxc_string_get(&path, 0);
     if(f != NULL) {
-        printf("fopen - %s\n", f);
         if(strcmp(pathname, f) == 0) {
             return __real_fopen("./test_child_pids.txt", mode);
         } else {
