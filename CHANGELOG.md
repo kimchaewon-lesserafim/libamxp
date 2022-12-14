@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.10 - 2022-12-14(08:32:40 +0000)
+
+### Fixes
+
+- [multisettings] Using triggers is not effective
+
 ## Release v0.11.9 - 2022-12-06(13:44:24 +0000)
 
 ### Changes
