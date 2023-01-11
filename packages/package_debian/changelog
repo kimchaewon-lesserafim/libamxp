@@ -1,3 +1,9 @@
+libamxp (0.11.11) unstable; urgency=medium
+
+  * 0-timeout timer postponed when starting another longer timer
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 11 Jan 2023 20:16:58 +0000
+
 libamxp (0.11.10) unstable; urgency=medium
 
   * [multisettings] Using triggers is not effective
