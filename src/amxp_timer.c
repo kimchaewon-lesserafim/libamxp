@@ -176,9 +176,6 @@ void amxp_timers_calculate(void) {
     timerclear(&ti.it_interval);
     current = smallest;
     if(active_timer) {
-        if(!timerisset(&current)) {
-            current.tv_usec = 100000; /* 100 ms */
-        }
         ti.it_value = current;
     } else {
         ti.it_value.tv_sec = 0;
@@ -252,6 +249,14 @@ int amxp_timer_set_interval(amxp_timer_t* timer, unsigned int msec) {
 
     when_null(timer, exit);
 
+    if(msec == 0) {
+        // this is the absolute minimum value for a timer.
+        // if the value is 0 setitimer has no effect as when set to zero
+        // the timer is stopped (and will never trigger SIGALRM)
+        // see man page of setitimer
+        msec = 1;
+    }
+
     timer->timer.it_interval.tv_sec = msec / 1000;
     timer->timer.it_interval.tv_usec = (msec % 1000) * 1000;
 
@@ -280,6 +285,13 @@ int amxp_timer_start(amxp_timer_t* timer, unsigned int timeout_msec) {
     int retval = -1;
     when_null(timer, exit);
 
+    if(timeout_msec == 0) {
+        // this is the absolute minimum value for a timer.
+        // if the value is 0 setitimer has no effect as when set to zero
+        // the timer is stopped (and will never trigger SIGALRM)
+        // see man page of setitimer
+        timeout_msec = 1;
+    }
     timer->timer.it_value.tv_sec = timeout_msec / 1000;
     timer->timer.it_value.tv_usec = (timeout_msec % 1000) * 1000;
     timer->state = amxp_timer_started;

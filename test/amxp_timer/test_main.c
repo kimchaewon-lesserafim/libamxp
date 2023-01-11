@@ -72,6 +72,8 @@ int main(void) {
         cmocka_unit_test(test_timer_callback_is_called),
         cmocka_unit_test(test_can_start_interval_timer),
         cmocka_unit_test(test_can_restart_timer),
+        cmocka_unit_test(test_timer_with_0_timeout_test1),
+        cmocka_unit_test(test_timer_with_0_timeout_test2),
     };
     return cmocka_run_group_tests_name("amxp-timer", tests, NULL, NULL);
 }

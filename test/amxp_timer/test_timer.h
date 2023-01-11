@@ -66,5 +66,7 @@ void test_can_start_timers(void** state);
 void test_timer_callback_is_called(void** state);
 void test_can_start_interval_timer(void** state);
 void test_can_restart_timer(void** state);
+void test_timer_with_0_timeout_test1(void** state);
+void test_timer_with_0_timeout_test2(void** state);
 
 #endif // __TEST_TIMER_H__

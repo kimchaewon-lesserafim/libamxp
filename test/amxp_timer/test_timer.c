@@ -252,3 +252,61 @@ void test_can_restart_timer(UNUSED void** state) {
 
     amxp_timer_delete(&timer);
 }
+
+void test_timer_with_0_timeout_test1(UNUSED void** state) {
+    amxc_ts_t start_time;
+    amxc_ts_t end_time;
+    amxp_timer_t* timer1 = NULL;
+    amxp_timer_t* timer2 = NULL;
+
+    amxp_timer_new(&timer1, timer_callback, NULL);
+    amxp_timer_new(&timer2, NULL, NULL);
+
+    expect_any(timer_callback, timer);
+    expect_any(timer_callback, priv);
+
+    amxp_timer_start(timer1, 0);
+    amxp_timer_start(timer2, 3000);
+    assert_int_equal(amxp_timer_get_state(timer1), amxp_timer_running);
+    assert_int_equal(amxp_timer_get_state(timer2), amxp_timer_running);
+    amxc_ts_now(&start_time);
+    read_sigalrm();
+    amxc_ts_now(&end_time);
+    amxp_timers_calculate();
+    amxp_timers_check();
+    assert_int_equal(amxp_timer_get_state(timer1), amxp_timer_off);
+    assert_int_equal(amxp_timer_get_state(timer2), amxp_timer_running);
+    assert_int_equal(end_time.sec - start_time.sec, 0);
+
+    amxp_timer_delete(&timer1);
+    amxp_timer_delete(&timer2);
+}
+
+void test_timer_with_0_timeout_test2(UNUSED void** state) {
+    amxc_ts_t start_time;
+    amxc_ts_t end_time;
+    amxp_timer_t* timer1 = NULL;
+    amxp_timer_t* timer2 = NULL;
+
+    amxp_timer_new(&timer1, timer_callback, NULL);
+    amxp_timer_new(&timer2, NULL, NULL);
+
+    expect_any(timer_callback, timer);
+    expect_any(timer_callback, priv);
+
+    amxp_timer_start(timer2, 3000);
+    amxp_timer_start(timer1, 0);
+    assert_int_equal(amxp_timer_get_state(timer1), amxp_timer_running);
+    assert_int_equal(amxp_timer_get_state(timer2), amxp_timer_running);
+    amxc_ts_now(&start_time);
+    read_sigalrm();
+    amxc_ts_now(&end_time);
+    amxp_timers_calculate();
+    amxp_timers_check();
+    assert_int_equal(amxp_timer_get_state(timer1), amxp_timer_off);
+    assert_int_equal(amxp_timer_get_state(timer2), amxp_timer_running);
+    assert_int_equal(end_time.sec - start_time.sec, 0);
+
+    amxp_timer_delete(&timer1);
+    amxp_timer_delete(&timer2);
+}
