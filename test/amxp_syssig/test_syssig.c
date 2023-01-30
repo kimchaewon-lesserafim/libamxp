@@ -102,7 +102,7 @@ static void test_slot_sigchld(const char* const sig_name,
 
 int __wrap_signalfd(int fd, UNUSED const sigset_t* mask, UNUSED int flags) {
     if(fd == -1) {
-        pipe(sig_pipe);
+        assert_int_equal(pipe(sig_pipe), 0);
     } else {
         assert_int_equal(fd, sig_pipe[0]);
     }
@@ -117,6 +117,7 @@ void test_syssig_get_fd(UNUSED void** state) {
 }
 
 void test_syssig_enable(UNUSED void** state) {
+    sigset_t mask;
     assert_int_not_equal(amxp_syssig_enable(AMXP_SYSSIG_MAX + 1, true), 0);
 
     assert_int_equal(amxp_syssig_enable(SIGINT, true), 0);
@@ -130,6 +131,10 @@ void test_syssig_enable(UNUSED void** state) {
     assert_false(amxp_syssig_is_enabled(SIGKILL));
     assert_false(amxp_syssig_is_enabled(SIGSTOP));
 
+    sigprocmask(SIG_BLOCK, NULL, &mask);
+    assert_int_equal(sigismember(&mask, SIGINT), 1);
+    assert_int_equal(sigismember(&mask, SIGTERM), 1);
+
     assert_false(amxp_syssig_is_enabled(AMXP_SYSSIG_MAX + 1));
 
     assert_int_equal(amxp_syssig_enable(SIGINT, false), 0);
@@ -138,6 +143,10 @@ void test_syssig_enable(UNUSED void** state) {
 
     assert_false(amxp_syssig_is_enabled(SIGINT));
     assert_false(amxp_syssig_is_enabled(SIGTERM));
+
+    sigprocmask(SIG_BLOCK, NULL, &mask);
+    assert_int_equal(sigismember(&mask, SIGINT), 0);
+    assert_int_equal(sigismember(&mask, SIGTERM), 0);
 }
 
 void test_syssig_read(UNUSED void** state) {

@@ -76,24 +76,21 @@ static sigset_t mask;
 int amxp_syssig_enable(const int sigid, const bool enable) {
     int retval = -1;
     amxp_signal_t* signal = NULL;
+    sigset_t change_mask;
     when_true(sigid > AMXP_SYSSIG_MAX, exit);
     when_true(sigid == SIGKILL || sigid == SIGSTOP, exit);
+
+    sigemptyset(&change_mask);
+    sigaddset(&change_mask, sigid);
 
     amxp_signal_new(NULL, &signal, strsignal(sigid));
 
     if(enable) {
+        when_failed(sigprocmask(SIG_BLOCK, &change_mask, NULL), exit);
         sigaddset(&mask, sigid);
     } else {
+        when_failed(sigprocmask(SIG_UNBLOCK, &change_mask, NULL), exit);
         sigdelset(&mask, sigid);
-    }
-
-    if(sigprocmask(SIG_BLOCK, &mask, NULL) < 0) {
-        if(enable) {
-            sigdelset(&mask, sigid);
-        } else {
-            sigaddset(&mask, sigid);
-        }
-        goto exit;
     }
 
     sig_fd = signalfd(sig_fd, &mask, SFD_NONBLOCK | SFD_CLOEXEC);
