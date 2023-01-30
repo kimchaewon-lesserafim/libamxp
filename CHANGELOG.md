@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.12 - 2023-01-30(16:48:13 +0000)
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
+### Other
+
+- unblock a signal when disabling it with amxp_syssig_enable
+
 ## Release v0.11.11 - 2023-01-11(20:16:58 +0000)
 
 ### Fixes
