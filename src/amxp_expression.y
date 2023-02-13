@@ -157,6 +157,7 @@ expr: /* empty */ {
           amxp_expr_node_new(&node, amxp_expr_value);
           amxc_var_new(&value);
           amxc_var_set(bool, value, true);
+          amxp_expr_node_set_value(node, value);
           amxp_expr_node_push(&parser_ctx->nodes, node);
           $$ = node;
       }
