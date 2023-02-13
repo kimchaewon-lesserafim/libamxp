@@ -1,3 +1,9 @@
+libamxp (1.0.0) unstable; urgency=medium
+
+  * Improve logical expression parser
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 13 Feb 2023 10:09:25 +0000
+
 libamxp (0.11.12) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
