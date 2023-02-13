@@ -1,3 +1,9 @@
+libamxp (1.0.1) unstable; urgency=medium
+
+  * Fix memory leakj wehn empty expression is used
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 13 Feb 2023 11:51:04 +0000
+
 libamxp (1.0.0) unstable; urgency=medium
 
   * Improve logical expression parser
