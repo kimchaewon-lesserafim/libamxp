@@ -1,20 +1,8 @@
 # Signal / Slot
 
-***
-> ## __Table of Contents__  
->
->  1. [Introduction](#introduction) 
->  2. [Event Loops](#event-loops)  
-  2.1. [Add signal-slot support to your event-loop](#add-signal-slot-support-to-your-event-loop)
->  3. [Signals](#signals)  
-  3.1 [Creating a signal manager](#creating-a-signal-manager)  
-  3.1.1. [Make Your Signal Manager Available](#make-your-signal-manager-available)  
-  3.1.2. [Use the global signal manager](#use-the-global-signal-manager)  
-  3.2. [Defining and Adding Signals](#defining-and-adding-signals)  
-  3.3. [Emit or Trigger Signals](#emit-or-trigger-signals)  
->  4. [Slots](#slots)  
-  4.1. [Connecting Slots](#connecting-slots)  
-  4.2. [Disconnecting Slots](#disconnecting-slots)
+## __Table of Contents__  
+
+[[_TOC_]]
 
 ## Introduction
 

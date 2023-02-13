@@ -143,6 +143,8 @@ void test_precedence_is_respected(UNUSED void** state) {
         { true, "!false || false"},
         { true, "!false || true"},
         { false, "!(false || true)"},
+        { true, "true || false && false || false" },
+        { false, "(true || false) && (false || false)" },
     };
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
@@ -150,6 +152,7 @@ void test_precedence_is_respected(UNUSED void** state) {
         assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
         assert_true(amxp_expr_eval(&expression, &status) == evals[i].result);
         assert_int_equal(status, 0);
+        amxp_expr_dump_tree(&expression);
         amxp_expr_clean(&expression);
     }
 }
@@ -179,6 +182,8 @@ void test_comperators_are_correct(UNUSED void** state) {
         { true, "'hole' in 'the rabbit went into the rabbit hole'"},
         { false, "'Alice' in 'the rabbit went into the rabbit hole'"},
         { false, "'Alice' in 'Al'"},
+        { true, "'Alice' starts with ['Al', 'Ra']" },
+        { true, "'Rabbit' starts with ['Al', 'Ra']" },
         { true, "is_empty([])"},
         { false, "is_empty([1,2])"}
     };
@@ -188,6 +193,7 @@ void test_comperators_are_correct(UNUSED void** state) {
         assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
         assert_true(amxp_expr_eval(&expression, &status) == evals[i].result);
         assert_int_equal(status, 0);
+        amxp_expr_dump_tree(&expression);
         amxp_expr_clean(&expression);
     }
 }
@@ -251,6 +257,7 @@ void test_can_fetch_fields(UNUSED void** state) {
         printf("Evaluating \"%s\" (expecting %s - ", evals[i].text, evals[i].result ? "true" : "false");
         fflush(stdout);
         assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        amxp_expr_dump_tree(&expression);
         result = amxp_expr_eval_var(&expression, &data, &status);
         assert_int_equal(status, 0);
         printf("got %s)\n", result ? "true" : "false");
@@ -276,7 +283,6 @@ void test_invalid_field_names(UNUSED void** state) {
     eval_t evals[] = {
         { false, "MyArray.NotExisting == \"Item1\""},
         { false, "MyTable.99"},
-        { false, "Rubbish data and invalid data"},
         { false, "\"TEXT\" matches Not.Existing.Field.0"},
     };
 
@@ -294,6 +300,7 @@ void test_invalid_field_names(UNUSED void** state) {
     amxc_var_add(int64_t, subarray, -20000);
     amxc_var_add(bool, subarray, true);
     amxc_var_add(amxc_ts_t, subarray, &now);
+    amxc_var_dump(&data, STDOUT_FILENO);
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
         printf("Evaluating \"%s\"\n", evals[i].text);
@@ -319,6 +326,7 @@ void test_invalid_syntax(UNUSED void** state) {
     };
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
+        printf("Evaluating \"%s\"\n", evals[i].text);
         assert_int_not_equal(amxp_expr_init(&expression, evals[i].text), 0);
         fflush(stdout);
     }
@@ -333,6 +341,7 @@ void test_invalid_syntax(UNUSED void** state) {
 void test_invalid_value_types(UNUSED void** state) {
     amxp_expr_t expression;
     amxp_expr_t* expr = NULL;
+
     eval_t evals[] = {
         { false, "'Some text' == ['Some', 'text']"},
         { false, "[1,2,3,4] > 10"},
@@ -350,7 +359,6 @@ void test_invalid_value_types(UNUSED void** state) {
         fflush(stdout);
     }
 }
-
 
 static amxp_expr_status_t custom_field_fetcher(UNUSED amxp_expr_t* expr,
                                                amxc_var_t* value,
@@ -471,12 +479,14 @@ void test_selects_first_in_first_existing(UNUSED void** state) {
     amxc_var_add(int64_t, subarray, -20000);
     amxc_var_add(bool, subarray, true);
     amxc_var_add(amxc_ts_t, subarray, &now);
+    amxc_var_dump(&data, 1);
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
         printf("Evaluating \"%s\"\n", evals[i].text);
         assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
         assert_true(amxp_expr_eval_var(&expression, &data, &status) == evals[i].result);
         assert_int_equal(status, 0);
+        amxp_expr_dump_tree(&expression);
         amxp_expr_clean(&expression);
     }
 
@@ -698,6 +708,25 @@ void test_flag_expressions(UNUSED void** state) {
     amxc_set_parse(&set, "bridge ipv6 global lan interface");
 
     assert_int_equal(amxp_expr_init(&expression, "ipv4 || (ipv6 && global)"), 0);
+    assert_true(amxp_expr_eval_set(&expression, &set, &status));
+
+    amxc_set_remove_flag(&set, "ipv6");
+
+    assert_false(amxp_expr_eval_set(&expression, &set, &status));
+
+    amxc_set_clean(&set);
+    amxp_expr_clean(&expression);
+}
+
+void test_flag_expressions_no_operators(UNUSED void** state) {
+    amxp_expr_t expression;
+    amxp_expr_status_t status = 0;
+    amxc_set_t set;
+
+    amxc_set_init(&set, false);
+    amxc_set_parse(&set, "bridge ipv6 global lan interface");
+
+    assert_int_equal(amxp_expr_init(&expression, "ipv6 global"), 0);
     assert_true(amxp_expr_eval_set(&expression, &set, &status));
 
     amxc_set_remove_flag(&set, "ipv6");

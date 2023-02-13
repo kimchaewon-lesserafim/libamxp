@@ -157,16 +157,7 @@ static bool amxp_expr_match_regexp(amxp_expr_t* expr,
     char* value_str = NULL;
 
     regexp_str = amxc_var_dyncast(cstring_t, rvalue);
-    if(regexp_str == NULL) {
-        expr->status = amxp_expr_status_invalid_regexp;
-        goto exit;
-    }
-
     value_str = amxc_var_dyncast(cstring_t, lvalue);
-    if(value_str == NULL) {
-        expr->status = amxp_expr_status_invalid_value;
-        goto exit;
-    }
 
     regexp = amxp_regexp_get(regexp_str);
     if(regexp == NULL) {
@@ -265,28 +256,17 @@ static bool amxp_expr_in_string(amxc_var_t* lvalue,
     return retval;
 }
 
-static bool amxp_expr_equals_ignorecase(amxp_expr_t* expr,
-                                        amxc_var_t* lvalue,
+static bool amxp_expr_equals_ignorecase(amxc_var_t* lvalue,
                                         amxc_var_t* rvalue) {
     bool retval = false;
     char* lvalue_str = NULL;
     char* rvalue_str = NULL;
 
     lvalue_str = amxc_var_dyncast(cstring_t, lvalue);
-    if(lvalue_str == NULL) {
-        expr->status = amxp_expr_status_invalid_value;
-        goto exit;
-    }
-
     rvalue_str = amxc_var_dyncast(cstring_t, rvalue);
-    if(rvalue_str == NULL) {
-        expr->status = amxp_expr_status_unknown_error;
-        goto exit;
-    }
 
     retval = 0 == strcasecmp(lvalue_str, rvalue_str);
 
-exit:
     free(lvalue_str);
     free(rvalue_str);
 
@@ -459,6 +439,47 @@ static bool amxp_expr_is_safe_value(const char* string) {
     return true;
 }
 
+static amxp_expr_status_t amxp_expr_parse(amxp_expr_t* expr) {
+    int yyparse_rv = 0;
+    int length = 0;
+    when_null(expr, exit);
+    when_null(expr->expression, exit);
+
+    expr->status = amxp_expr_status_ok;
+    length = strlen(expr->expression);
+    if(length == 0) {
+        goto exit;
+    }
+    amxc_rbuffer_write(&expr->rbuffer,
+                       expr->expression,
+                       length);
+    if(expr->expression[length - 1] != ';') {
+        amxc_rbuffer_write(&expr->rbuffer, ";", 2);
+    }
+
+    expr->reader = amxp_expr_string_reader;
+    expr->status = amxp_expr_status_ok;
+
+    amxp_expr_create_lex(expr);
+    yyparse_rv = yyparse(expr->scanner);
+    amxp_expr_destroy_lex(expr);
+
+    if(yyparse_rv != 0) {
+        expr->status = amxp_expr_status_syntax_error;
+        amxp_expr_node_t* node = amxp_expr_node_pop(&expr->nodes);
+        while(node != NULL) {
+            amxp_expr_node_delete(&node);
+            node = amxp_expr_node_pop(&expr->nodes);
+        }
+    }
+
+    amxc_rbuffer_clean(&expr->rbuffer);
+
+exit:
+    return expr->status;
+}
+
+
 void amxp_expr_msg(amxp_expr_t* expr, const char* format, ...) {
     va_list args;
     va_start(args, format);
@@ -504,7 +525,7 @@ bool amxp_expr_compare(amxp_expr_t* expr,
         retval = amxp_expr_in(expr, rvalue, lvalue);
         break;
     case amxp_expr_comp_equals_ignorecase:
-        retval = amxp_expr_equals_ignorecase(expr, rvalue, lvalue);
+        retval = amxp_expr_equals_ignorecase(rvalue, lvalue);
         break;
     default:
         amxc_var_compare(lvalue, rvalue, &result);
@@ -565,7 +586,7 @@ amxp_expr_status_t amxp_expr_get_field(amxp_expr_t* expr,
     amxp_expr_status_t retval = amxp_expr_status_unknown_error;
     amxp_expr_get_field_t fn = expr->get_field;
 
-    amxc_var_init(value);
+    amxc_var_clean(value);
     if(expr->verify) {
         amxc_var_set(bool, value, true);
         retval = amxp_expr_status_ok;
@@ -578,9 +599,9 @@ amxp_expr_status_t amxp_expr_get_field(amxp_expr_t* expr,
 
     if(amxc_var_is_null(value)) {
         retval = amxp_expr_status_field_not_found;
-        expr->status = retval;
         amxp_expr_msg(expr, "Field not found - %s -", path);
     }
+    expr->status = retval;
 
 exit:
     return retval;
@@ -653,26 +674,32 @@ amxp_expr_status_t amxp_expr_init(amxp_expr_t* expr,
                                   const char* expression) {
     amxp_expr_status_t retval = amxp_expr_status_unknown_error;
     when_null(expr, exit);
+
     expr->expression = NULL;
+    expr->status = amxp_expr_status_ok;
+    amxc_rbuffer_init(&expr->rbuffer, 0);
+    amxc_string_init(&expr->msg, 0);
+    amxc_lstack_init(&expr->nodes);
 
     when_null(expression, exit);
     expr->expression = strdup(expression);
     when_null(expr->expression, exit);
 
-    amxc_rbuffer_init(&expr->rbuffer, 0);
-    amxc_string_init(&expr->msg, 0);
-    amxc_llist_init(&expr->fields);
-
-    expr->composite = NULL;
-    expr->status = amxp_expr_status_ok;
-    expr->verify = true;
-    amxp_expr_eval(expr, &retval);
-    expr->verify = false;
+    retval = amxp_expr_parse(expr);
+    if(retval == 0) {
+        expr->verify = true;
+        amxp_expr_node_eval(expr, amxp_expr_get_node(expr));
+        expr->verify = false;
+        retval = expr->status;
+    }
 
 exit:
     if((retval != amxp_expr_status_ok) && (expr != NULL)) {
+        amxp_expr_node_t* node = amxp_expr_get_node(expr);
         free(expr->expression);
         expr->expression = NULL;
+        amxc_lqueue_clean(&expr->nodes, NULL);
+        amxp_expr_node_delete(&node);
     }
     return retval;
 }
@@ -692,7 +719,7 @@ amxp_expr_status_t amxp_expr_vbuildf(amxp_expr_t* expr,
     memset(expr, 0, sizeof(amxp_expr_t));
 
     status = amxc_string_vappendf_checked(&expression, amxp_expr_is_safe_value, expr_fmt, args);
-    when_failed(status, exit);
+    when_failed_status(status, exit, expr->status = amxp_expr_status_syntax_error);
     retval = amxp_expr_init(expr, amxc_string_get(&expression, 0));
 
 exit:
@@ -712,63 +739,52 @@ amxp_expr_status_t amxp_expr_buildf(amxp_expr_t* expr,
 }
 
 void amxp_expr_clean(amxp_expr_t* expr) {
+    amxp_expr_node_t* node = NULL;
     when_null(expr, exit);
 
     free(expr->expression);
     expr->expression = NULL;
 
+    node = amxp_expr_get_node(expr);
+    amxp_expr_node_delete(&node);
+    amxc_lstack_clean(&expr->nodes, NULL);
     amxc_rbuffer_clean(&expr->rbuffer);
     amxc_string_clean(&expr->msg);
-    amxc_llist_clean(&expr->fields, variant_list_it_free);
 
 exit:
     return;
+}
+
+void amxp_expr_dump_tree(amxp_expr_t* expr) {
+    amxp_expr_node_dump(expr, amxp_expr_get_node(expr), 0, 0);
 }
 
 bool amxp_expr_evaluate(amxp_expr_t* expr,
                         amxp_expr_get_field_t fn,
                         void* priv,
                         amxp_expr_status_t* status) {
-    int yyparse_rv = 0;
-    bool rv = false;
-    int length = 0;
-    when_null(expr, exit);
-    when_null(expr->expression, exit);
+    bool rv = true;
+    amxp_expr_node_t* node = NULL;
 
-    expr->status = amxp_expr_status_ok;
-    length = strlen(expr->expression);
-    if(length == 0) {
-        rv = true;
-        goto exit;
-    }
-    amxc_rbuffer_write(&expr->rbuffer,
-                       expr->expression,
-                       length);
-    if(expr->expression[length - 1] != ';') {
-        amxc_rbuffer_write(&expr->rbuffer, ";", 2);
-    }
-    expr->reader = amxp_expr_string_reader;
+    when_null_status(expr, exit, rv = false);
+
     expr->get_field = fn;
     expr->priv = priv;
-    expr->status = amxp_expr_status_ok;
 
-    amxp_expr_create_lex(expr);
-    yyparse_rv = yyparse(expr->scanner);
-    amxp_expr_destroy_lex(expr);
-    amxc_llist_clean(&expr->fields, variant_list_it_free);
-
-    if(yyparse_rv != 0) {
-        expr->result = false;
-        expr->status = amxp_expr_status_syntax_error;
+    node = amxp_expr_get_node(expr);
+    if(node == NULL) {
+        if(expr->status != amxp_expr_status_ok) {
+            rv = false;
+        }
+    } else {
+        rv = amxp_expr_node_eval(expr, node);
     }
 
-    amxc_rbuffer_clean(&expr->rbuffer);
-    rv = expr->result;
-
-exit:
     if((status != NULL) && (expr != NULL)) {
         *status = expr->status;
     }
+
+exit:
     return rv;
 }
 

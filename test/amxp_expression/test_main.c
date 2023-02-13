@@ -86,6 +86,7 @@ int main(void) {
         cmocka_unit_test(test_contains_no_data),
         cmocka_unit_test(test_contains_invalid_usage),
         cmocka_unit_test(test_flag_expressions),
+        cmocka_unit_test(test_flag_expressions_no_operators),
         cmocka_unit_test(test_in_operators),
         cmocka_unit_test(test_equals_ignorecase),
         cmocka_unit_test(test_buildf_expression),

@@ -80,6 +80,7 @@ void test_contains_no_get_field(void** state);
 void test_contains_no_data(void** state);
 void test_contains_invalid_usage(void** state);
 void test_flag_expressions(void** state);
+void test_flag_expressions_no_operators(void** state);
 void test_in_operators(void** state);
 void test_equals_ignorecase(void** state);
 void test_buildf_expression(void** state);

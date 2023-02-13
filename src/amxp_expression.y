@@ -65,6 +65,10 @@
 %lex-param {void *ctx}
 
 %{
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -80,17 +84,17 @@
 
 %union
 {
+  amxp_expr_node_t* node;
   int64_t integer;
   amxp_txt_t cptr;
   bool boolean;
   amxc_var_t *ptrval;
-  amxc_string_t *ptrstr;
   amxp_expr_comp_t comp;
+  amxc_string_t *ptrstr;
 }
 
-%token <boolean> EOF_TOKEN
 %token <cptr>    MULTILINECOMMENT
-
+%token <node>    EOF_TOKEN
 %token <cptr>    STRING
 %token <cptr>    TEXT
 %token <cptr>    FIELD
@@ -99,10 +103,8 @@
 
 %token <comp> COMPERATOR
 
-%type <boolean> stream
-%type <ptrval>  value list_end
-%type <boolean> expr conditional_expr
-%type <boolean> logical_or_expr logical_and_expr primary boolean 
+%type <node> stream expr conditional_expr logical_or_expr logical_and_expr 
+%type <node> primary value list_values
 %type <ptrstr>  path
 %type <cptr>    function_header
 
@@ -143,11 +145,21 @@
 %%
 
 stream
-  : expr ';' { parser_ctx->result = $1; }
-  | EOF_TOKEN { parser_ctx->result = false; }
+  : expr ';' { 
+      $$ = $1; 
+    }
+  | EOF_TOKEN { $$ = NULL; }
   ;
 
-expr: /* empty */ { $$ = true; }
+expr: /* empty */ { 
+          amxp_expr_node_t* node = NULL;
+          amxc_var_t* value = NULL;
+          amxp_expr_node_new(&node, amxp_expr_value);
+          amxc_var_new(&value);
+          amxc_var_set(bool, value, true);
+          amxp_expr_node_push(&parser_ctx->nodes, node);
+          $$ = node;
+      }
     | conditional_expr
     ;
 
@@ -158,14 +170,24 @@ conditional_expr
 logical_or_expr
     : logical_and_expr
     | logical_or_expr LOR logical_and_expr  { 
-        $$ = ($1 || $3);
+        amxp_expr_node_t* node = NULL;
+        amxp_expr_node_new(&node, amxp_expr_or);
+        amxp_expr_node_set_left(node, $1);
+        amxp_expr_node_set_right(node, $3);
+        amxp_expr_node_push(&parser_ctx->nodes, node);
+        $$ = node;
       }
     ;
 
 logical_and_expr
     : primary
     | logical_and_expr LAND primary { 
-        $$ = ($1 && $3);
+        amxp_expr_node_t* node = NULL;
+        amxp_expr_node_new(&node, amxp_expr_and);
+        amxp_expr_node_set_left(node, $1);
+        amxp_expr_node_set_right(node, $3);
+        amxp_expr_node_push(&parser_ctx->nodes, node);
+        $$ = node;
       }
     ;
 
@@ -174,149 +196,130 @@ primary
         $$ = $2;
       }
     | LNOT primary {
-        $$ = !($2);
+        amxp_expr_node_t* node = NULL;
+        amxp_expr_node_new(&node, amxp_expr_not);
+        amxp_expr_node_set_left(node, $2);
+        amxp_expr_node_push(&parser_ctx->nodes, node);
+        $$ = node;
       }
-    | boolean 
-    | boolean primary {
-        $$ = $1 && $2;
+    | value 
+    | value primary {
+        amxp_expr_node_t* node = NULL;
+        amxp_expr_node_new(&node, amxp_expr_and);
+        amxp_expr_node_set_left(node, $1);
+        amxp_expr_node_set_right(node, $2);
+        amxp_expr_node_push(&parser_ctx->nodes, node);
+        $$ = node;
       }
     | value COMPERATOR value {
-        if (amxc_var_is_null($1) || amxc_var_is_null($3)) {
-          $$ = false;
-        } else {
-          $$ = amxp_expr_compare(parser_ctx, $1, $3, $2);
-        }
-        amxc_var_delete(&$1);
-        amxc_var_delete(&$3);
+        amxp_expr_node_t* node = NULL;    
+        amxp_expr_node_new(&node, amxp_expr_compare_oper);
+        amxp_expr_node_set_compop(node, $2);
+        amxp_expr_node_set_left(node, $1);
+        amxp_expr_node_set_right(node, $3);
+        amxp_expr_node_push(&parser_ctx->nodes, node);
+        $$ = node;
       }
     | function_header '(' list_values ')' {
-        amxc_var_t *args = parser_ctx->composite;
-        if (args->lit.llist != NULL) {
-          parser_ctx->composite = amxc_container_of(args->lit.llist, amxc_var_t, data);
-        } else {
-          parser_ctx->composite = NULL;
+        amxp_expr_node_t* node = NULL;    
+        amxp_expr_node_new(&node, amxp_expr_bool_func);
+        amxp_expr_node_set_function(node, strdup($1.txt));
+        amxc_llist_for_each(it, &$3->right.args) {
+          amxp_expr_node_t* arg = amxc_container_of(it, amxp_expr_node_t, it);
+          amxp_expr_node_add_value(node, arg);
         }
-        amxc_llist_it_take(&args->lit);
-        $$ = amxp_expr_call_bool_func(parser_ctx, $1.txt, args);
-        amxc_var_delete(&args);
-      }
-    ;
-
-boolean
-    : BOOL
-    | path {
-        amxp_expr_status_t status = amxp_expr_status_ok;
-        amxc_var_t temp;
-        amxc_var_init(&temp);
-        status = amxp_expr_get_field(parser_ctx, &temp, amxc_string_get($1,0));
-        $$ = false;
-        if (status == amxp_expr_status_ok &&
-            amxc_var_type_of(&temp) == AMXC_VAR_ID_BOOL) {
-          $$ = amxc_var_constcast(bool, &temp);
-        }
-        amxc_var_clean(&temp);
-        amxc_string_delete(&$1);
+        amxp_expr_node_delete(&$3);
+        amxp_expr_node_push(&parser_ctx->nodes, node);
+        $$ = node;
       }
     ;
 
 value
     : TEXT { 
         $1.txt[$1.length] = 0;
+        amxc_var_t* value = NULL;
+        amxp_expr_node_t* node = NULL;
         amxc_string_t txt;
         amxc_string_init(&txt, 0);
         amxc_string_push_buffer(&txt, $1.txt, $1.length + 1);
         amxc_string_trim(&txt, NULL);
-        amxc_var_new(&$$); 
-        amxc_var_set(cstring_t, $$, amxc_string_take_buffer(&txt));
-        amxc_llist_append(&parser_ctx->fields, &$$->lit);
+        amxc_var_new(&value); 
+        amxp_expr_node_new(&node, amxp_expr_value);
+        amxc_var_set(cstring_t, value, amxc_string_take_buffer(&txt));
+        amxp_expr_node_set_value(node, value);
+        amxp_expr_node_push(&parser_ctx->nodes, node);
+        $$ = node;
       }
     | DIGIT { 
-        amxc_var_new(&$$);
-        amxc_var_set(int64_t, $$, $1);
-        amxc_llist_append(&parser_ctx->fields, &$$->lit);
+        amxc_var_t* value = NULL;
+        amxp_expr_node_t* node = NULL;
+        amxc_var_new(&value); 
+        amxp_expr_node_new(&node, amxp_expr_value);
+        amxc_var_set(int64_t, value, $1);
+        amxp_expr_node_set_value(node, value);
+        amxp_expr_node_push(&parser_ctx->nodes, node);
+        $$ = node;
       }
     | BOOL { 
-        amxc_var_new(&$$);
-        amxc_var_set(bool, $$, $1);
-        amxc_llist_append(&parser_ctx->fields, &$$->lit);
+        amxc_var_t* value = NULL;
+        amxp_expr_node_t* node = NULL;
+        amxc_var_new(&value); 
+        amxp_expr_node_new(&node, amxp_expr_value);
+        amxc_var_set(bool, value, $1);
+        amxp_expr_node_set_value(node, value);
+        amxp_expr_node_push(&parser_ctx->nodes, node);
+        $$ = node;
       }
     | path {
-        amxp_expr_status_t status = amxp_expr_status_ok;
-        amxc_var_new(&$$);
-        status = amxp_expr_get_field(parser_ctx, $$, amxc_string_get($1,0));
-        if (status == amxp_expr_status_ok) {
-          amxc_llist_append(&parser_ctx->fields, &$$->lit);
-        } else {
-          amxc_var_delete(&$$);
-        }
+        amxp_expr_node_t* node = NULL;
+        amxp_expr_node_new(&node, amxp_expr_field);
+        amxp_expr_node_set_field(node, amxc_string_take_buffer($1));
+        $$ = node;
+        amxp_expr_node_push(&parser_ctx->nodes, node);
         amxc_string_delete(&$1);
       }
-    | list_start list_values list_end {
-        $$ = $3;
+    | '[' list_values ']' {
+        amxp_expr_node_get_value(parser_ctx, $2);
+        $$ = $2;
       }
     | function_header '(' list_values ')' {
-        amxc_var_t *args = parser_ctx->composite;
-        amxc_var_new(&$$);
-        if (args->lit.llist != NULL) {
-          parser_ctx->composite = amxc_container_of(args->lit.llist, amxc_var_t, data);
-        } else {
-          parser_ctx->composite = NULL;
+        amxp_expr_node_t* node = NULL;    
+        amxp_expr_node_new(&node, amxp_expr_value_func);
+        amxp_expr_node_set_function(node, strdup($1.txt));
+        amxc_llist_for_each(it, &$3->right.args) {
+          amxp_expr_node_t* arg = amxc_container_of(it, amxp_expr_node_t, it);
+          amxp_expr_node_add_value(node, arg);
         }
-        amxc_llist_it_take(&args->lit);
-        amxp_expr_call_value_func(parser_ctx, $1.txt, args, $$);
-        amxc_var_delete(&args);
+        amxp_expr_node_delete(&$3);
+        amxp_expr_node_push(&parser_ctx->nodes, node);
+        $$ = node;
       }
     ;
 
 function_header
     : STRING {
         $1.txt[$1.length] = 0;
-        amxc_var_t *temp = parser_ctx->composite;
-        amxc_var_new(&parser_ctx->composite);
-        amxc_var_set_type(parser_ctx->composite, AMXC_VAR_ID_LIST);
-        if (temp != NULL) {
-          amxc_llist_append(&temp->data.vl, &parser_ctx->composite->lit);
-        } else {
-          amxc_llist_append(&parser_ctx->fields, &parser_ctx->composite->lit);
-        }
         $$ = $1;
       }
     ;
 
-list_start
-    : '[' {
-        amxc_var_t *temp = parser_ctx->composite;
-        amxc_var_new(&parser_ctx->composite);
-        amxc_var_set_type(parser_ctx->composite, AMXC_VAR_ID_LIST);
-        if (temp != NULL) {
-          amxc_llist_append(&temp->data.vl, &parser_ctx->composite->lit);
-        } else {
-          amxc_llist_append(&parser_ctx->fields, &parser_ctx->composite->lit);
-        }
+list_values
+    : {
+        amxp_expr_node_t* node = NULL;
+        amxp_expr_node_new(&node, amxp_expr_value);
+        amxp_expr_node_push(&parser_ctx->nodes, node);
+        $$ = node;
       }
-    ;
-
-list_values: 
     | list_values ',' value {
-        if ($3 != NULL) {
-          amxc_llist_append(&parser_ctx->composite->data.vl, (&$3->lit));
-        }
+        amxp_expr_node_add_value($1, $3);
+        $$ = $1;
       }
     | value {
-        if ($1 != NULL) {
-          amxc_llist_append(&parser_ctx->composite->data.vl, (&$1->lit));
-        }
-      }
-    ;
-  
-list_end
-    : ']' {
-        $$ = parser_ctx->composite;
-        if ($$->lit.llist != NULL) {
-          parser_ctx->composite = amxc_container_of($$->lit.llist, amxc_var_t, data);
-        } else {
-          parser_ctx->composite = NULL;
-        }
+        amxp_expr_node_t* node = NULL;
+        amxp_expr_node_new(&node, amxp_expr_value);
+        amxp_expr_node_add_value(node, $1);
+        amxp_expr_node_push(&parser_ctx->nodes, node);
+        $$ = node;
       }
     ;
 

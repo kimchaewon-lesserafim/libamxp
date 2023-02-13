@@ -241,6 +241,8 @@ typedef  amxp_expr_status_t (* amxp_expr_value_func_t) (amxp_expr_t* expr,
 typedef  bool (* amxp_expr_bool_func_t) (amxp_expr_t* expr,
                                          amxc_var_t* args);
 
+typedef struct _amxp_expr_node amxp_expr_node_t;
+
 struct _amxp_expr {
     void* scanner;                   /**< Flex scanner */
     char* expression;                /**< The expression */
@@ -251,13 +253,10 @@ struct _amxp_expr {
     amxc_string_t msg;               /**< Parser message */
     amxp_expr_reader_t reader;       /**< Reader function */
 
-    amxc_llist_t fields;             /**< internal use */
-    amxc_var_t* composite;           /**< internal use */
+    amxc_lstack_t nodes;             /**< internal use*/
 
     amxp_expr_get_field_t get_field; /**< callback function */
-    void* priv;                      /**< USer private data, passed as is to a field fetcher */
-
-    bool result;                     /**< Will contain last result */
+    void* priv;                      /**< User private data, passed as is to a field fetcher */
 };
 
 /**
@@ -442,6 +441,18 @@ void amxp_expr_clean(amxp_expr_t* expr);
 /**
    @ingroup amxp_expression
    @brief
+   Dumps the binary tree in dot formatted text file to stdout.
+
+   Using the output as input to the dot tool a graph can be created the represents
+   the builded binary tree by the expression parser.
+
+   @param expr a pointer to the expression structure
+ */
+void amxp_expr_dump_tree(amxp_expr_t* expr);
+
+/**
+   @ingroup amxp_expression
+   @brief
    Evaluates an expression
 
    If the expression provided (see @ref amxp_expr_init or @ref amxp_expr_new)
@@ -480,7 +491,7 @@ bool amxp_expr_evaluate(amxp_expr_t* expr,
 
    Calls @ref amxp_expr_evaluate without a field fetcher callback function.
 
-   Can only be used with expression that don't contain any fields
+   Can only be used with expressions that don't contain any fields
 
    @param expr a pointer to the expression structure
    @param status will contain the status code,
@@ -737,6 +748,8 @@ int amxp_expr_add_bool_fn(const char* fn_name,
    @ingroup amxp_expression
    @brief
    Returns the string representation of the given expression.
+
+   @param expr a pointer to the expression structure
 
    @return
    The string representation of the expression, or NULL if there is none.
