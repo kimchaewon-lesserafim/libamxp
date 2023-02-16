@@ -166,10 +166,6 @@ static void amxp_subproc_exec_child(amxp_subproc_t* const subproc,
     pthread_sigmask(SIG_SETMASK, NULL, &sig_set);
     pthread_sigmask(SIG_UNBLOCK, &sig_set, NULL);
 
-    sigemptyset(&sig_set);
-    sigaddset(&sig_set, SIGINT);
-    pthread_sigmask(SIG_BLOCK, &sig_set, NULL);
-
     execvp(argv[0], argv);
 
     _exit(EXIT_FAILURE);
