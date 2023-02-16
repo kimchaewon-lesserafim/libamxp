@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.0.2 - 2023-02-16(10:00:42 +0000)
+
+### Fixes
+
+- [SSH][AMX] Processes spawned by dropbear instance managed SSH Manager ignores SIGINT
+
 ## Release v1.0.1 - 2023-02-13(11:51:03 +0000)
 
 ### Fixes
