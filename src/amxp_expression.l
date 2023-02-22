@@ -227,7 +227,7 @@ in                        { yylval->comp = amxp_expr_comp_in;
                             return DIGIT; 
                           }
 
-[a-zA-Z0-9\-_]+           { yylval->cptr.txt = yytext;
+[a-zA-Z0-9\-_@]+          { yylval->cptr.txt = yytext;
                             yylval->cptr.length = yyleng;
                             return STRING;
                           }
