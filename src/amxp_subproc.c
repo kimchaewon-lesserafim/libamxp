@@ -295,13 +295,21 @@ int amxp_subproc_vstart(amxp_subproc_t* const subproc,
                         char** argv) {
     int retval = -1;
     pid_t pid = 0;
+    sigset_t original_mask;
+    sigset_t block_mask;
+
     when_null(subproc, exit);
     when_null(argv, exit);
     when_null(*argv, exit);
     when_true(subproc->is_running, exit);
 
+    sigfillset(&block_mask);
+    sigprocmask(SIG_SETMASK, &block_mask, &original_mask);
+
     pid = fork();
     if(pid > 0) {
+        waitpid(pid, NULL, WNOHANG);
+        sigprocmask(SIG_SETMASK, &original_mask, NULL);
         amxp_syssig_enable(SIGCHLD, true);
         amxp_slot_connect(NULL,
                           strsignal(SIGCHLD),
