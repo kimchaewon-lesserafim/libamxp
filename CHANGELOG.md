@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.0.3 - 2023-02-22(14:13:16 +0000)
+
+### Fixes
+
+- unbound does not start after reboot in tagged mode
+- [CDROUTER][IPv6] Box sends 2 ICMPv6 RA when a RS is received on LAN
+
 ## Release v1.0.2 - 2023-02-16(10:00:42 +0000)
 
 ### Fixes

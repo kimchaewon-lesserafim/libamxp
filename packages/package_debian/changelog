@@ -1,3 +1,10 @@
+libamxp (1.0.3) unstable; urgency=medium
+
+  * unbound does not start after reboot in tagged mode
+  * [CDROUTER][IPv6] Box sends 2 ICMPv6 RA when a RS is received on LAN
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 22 Feb 2023 14:13:17 +0000
+
 libamxp (1.0.2) unstable; urgency=medium
 
   * [SSH][AMX] Processes spawned by dropbear instance managed SSH Manager ignores SIGINT
