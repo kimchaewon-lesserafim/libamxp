@@ -1,3 +1,9 @@
+libamxp (1.1.0) unstable; urgency=medium
+
+  * [prpl][tr181-upnp] UPnP.Discovery and UPnP.Description are not implemented
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 10 Mar 2023 21:59:45 +0000
+
 libamxp (1.0.3) unstable; urgency=medium
 
   * unbound does not start after reboot in tagged mode
