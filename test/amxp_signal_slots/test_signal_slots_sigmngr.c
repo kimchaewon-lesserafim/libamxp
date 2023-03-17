@@ -774,7 +774,19 @@ void test_slot_disconnect_priv(UNUSED void** state) {
     amxp_signal_trigger(sig1, NULL);
     assert_int_equal(count1, 1);
 
-    assert_int_not_equal(amxp_slot_disconnect_with_priv(local_sigmngr, NULL, (void*) priv), 0);
+    assert_int_equal(amxp_slot_disconnect_with_priv(local_sigmngr, NULL, (void*) priv), 0);
+
+    count1 = 0;
+    expected_sig_name = NULL;
+    amxp_signal_trigger(sig1, NULL);
+    assert_int_equal(count1, 0);
+
+    assert_int_equal(amxp_slot_connect(local_sigmngr, "test:signal1", NULL, test_slot1, (void*) priv), 0);
+
+    count1 = 0;
+    expected_sig_name = NULL;
+    amxp_signal_trigger(sig1, NULL);
+    assert_int_equal(count1, 1);
 
     assert_int_equal(amxp_slot_disconnect_with_priv(local_sigmngr, test_slot1, NULL), 0);
     assert_int_equal(amxp_slot_disconnect_with_priv(local_sigmngr, test_slot2, (void*) priv), 0);

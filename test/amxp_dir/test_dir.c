@@ -148,11 +148,22 @@ void test_dir_scan(UNUSED void** state) {
 
 void test_dir_is_empty(UNUSED void** state) {
     assert_false(amxp_dir_is_empty("."));
-    assert_false(amxp_dir_is_empty(""));
-    assert_false(amxp_dir_is_empty(NULL));
+    assert_true(amxp_dir_is_empty(""));
+    assert_true(amxp_dir_is_empty(NULL));
 
     assert_false(amxp_dir_is_empty("./subdir"));
     assert_true(amxp_dir_is_empty("./subdir/nextlevel"));
 
-    assert_false(amxp_dir_is_empty("./test_dir.c"));
+    assert_true(amxp_dir_is_empty("./test_dir.c"));
+}
+
+void test_dir_is_a_directory(UNUSED void** state) {
+    assert_true(amxp_dir_is_directory("."));
+    assert_false(amxp_dir_is_directory(""));
+    assert_false(amxp_dir_is_directory(NULL));
+
+    assert_true(amxp_dir_is_directory("./subdir"));
+    assert_true(amxp_dir_is_directory("./subdir/nextlevel"));
+
+    assert_false(amxp_dir_is_directory("./test_dir.c"));
 }

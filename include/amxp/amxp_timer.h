@@ -96,6 +96,9 @@ typedef struct _amxp_timer amxp_timer_t;
    whenever a timer expires. The private data attached to the timer when
    creating the timer using @ref amxp_timer_new is passed as is to this
    callback function.
+
+   It is allowed to delete the timer in the callback function, it is not allowed
+   to delete other timers in the callback function.
  */
 typedef void (* amxp_timer_cb_t) (amxp_timer_t* timer, void* priv);
 
@@ -157,7 +160,11 @@ void amxp_timers_calculate(void);
 
    @note
    Typically this function is called from within an eventloop and after
-   @ref amxp_timers_calculate.
+   @ref amxp_timers_calculate. This function will call the timer expired callback
+   function for all expired timers. In the callback function it is possible to
+   delete the timer for which the callback functions was called, but not any
+   other timer can be deleted in the callback function as it will modify the
+   timer's list.
  */
 void amxp_timers_check(void);
 

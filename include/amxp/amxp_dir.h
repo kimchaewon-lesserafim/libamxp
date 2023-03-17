@@ -182,14 +182,26 @@ int amxp_dir_scan(const char* path,
    A directory is considered empty when it doesn't contain any file or sub-directory.
 
    if the given path doesn't exist or is not a directory this function will return
-   false.
+   true.
 
    @param path relative or absolute path to a directory that needs to be scanned
 
    @return
-   true when the directory is empty.
+   true when the path is an empty directory, doesn't exist or isn't a directory.
  */
 bool amxp_dir_is_empty(const char* path);
+
+/**
+   @ingroup amxp_dir
+   @brief
+   Checks if a path is a directory.
+
+   @param path relative or absolute path to a file or directory
+
+   @return
+   true when the path is a directory.
+ */
+bool amxp_dir_is_directory(const char* path);
 
 #ifdef __cplusplus
 }

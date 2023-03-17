@@ -123,7 +123,7 @@ static int amxp_dir_scan_impl(const char* path,
     DIR* dp = NULL;
     struct dirent* ep = NULL;
     amxc_string_t filename;
-
+    size_t path_len = strlen(path);
     amxc_string_init(&filename, 128);
     dp = opendir(path);
     when_null(dp, exit);
@@ -134,7 +134,11 @@ static int amxp_dir_scan_impl(const char* path,
         if(ep->d_name[0] == '.') {
             continue;
         }
-        amxc_string_setf(&filename, "%s/%s", path, ep->d_name);
+        if(path[path_len - 1] == '/') {
+            amxc_string_setf(&filename, "%s%s", path, ep->d_name);
+        } else {
+            amxc_string_setf(&filename, "%s/%s", path, ep->d_name);
+        }
         if((expr == NULL) || amxp_expr_evaluate(expr, amxp_expr_dir_get_field, ep, NULL)) {
             if(fn != NULL) {
                 retval = fn(amxc_string_get(&filename, 0), priv);
@@ -244,10 +248,28 @@ exit:
 
 bool amxp_dir_is_empty(const char* path) {
     bool retval = true;
+    when_str_empty(path, exit);
+
+    when_false(amxp_dir_is_directory(path), exit);
 
     if(amxp_dir_scan(path, NULL, false, amxp_dir_check_is_empty, NULL)) {
         retval = false;
     }
 
+exit:
+    return retval;
+}
+
+bool amxp_dir_is_directory(const char* path) {
+    bool retval = false;
+    struct stat sb;
+    when_str_empty(path, exit);
+
+    when_false(stat(path, &sb) == 0, exit);
+    when_false((sb.st_mode & S_IFMT) == S_IFDIR, exit);
+
+    retval = true;
+
+exit:
     return retval;
 }

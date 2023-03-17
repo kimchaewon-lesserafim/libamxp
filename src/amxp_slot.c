@@ -436,7 +436,6 @@ int amxp_slot_disconnect_signal_with_priv(amxp_signal_mngr_t* sig_mngr,
     amxc_llist_it_t* next = NULL;
     sig_mngr = amxp_get_sigmngr(sig_mngr);
     const amxc_htable_t* signals = amxp_get_signals(sig_mngr);
-    when_null(fn, exit);
 
     amxc_htable_for_each(it, signals) {
         amxp_signal_t* sig = amxc_htable_it_get_data(it, amxp_signal_t, hit);
@@ -448,7 +447,7 @@ int amxp_slot_disconnect_signal_with_priv(amxp_signal_mngr_t* sig_mngr,
             amxp_slot_t* slot = NULL;
             next = amxc_llist_it_get_next(slot_it);
             slot = amxc_llist_it_get_data(slot_it, amxp_slot_t, it);
-            if((slot->fn == fn) &&
+            if(((slot->fn == fn) || (fn == NULL)) &&
                ( slot->priv == priv)) {
                 if(sig_mngr->triggered || sig->triggered) {
                     slot->deleted = true;
@@ -467,7 +466,7 @@ int amxp_slot_disconnect_signal_with_priv(amxp_signal_mngr_t* sig_mngr,
             amxp_slot_t* slot = NULL;
             next = amxc_llist_it_get_next(slot_it);
             slot = amxc_llist_it_get_data(slot_it, amxp_slot_t, it);
-            if((slot->fn == fn) &&
+            if(((slot->fn == fn) || (fn == NULL)) &&
                ( slot->priv == priv)) {
                 amxc_llist_it_clean(slot_it, amxp_free_slots);
             }
@@ -477,7 +476,6 @@ int amxp_slot_disconnect_signal_with_priv(amxp_signal_mngr_t* sig_mngr,
 
     retval = 0;
 
-exit:
     return retval;
 }
 
