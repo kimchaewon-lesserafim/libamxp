@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.1 - 2023-03-17(13:13:20 +0000)
+
+### Fixes
+
+- Improvements in amxp regarding amxp_dir_scan, timer documentation and slot disconnects
+
 ## Release v1.1.0 - 2023-03-10(21:59:44 +0000)
 
 ### New

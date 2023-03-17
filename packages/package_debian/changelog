@@ -1,3 +1,9 @@
+libamxp (1.1.1) unstable; urgency=medium
+
+  * Improvements in amxp regarding amxp_dir_scan, timer documentation and slot disconnects
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 17 Mar 2023 13:13:20 +0000
+
 libamxp (1.1.0) unstable; urgency=medium
 
   * [prpl][tr181-upnp] UPnP.Discovery and UPnP.Description are not implemented
