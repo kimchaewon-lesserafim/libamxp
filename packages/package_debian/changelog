@@ -1,3 +1,9 @@
+libamxp (1.1.2) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Sat, 08 Apr 2023 17:11:51 +0000
+
 libamxp (1.1.1) unstable; urgency=medium
 
   * Improvements in amxp regarding amxp_dir_scan, timer documentation and slot disconnects
