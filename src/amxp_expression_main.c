@@ -797,6 +797,9 @@ int amxp_expr_add_value_fn(const char* fn_name,
     int retval = -1;
     amxp_expr_vfunc_t* vfn = NULL;
 
+    if(amxc_htable_capacity(&value_funcs) == 0) {
+        amxc_htable_init(&value_funcs, 5);
+    }
     when_true(amxc_htable_contains(&value_funcs, fn_name), exit);
     vfn = (amxp_expr_vfunc_t*) calloc(1, sizeof(amxp_expr_vfunc_t));
     when_null(vfn, exit);
@@ -811,6 +814,10 @@ int amxp_expr_add_bool_fn(const char* fn_name,
                           amxp_expr_bool_func_t fn) {
     int retval = -1;
     amxp_expr_bfunc_t* bfn = NULL;
+
+    if(amxc_htable_capacity(&bool_funcs) == 0) {
+        amxc_htable_init(&bool_funcs, 5);
+    }
 
     when_true(amxc_htable_contains(&bool_funcs, fn_name), exit);
     bfn = (amxp_expr_bfunc_t*) calloc(1, sizeof(amxp_expr_bfunc_t));
@@ -827,8 +834,6 @@ const char* amxp_expr_get_string(amxp_expr_t* expr) {
 }
 
 CONSTRUCTOR_LVL(101) static void amxp_expr_functions_init(void) {
-    amxc_htable_init(&value_funcs, 5);
-    amxc_htable_init(&bool_funcs, 5);
     amxp_expr_add_value_fn("first_existing", _value_first_of);
     amxp_expr_add_bool_fn("is_empty", _bool_is_empty);
     amxp_expr_add_bool_fn("contains", _bool_contains);
