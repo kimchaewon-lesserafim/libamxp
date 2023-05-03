@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.4 - 2023-05-03(19:41:31 +0000)
+
+### Fixes
+
+- Check if htables are initialized
+
 ## Release v1.1.3 - 2023-04-21(16:22:59 +0000)
 
 ### Changes

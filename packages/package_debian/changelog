@@ -1,3 +1,9 @@
+libamxp (1.1.4) unstable; urgency=medium
+
+  * Check if htables are initialized
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 03 May 2023 19:41:32 +0000
+
 libamxp (1.1.3) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
