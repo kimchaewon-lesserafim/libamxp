@@ -1,3 +1,9 @@
+libamxp (1.1.5) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 10 May 2023 08:44:52 +0000
+
 libamxp (1.1.4) unstable; urgency=medium
 
   * Check if htables are initialized
