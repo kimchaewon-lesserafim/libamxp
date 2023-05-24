@@ -358,6 +358,15 @@ amxp_expr_status_t amxp_expr_buildf_new(amxp_expr_t** expr,
    @brief
    va_list version of @ref amxp_expr_buildf_new
 
+   @param expr a pointer to the location where the pointer to the new expression
+               can be stored
+   @param expr_fmt a string containing a logical expression with placeholders.
+   @param args va list of arguments.
+
+   @return
+   amxp_expr_status_ok if memory is allocated and the given expression is
+   valid (syntax). When an error occurred the function will return any of the
+   @ref amxp_expr_status_t values
  */
 amxp_expr_status_t amxp_expr_vbuildf_new(amxp_expr_t** expr,
                                          const char* expr_fmt,
@@ -385,6 +394,15 @@ void amxp_expr_delete(amxp_expr_t** expr);
    Make sure that @ref amxp_expr_clean (and not @ref amxp_expr_delete) is called when the
    expression is not needed anymore. It is possible that the expression parser allocates
    memory at initialization time, which must be freed when the expression is not needed anymore.
+
+   @param expr a pointer to the location where the pointer to the new expression
+               can be stored
+   @param expr_fmt a string containing a logical expression with placeholders.
+
+   @return
+   amxp_expr_status_ok if memory is allocated and the given expression is
+   valid (syntax). When an error occurred the function will return any of the
+   @ref amxp_expr_status_t values
  */
 amxp_expr_status_t amxp_expr_buildf(amxp_expr_t* expr,
                                     const char* expr_fmt,
@@ -395,6 +413,16 @@ amxp_expr_status_t amxp_expr_buildf(amxp_expr_t* expr,
    @ingroup amxp_expression
    @brief
    va_list version of @ref amxp_expr_buildf
+
+   @param expr a pointer to the location where the pointer to the new expression
+               can be stored
+   @param expr_fmt a string containing a logical expression with placeholders.
+   @param args va list of arguments.
+
+   @return
+   amxp_expr_status_ok if memory is allocated and the given expression is
+   valid (syntax). When an error occurred the function will return any of the
+   @ref amxp_expr_status_t values
  */
 amxp_expr_status_t amxp_expr_vbuildf(amxp_expr_t* expr,
                                      const char* expr_fmt,

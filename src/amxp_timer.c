@@ -74,7 +74,7 @@ static bool timers_enabled = true;
 
 static void amxp_timer_free_it(amxc_llist_it_t* it) {
     amxp_timer_t* timer = amxc_llist_it_get_data(it, amxp_timer_t, it);
-    amxp_timer_delete(&timer);
+    free(timer);
 }
 
 static struct timeval amxp_timer_get_elapsed_time(void) {
@@ -160,10 +160,14 @@ void amxp_timers_calculate(void) {
 
     amxc_llist_for_each(it, (&timers)) {
         amxp_timer_t* timer = amxc_llist_it_get_data(it, amxp_timer_t, it);
+        if(timer->state == amxp_timer_deleted) {
+            amxc_llist_it_take(&timer->it);
+            free(timer);
+            continue;
+        }
         if(timer->state == amxp_timer_off) {
             continue;
         }
-
         if(timer->state == amxp_timer_started) {
             amxp_timer_start_timer(timer, &smallest);
             active_timer = true;
@@ -191,6 +195,12 @@ void amxp_timers_check(void) {
 
     amxc_llist_for_each(it, (&timers)) {
         timer = amxc_llist_it_get_data(it, amxp_timer_t, it);
+        if(timer->state == amxp_timer_deleted) {
+            amxc_llist_it_take(&timer->it);
+            free(timer);
+            continue;
+        }
+
         if(timer->state == amxp_timer_expired) {
             if(timerisset(&timer->timer.it_interval)) {
                 timer->state = amxp_timer_running;
@@ -236,8 +246,7 @@ void amxp_timer_delete(amxp_timer_t** timer) {
     when_null(*timer, exit);
 
     amxp_timer_stop(*timer);
-    amxc_llist_it_take(&(*timer)->it);
-    free(*timer);
+    (*timer)->state = amxp_timer_deleted;
     *timer = NULL;
 
 exit:
@@ -284,6 +293,7 @@ exit:
 int amxp_timer_start(amxp_timer_t* timer, unsigned int timeout_msec) {
     int retval = -1;
     when_null(timer, exit);
+    when_true(timer->state == amxp_timer_deleted, exit);
 
     if(timeout_msec == 0) {
         // this is the absolute minimum value for a timer.
@@ -306,6 +316,7 @@ exit:
 int amxp_timer_stop(amxp_timer_t* timer) {
     int retval = -1;
     when_null(timer, exit);
+    when_true(timer->state == amxp_timer_deleted, exit);
 
     timer->state = amxp_timer_off;
 

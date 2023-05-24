@@ -114,6 +114,7 @@ typedef enum _amxp_timer_state {
     amxp_timer_started,   /**< Timer is started */
     amxp_timer_running,   /**< Timer is running */
     amxp_timer_expired,   /**< Timer has expired */
+    amxp_timer_deleted,   /**< Timer is deleted and can not be used anymore */
 } amxp_timer_state_t;
 
 /**

@@ -75,6 +75,7 @@ extern "C"
 #include <amxp/amxp_timer.h>
 #include <amxp/variant_siginfo.h>
 #include <amxp/amxp_proc_ctrl.h>
+#include <amxp/amxp_cron.h>
 
 #ifdef __cplusplus
 }
