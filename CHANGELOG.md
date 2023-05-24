@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.0 - 2023-05-24(13:40:17 +0000)
+
+### New
+
+- [libamxp]Provide API for cron expression parsing and calculating next occurence
+
 ## Release v1.1.5 - 2023-05-10(08:44:52 +0000)
 
 ### Changes

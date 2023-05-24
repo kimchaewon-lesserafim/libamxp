@@ -1,3 +1,9 @@
+libamxp (1.2.0) unstable; urgency=medium
+
+  * [libamxp]Provide API for cron expression parsing and calculating next occurence
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 24 May 2023 13:40:17 +0000
+
 libamxp (1.1.5) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
