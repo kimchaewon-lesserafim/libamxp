@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.1 - 2023-05-26(11:43:09 +0000)
+
+### Fixes
+
+- Scheduler does not take correct duration into account when multiple schedules expire at the same moment
+
 ## Release v1.2.0 - 2023-05-24(13:40:17 +0000)
 
 ### New
