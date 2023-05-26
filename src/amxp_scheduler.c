@@ -202,14 +202,14 @@ static void amxp_scheduler_trigger(amxp_timer_t* timer, void* priv) {
         amxc_ts_to_local(&now);
     }
 
-    duration = item->duration;
-    if((duration == 0) && item->end_time_is_set) {
-        amxc_ts_t end = { 0, 0, 0};
-        amxp_cron_next(&item->end_cron, &now, &end);
-        duration = end.sec - now.sec;
-    }
     while(it != NULL && item->next.sec <= now.sec) {
         if(item->enabled) {
+            duration = item->duration;
+            if((duration == 0) && item->end_time_is_set) {
+                amxc_ts_t end = { 0, 0, 0};
+                amxp_cron_next(&item->end_cron, &now, &end);
+                duration = end.sec - now.sec;
+            }
             if(duration == 0) {
                 amxp_scheduler_emit(scheduler, item, "trigger", 0, false);
             } else {
