@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.2 - 2023-06-20(07:58:21 +0000)
+
+### Fixes
+
+- When a schedule item is changed and is currently started send a stop event
+
 ## Release v1.2.1 - 2023-05-26(11:43:09 +0000)
 
 ### Fixes
