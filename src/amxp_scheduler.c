@@ -162,8 +162,14 @@ static void amxp_scheduler_check_item(amxp_scheduler_t* scheduler,
     amxc_ts_now(&now);
 
     when_false(scheduler->sigmngr.enabled, exit);
-    when_true(item->duration == 0 && !item->end_time_is_set, exit);
     when_false(item->enabled, exit);
+    if((item->duration == 0) && !item->end_time_is_set) {
+        if((item->timer != NULL) && (item->timer->state == amxp_timer_running)) {
+            amxp_scheduler_emit(scheduler, item, "stop", 0, false);
+            amxp_timer_delete(&item->timer);
+        }
+        goto exit;
+    }
 
     if(scheduler->use_local_time) {
         amxc_ts_to_local(&now);
@@ -179,9 +185,16 @@ static void amxp_scheduler_check_item(amxp_scheduler_t* scheduler,
 
     prev.sec += duration;
     if(prev.sec > now.sec) {
-        amxp_scheduler_emit(scheduler, item, "start", prev.sec - now.sec, false);
-        amxp_timer_new(&item->timer, amxp_scheduler_item_stop, item);
+        if(item->timer == NULL) {
+            amxp_scheduler_emit(scheduler, item, "start", prev.sec - now.sec, false);
+            amxp_timer_new(&item->timer, amxp_scheduler_item_stop, item);
+        }
         amxp_timer_start(item->timer, (prev.sec - now.sec) * 1000);
+    } else {
+        if((item->timer != NULL) && (item->timer->state == amxp_timer_running)) {
+            amxp_scheduler_emit(scheduler, item, "stop", 0, false);
+            amxp_timer_delete(&item->timer);
+        }
     }
 
 exit:
@@ -454,16 +467,52 @@ int amxp_scheduler_connect(amxp_scheduler_t* scheduler,
     item = amxc_container_of(hit, amxp_scheduler_item_t, hit);
     when_null(item, exit);
 
-    if((item->duration != 0) || item->end_time_is_set) {
-        amxc_string_setf(&signal, "start:%s", id);
-        rv = amxp_slot_connect(&scheduler->sigmngr, amxc_string_get(&signal, 0), NULL, fn, priv);
-        when_failed(rv, exit);
-        amxc_string_setf(&signal, "stop:%s", id);
-        rv = amxp_slot_connect(&scheduler->sigmngr, amxc_string_get(&signal, 0), NULL, fn, priv);
-    } else {
-        amxc_string_setf(&signal, "trigger:%s", id);
-        rv = amxp_slot_connect(&scheduler->sigmngr, amxc_string_get(&signal, 0), NULL, fn, priv);
+    amxc_string_setf(&signal, "start:%s", id);
+    rv = amxp_slot_connect(&scheduler->sigmngr, amxc_string_get(&signal, 0), NULL, fn, priv);
+    when_failed(rv, exit);
+    amxc_string_setf(&signal, "stop:%s", id);
+    rv = amxp_slot_connect(&scheduler->sigmngr, amxc_string_get(&signal, 0), NULL, fn, priv);
+    when_failed(rv, exit);
+    amxc_string_setf(&signal, "trigger:%s", id);
+    rv = amxp_slot_connect(&scheduler->sigmngr, amxc_string_get(&signal, 0), NULL, fn, priv);
+
+exit:
+    amxc_string_clean(&signal);
+    return rv;
+}
+
+int amxp_scheduler_disconnect(amxp_scheduler_t* scheduler,
+                              const char* id,
+                              amxp_slot_fn_t fn) {
+
+    int rv = -1;
+    amxc_string_t signal;
+    amxc_htable_it_t* hit = NULL;
+    amxp_scheduler_item_t* item = NULL;
+
+    amxc_string_init(&signal, 0);
+    when_null(scheduler, exit);
+
+    if((id == NULL) || (*id == 0)) {
+        // connect to all signals
+        amxp_slot_disconnect_all(fn);
+        rv = 0;
+        goto exit;
     }
+
+    hit = amxc_htable_get(&scheduler->items, id);
+    when_null(hit, exit);
+    item = amxc_container_of(hit, amxp_scheduler_item_t, hit);
+    when_null(item, exit);
+
+    amxc_string_setf(&signal, "start:%s", id);
+    rv = amxp_slot_disconnect(&scheduler->sigmngr, amxc_string_get(&signal, 0), fn);
+    when_failed(rv, exit);
+    amxc_string_setf(&signal, "stop:%s", id);
+    rv = amxp_slot_disconnect(&scheduler->sigmngr, amxc_string_get(&signal, 0), fn);
+    when_failed(rv, exit);
+    amxc_string_setf(&signal, "trigger:%s", id);
+    rv = amxp_slot_disconnect(&scheduler->sigmngr, amxc_string_get(&signal, 0), fn);
 
 exit:
     amxc_string_clean(&signal);

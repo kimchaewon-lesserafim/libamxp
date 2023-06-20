@@ -386,6 +386,29 @@ int amxp_scheduler_connect(amxp_scheduler_t* scheduler,
 /**
    @ingroup amxp_scheduler
    @brief
+   Disconnects a callback function from the scheduler.
+
+   A previously added callback functions can be removed from a scheduler for a specific
+   schedule item identifier or for all currently known schedule items.
+
+   Alternativly the amxp_slot_disconnect functions can be used to disconnect from the
+   scheduler signals.
+
+   If a NULL pointer is used as the id the function will be removed from all
+   signals from the scheduler.
+
+   @param scheduler pointer to an amxp_scheduler_t structure
+   @param id (optional) the identifier for which the callback funcion (slot) must be removed
+   @param fn the pointer to the callback function
+
+   @return
+   When successfull, this functions returns 0.
+ */
+int amxp_scheduler_disconnect(amxp_scheduler_t* scheduler, const char* id, amxp_slot_fn_t fn);
+
+/**
+   @ingroup amxp_scheduler
+   @brief
    Adds a schedule item or updates a schedule item using a cron expression.
 
    Using a cron expression (see @ref amxp_cron_expr_t) a schedule item is added
