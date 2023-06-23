@@ -69,5 +69,6 @@ void test_can_restart_timer(void** state);
 void test_timer_with_0_timeout_test1(void** state);
 void test_timer_with_0_timeout_test2(void** state);
 void test_timer_can_delete_timers_in_callback(void** state);
+void test_timer_can_delete_add_timers_in_callback(void** state);
 
 #endif // __TEST_TIMER_H__

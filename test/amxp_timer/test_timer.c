@@ -86,6 +86,12 @@ static void timer_delete_timers_cb(UNUSED amxp_timer_t* timer, UNUSED void* priv
     amxp_timer_delete(&t2);
 }
 
+static void timer_delete_add_timers_cb(UNUSED amxp_timer_t* timer, UNUSED void* priv) {
+    amxp_timer_delete(&t2);
+    amxp_timer_new(&t2, timer_delete_timers_cb, NULL);
+    amxp_timer_start(t1, 1000);
+}
+
 static void timer_callback(amxp_timer_t* timer, void* priv) {
     check_expected(timer);
     check_expected(priv);
@@ -329,6 +335,23 @@ void test_timer_can_delete_timers_in_callback(UNUSED void** state) {
 
     assert_int_equal(amxp_timer_get_state(t1), amxp_timer_running);
     assert_int_equal(amxp_timer_get_state(t2), amxp_timer_running);
+
+    read_sigalrm();
+    amxp_timers_calculate();
+    amxp_timers_check();
+}
+
+void test_timer_can_delete_add_timers_in_callback(UNUSED void** state) {
+    amxp_timer_new(&t1, timer_delete_add_timers_cb, NULL);
+    amxp_timer_new(&t2, NULL, NULL);
+
+    amxp_timer_start(t1, 1000);
+
+    assert_int_equal(amxp_timer_get_state(t1), amxp_timer_running);
+
+    read_sigalrm();
+    amxp_timers_calculate();
+    amxp_timers_check();
 
     read_sigalrm();
     amxp_timers_calculate();

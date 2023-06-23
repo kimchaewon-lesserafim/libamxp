@@ -161,8 +161,6 @@ void amxp_timers_calculate(void) {
     amxc_llist_for_each(it, (&timers)) {
         amxp_timer_t* timer = amxc_llist_it_get_data(it, amxp_timer_t, it);
         if(timer->state == amxp_timer_deleted) {
-            amxc_llist_it_take(&timer->it);
-            free(timer);
             continue;
         }
         if(timer->state == amxp_timer_off) {
@@ -189,15 +187,23 @@ void amxp_timers_calculate(void) {
 }
 
 void amxp_timers_check(void) {
+    static uint32_t recursive = 0;
     amxp_timer_t* timer = NULL;
+    amxc_llist_it_t* it = NULL;
 
+    recursive++;
     when_true(!timers_enabled, exit);
 
-    amxc_llist_for_each(it, (&timers)) {
+    it = amxc_llist_get_first(&timers);
+    // do not use amxc_llist_for_each here.
+    // it is possible that in the callback function a new timer is added.
+    // this new timer must be taken into account as well.
+    // new timers are always added to the end of the list.
+    while(it) {
         timer = amxc_llist_it_get_data(it, amxp_timer_t, it);
-        if(timer->state == amxp_timer_deleted) {
-            amxc_llist_it_take(&timer->it);
-            free(timer);
+        if((timer->state == amxp_timer_deleted) && (recursive == 1)) {
+            it = amxc_llist_it_get_next(&timer->it);
+            amxc_llist_it_clean(&timer->it, amxp_timer_free_it);
             continue;
         }
 
@@ -213,9 +219,12 @@ void amxp_timers_check(void) {
                 amxp_timers_enable(true);
             }
         }
+
+        it = amxc_llist_it_get_next(&timer->it);
     }
 
 exit:
+    recursive--;
     return;
 }
 
