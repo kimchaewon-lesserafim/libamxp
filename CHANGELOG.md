@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.3 - 2023-06-27(09:35:03 +0000)
+
+### Fixes
+
+- Segmentation fault can occur when timers are added or deleted from within a timer callback
+
 ## Release v1.2.2 - 2023-06-20(07:58:21 +0000)
 
 ### Fixes

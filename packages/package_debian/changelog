@@ -1,3 +1,9 @@
+libamxp (1.2.3) unstable; urgency=medium
+
+  * Segmentation fault can occur when timers are added or deleted from within a timer callback
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 27 Jun 2023 09:35:04 +0000
+
 libamxp (1.2.2) unstable; urgency=medium
 
   * When a schedule item is changed and is currently started send a stop event
