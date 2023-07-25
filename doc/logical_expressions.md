@@ -110,7 +110,7 @@ The `boolean expression` parser provides some standard functions:
 
 The boolean functions supported are:
 - is_empty(value) - This function takes one argument which must be an array or a table. When the provided array or table is empty the function will return `true`.
-- contains(field) - This function takes one argument, a field (`variable`) name. The function will return `true` when the field (`variable`) is available.
+- contains(field) - This function takes one or more arguments, each a field (`variable`) name. The function will return `true` when the field (`variable`) is available. When multiple arguments are provided, and one of them is available, the function will return `true`.
 
 The value functions supported are:
 - first_existing(field, field, ...) - This function takes one or more arguments, each argument is a field (`variable`) name. During evaluation the value of the first found field is taken.

@@ -237,10 +237,11 @@ primary
 
 value
     : TEXT { 
-        $1.txt[$1.length] = 0;
         amxc_var_t* value = NULL;
         amxp_expr_node_t* node = NULL;
         amxc_string_t txt;
+
+        $1.txt[$1.length] = 0;
         amxc_string_init(&txt, 0);
         amxc_string_push_buffer(&txt, $1.txt, $1.length + 1);
         amxc_string_trim(&txt, NULL);

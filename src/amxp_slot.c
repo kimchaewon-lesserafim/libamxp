@@ -252,8 +252,9 @@ static void amxp_slot_disconnnect_all_of(const amxp_signal_mngr_t* const sigmngr
 
     regexp_it = amxc_llist_get_first(&sigmngr->regexp_slots);
     while(regexp_it) {
+        amxp_slot_t* slot = NULL;
         next = amxc_llist_it_get_next(regexp_it);
-        amxp_slot_t* slot = amxc_llist_it_get_data(regexp_it, amxp_slot_t, it);
+        slot = amxc_llist_it_get_data(regexp_it, amxp_slot_t, it);
         if(slot->fn == fn) {
             if(sigmngr->triggered) {
                 slot->deleted = true;
@@ -434,8 +435,9 @@ int amxp_slot_disconnect_signal_with_priv(amxp_signal_mngr_t* sig_mngr,
     int retval = -1;
     amxc_llist_it_t* slot_it = NULL;
     amxc_llist_it_t* next = NULL;
+    const amxc_htable_t* signals = NULL;
     sig_mngr = amxp_get_sigmngr(sig_mngr);
-    const amxc_htable_t* signals = amxp_get_signals(sig_mngr);
+    signals = amxp_get_signals(sig_mngr);
 
     amxc_htable_for_each(it, signals) {
         amxp_signal_t* sig = amxc_htable_it_get_data(it, amxp_signal_t, hit);

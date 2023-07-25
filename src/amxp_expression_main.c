@@ -397,22 +397,26 @@ static bool _bool_contains(amxp_expr_t* expr,
                            amxc_var_t* args) {
     bool retval = false;
     amxc_var_t* data = (amxc_var_t*) expr->priv;
-    amxc_llist_it_t* it = amxc_llist_get_first(&args->data.vl);
-    amxc_var_t* field_var = amxc_var_from_llist_it(it);
     const char* path = NULL;
     amxc_var_t field_value;
     amxp_expr_status_t status = amxp_expr_status_ok;
 
     amxc_var_init(&field_value);
     when_null(data, exit);
-    when_null(field_var, exit);
-    when_true(amxc_var_type_of(field_var) != AMXC_VAR_ID_CSTRING, exit);
+    when_null(expr->get_field, exit);
 
-    path = amxc_var_constcast(cstring_t, field_var);
-
-    if(expr->get_field != NULL) {
+    amxc_var_for_each(field_var, args) {
+        if(amxc_var_type_of(field_var) != AMXC_VAR_ID_CSTRING) {
+            // ignore invalid field paths - field paths must be strings
+            continue;
+        }
+        path = amxc_var_constcast(cstring_t, field_var);
         status = expr->get_field(expr, &field_value, path, expr->priv);
         retval = (status == amxp_expr_status_ok);
+        if(retval) {
+            // found one, we can stop
+            break;
+        }
     }
 
 exit:
@@ -465,8 +469,9 @@ static amxp_expr_status_t amxp_expr_parse(amxp_expr_t* expr) {
     amxp_expr_destroy_lex(expr);
 
     if(yyparse_rv != 0) {
+        amxp_expr_node_t* node = NULL;
         expr->status = amxp_expr_status_syntax_error;
-        amxp_expr_node_t* node = amxp_expr_node_pop(&expr->nodes);
+        node = amxp_expr_node_pop(&expr->nodes);
         while(node != NULL) {
             amxp_expr_node_delete(&node);
             node = amxp_expr_node_pop(&expr->nodes);

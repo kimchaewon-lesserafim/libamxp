@@ -696,13 +696,14 @@ void amxp_signal_trigger(amxp_signal_t* const signal,
                          const amxc_var_t* const data) {
     amxp_signal_mngr_t* sig_mngr = NULL;
     char* sig_name = NULL;
+    static uint32_t recurse = 0;
+
     when_null(signal, exit);
     when_null(signal->mngr, exit);
     sig_mngr = signal->mngr;
     when_false(sig_mngr->enabled, exit);
     when_true(sig_mngr->deleted, exit);
     when_true(sig_mngr->suspended, exit);
-    static uint32_t recurse = 0;
 
     recurse++;
     sig_name = strdup(signal->name);

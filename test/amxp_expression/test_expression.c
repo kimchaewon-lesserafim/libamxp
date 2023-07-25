@@ -599,6 +599,8 @@ void test_contains(UNUSED void** state) {
         { true, "contains('MyArray.0')"},
         { false, "contains('MyArray.0.Extra')"},
         { false, "contains('MyArray.99')"},
+        { true, "contains('Test', 'MyArray.0')"},
+        { false, "contains('MyArray.99', 'MyTable.Text.Extra', 'MyArray.0.Extra')"},
     };
 
     amxc_var_init(&data);
