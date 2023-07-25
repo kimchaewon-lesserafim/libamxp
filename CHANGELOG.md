@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.5 - 2023-07-25(06:22:23 +0000)
+
+### Fixes
+
+- Expression function contains should be able to use a list of values
+
 ## Release v1.2.4 - 2023-07-19(11:21:32 +0000)
 
 ### Changes
