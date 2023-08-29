@@ -186,8 +186,10 @@ static void amxp_scheduler_check_item(amxp_scheduler_t* scheduler,
     prev.sec += duration;
     if(prev.sec > now.sec) {
         if(item->timer == NULL) {
-            amxp_scheduler_emit(scheduler, item, "start", prev.sec - now.sec, false);
             amxp_timer_new(&item->timer, amxp_scheduler_item_stop, item);
+        }
+        if(item->timer->state != amxp_timer_running) {
+            amxp_scheduler_emit(scheduler, item, "start", prev.sec - now.sec, false);
         }
         amxp_timer_start(item->timer, (prev.sec - now.sec) * 1000);
     } else {
@@ -393,6 +395,7 @@ int amxp_scheduler_enable(amxp_scheduler_t* scheduler, bool enable) {
         amxp_scheduler_reset_timer(scheduler);
     }
     if(!enable) {
+        amxp_scheduler_update(scheduler);
         amxp_timer_stop(scheduler->timer);
     }
 
@@ -432,7 +435,11 @@ int amxp_scheduler_update(amxp_scheduler_t* scheduler) {
     amxc_llist_for_each(item_it, &scheduler->ordered_items) {
         item = amxc_container_of(item_it, amxp_scheduler_item_t, lit);
         amxp_cron_next(&item->cron, &now, &item->next);
-        amxp_scheduler_check_item(scheduler, item);
+        if(scheduler->sigmngr.enabled) {
+            amxp_scheduler_check_item(scheduler, item);
+        } else {
+            amxp_timer_delete(&item->timer);
+        }
     }
 
     amxp_scheduler_reset_timer(scheduler);
