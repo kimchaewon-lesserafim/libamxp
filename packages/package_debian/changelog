@@ -1,3 +1,9 @@
+libamxp (1.2.6) unstable; urgency=medium
+
+  * [libamxp] When enable or disable a scheduler it is possible that signals are not emitted or triggered
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 01 Sep 2023 05:41:16 +0000
+
 libamxp (1.2.5) unstable; urgency=medium
 
   * Expression function contains should be able to use a list of values

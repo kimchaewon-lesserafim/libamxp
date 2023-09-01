@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.6 - 2023-09-01(05:41:16 +0000)
+
+### Fixes
+
+- [libamxp] When enable or disable a scheduler it is possible that signals are not emitted or triggered
+
 ## Release v1.2.5 - 2023-07-25(06:22:23 +0000)
 
 ### Fixes
