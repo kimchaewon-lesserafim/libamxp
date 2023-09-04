@@ -216,6 +216,8 @@ static int amxp_signal_create_pipe(void) {
     flags = fcntl(amxp_sigctrl.sigpipe[0], F_GETFL, 0);
     when_true(flags < 0, exit);
     when_true(fcntl(amxp_sigctrl.sigpipe[0], F_SETFL, flags | O_NONBLOCK) < 0, exit);
+    when_true(fcntl(amxp_sigctrl.sigpipe[0], F_SETFD, amxp_sigctrl.sigpipe[0] | FD_CLOEXEC) < 0, exit);
+    when_true(fcntl(amxp_sigctrl.sigpipe[1], F_SETFD, amxp_sigctrl.sigpipe[1] | FD_CLOEXEC) < 0, exit);
 
     retval = 0;
 
