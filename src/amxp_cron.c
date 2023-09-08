@@ -67,6 +67,7 @@
 #include <errno.h>
 #include <string.h>
 #include <time.h>
+#include <ctype.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp_cron.h>
@@ -426,6 +427,22 @@ return_result:
     return res;
 }
 
+static void amxp_cron_remove_spaces(amxc_string_t* result, const char* days_of_week) {
+    size_t pos = 0;
+    amxc_string_set(result, days_of_week);
+    amxc_string_trim(result, NULL);
+
+    pos = amxc_string_text_length(result);
+
+    while(pos > 0) {
+        if(isspace(result->buffer[pos - 1]) != 0) {
+            amxc_string_remove_at(result, pos - 1, 1);
+            continue;
+        }
+        pos--;
+    }
+}
+
 int amxp_cron_new(amxp_cron_expr_t** cron_expr) {
     int retval = -1;
     when_null(cron_expr, exit);
@@ -535,8 +552,9 @@ int amxp_cron_build_weekly(amxp_cron_expr_t* target,
     when_null(target, exit);
     when_null(time, exit);
     when_str_empty(days_of_week, exit);
+    amxp_cron_remove_spaces(&strtime, days_of_week);
 
-    amxc_string_setf(&expr, "* * %s", days_of_week);
+    amxc_string_setf(&expr, "* * %s", amxc_string_get(&strtime, 0));
     amxc_string_set(&strtime, time);
     if(amxc_string_is_empty(&strtime)) {
         amxc_string_prependf(&expr, "0 0 0 ");

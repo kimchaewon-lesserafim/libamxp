@@ -211,6 +211,7 @@ static uint32_t* get_range(char* field,
         len = 0;
         amxc_llist_for_each(it, &parts) {
             amxc_string_t* strpart = amxc_string_from_llist_it(it);
+            amxc_string_trim(strpart, NULL);
             res[len] = parse_uint(amxc_string_get(strpart, 0), &invalid);
             if(invalid) {
                 *error = "Invalid value (2)";
@@ -358,7 +359,6 @@ int amxp_cron_set_months(amxc_var_t* value,
     amxc_string_to_upper(&str_value);
     replace_ordinals(&str_value, MONTHS_ARR, CRON_MONTHS_ARR_LEN);
     amxc_var_set(cstring_t, value, amxc_string_get(&str_value, 0));
-
     rv = amxp_cron_set_hits(value, target, min, max, error);
 
     /* ... and then rotate it to the front of the months */
