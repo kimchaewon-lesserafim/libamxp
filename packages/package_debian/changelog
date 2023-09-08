@@ -1,3 +1,10 @@
+libamxp (1.2.7) unstable; urgency=medium
+
+  * amxp singal pipefds should be closed when spawning child processes
+  * [libamxp]Scheduler api should be more tolerant regarding spaces in days of week list
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 08 Sep 2023 09:39:14 +0000
+
 libamxp (1.2.6) unstable; urgency=medium
 
   * [libamxp] When enable or disable a scheduler it is possible that signals are not emitted or triggered

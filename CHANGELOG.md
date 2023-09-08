@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.7 - 2023-09-08(09:39:14 +0000)
+
+### Fixes
+
+- amxp singal pipefds should be closed when spawning child processes
+
+### Changes
+
+- [libamxp]Scheduler api should be more tolerant regarding spaces in days of week list
+
 ## Release v1.2.6 - 2023-09-01(05:41:16 +0000)
 
 ### Fixes
