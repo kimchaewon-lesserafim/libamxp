@@ -803,7 +803,7 @@ int amxp_expr_add_value_fn(const char* fn_name,
     vfn = (amxp_expr_vfunc_t*) calloc(1, sizeof(amxp_expr_vfunc_t));
     when_null(vfn, exit);
     vfn->fn = fn;
-    amxc_htable_insert(&value_funcs, fn_name, &vfn->hit);
+    retval = amxc_htable_insert(&value_funcs, fn_name, &vfn->hit);
 
 exit:
     return retval;
@@ -822,7 +822,7 @@ int amxp_expr_add_bool_fn(const char* fn_name,
     bfn = (amxp_expr_bfunc_t*) calloc(1, sizeof(amxp_expr_bfunc_t));
     when_null(bfn, exit);
     bfn->fn = fn;
-    amxc_htable_insert(&bool_funcs, fn_name, &bfn->hit);
+    retval = amxc_htable_insert(&bool_funcs, fn_name, &bfn->hit);
 
 exit:
     return retval;
