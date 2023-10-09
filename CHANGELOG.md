@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.10 - 2023-10-09(05:50:19 +0000)
+
+### Other
+
+- Develop generic prpl voiceactivation module
+
 ## Release v1.2.9 - 2023-09-22(10:28:19 +0000)
 
 ### Fixes
