@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.11 - 2023-10-12(10:15:14 +0000)
+
+### Fixes
+
+- [libamxp]Memory when parsing invalid list value
+
 ## Release v1.2.10 - 2023-10-09(05:50:19 +0000)
 
 ### Other
