@@ -860,6 +860,14 @@ void test_get_string_null(UNUSED void** state) {
     assert_null(expr_string);
 }
 
+void test_expression_with_invalid_list_does_not_memory_leak(UNUSED void** state) {
+    // GIVEN a NULL expression
+    amxp_expr_t expr;
+    assert_int_not_equal(amxp_expr_init(&expr, "[[brackets"), 0);
+
+    amxp_expr_clean(&expr);
+}
+
 void test_equals_ignorecase(UNUSED void** state) {
     amxc_var_t data;
 

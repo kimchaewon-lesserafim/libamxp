@@ -116,7 +116,8 @@ void amxp_expr_node_delete(amxp_expr_node_t** node) {
         amxp_expr_node_delete(&(*node)->left.node);
         break;
     case amxp_expr_value:
-        if(amxc_var_type_of((*node)->left.value) == AMXC_VAR_ID_LIST) {
+        if((amxc_var_type_of((*node)->left.value) == AMXC_VAR_ID_LIST) ||
+           ((*node)->left.value == NULL)) {
             amxc_llist_clean(&(*node)->right.args, amxp_expr_node_clean_args);
         }
         amxc_var_delete(&(*node)->left.value);

@@ -91,6 +91,7 @@ int main(void) {
         cmocka_unit_test(test_buildf_are_strings_safe),
         cmocka_unit_test(test_get_string),
         cmocka_unit_test(test_get_string_null),
+        cmocka_unit_test(test_expression_with_invalid_list_does_not_memory_leak),
     };
     return cmocka_run_group_tests_name("amxp-expression", tests, NULL, NULL);
 }

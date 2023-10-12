@@ -676,6 +676,8 @@ amxp_expr_status_t amxp_expr_init(amxp_expr_t* expr,
 
     expr->expression = NULL;
     expr->status = amxp_expr_status_ok;
+    expr->verify = false;
+    expr->get_field = NULL;
     amxc_rbuffer_init(&expr->rbuffer, 0);
     amxc_string_init(&expr->msg, 0);
     amxc_lstack_init(&expr->nodes);

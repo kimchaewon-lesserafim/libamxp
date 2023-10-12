@@ -85,5 +85,6 @@ void test_buildf_expression_invalid_args(void** state);
 void test_buildf_are_strings_safe(void** state);
 void test_get_string(void** state);
 void test_get_string_null(void** state);
+void test_expression_with_invalid_list_does_not_memory_leak(void** state);
 
 #endif // __TEST_EXPRESSION_H__
