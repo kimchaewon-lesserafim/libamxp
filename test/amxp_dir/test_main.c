@@ -67,5 +67,5 @@ int main(void) {
         cmocka_unit_test(test_dir_is_a_directory),
 
     };
-    return cmocka_run_group_tests_name("amxp-dir", tests, NULL, NULL);
+    return cmocka_run_group_tests_name("amxp-dir", tests, NULL, test_dir_teardown);
 }

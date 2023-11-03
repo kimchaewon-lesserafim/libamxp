@@ -55,6 +55,8 @@
 #ifndef __TEST_DIR_H__
 #define __TEST_DIR_H__
 
+int test_dir_teardown(void** state);
+
 void test_dir_make(void** state);
 void test_dir_scan(void** state);
 void test_dir_is_empty(void** state);

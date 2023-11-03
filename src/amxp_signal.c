@@ -843,6 +843,12 @@ CONSTRUCTOR_LVL(101) static void amxp_signals_init(void) {
     amxp_sigmngr_init(&amxp_sigmngr);
     amxp_signal_new(&amxp_sigmngr, &amxp_sigctrl.sigall, "*");
     pthread_mutex_init(&amxp_sigctrl.mutex, NULL);
+
+    amxp_sigmngr_add_signal(NULL, "connection-added");
+    amxp_sigmngr_add_signal(NULL, "connection-wait-write");
+    amxp_sigmngr_add_signal(NULL, "listen-added");
+    amxp_sigmngr_add_signal(NULL, "listen-deleted");
+    amxp_sigmngr_add_signal(NULL, "connection-deleted");
 }
 
 DESTRUCTOR_LVL(101) static void amxp_signals_cleanup(void) {

@@ -61,11 +61,8 @@ extern "C"
 {
 #endif
 
-#ifndef __AMXC_LLIST_H__
-#pragma GCC error "include <amxc/amxc_llist.h> before <amxp/amxp_subproc.h>"
-#endif
-
 #include <sys/types.h>
+#include <amxc/amxc_llist.h>
 #include <amxp/amxp_signal.h>
 
 /**

@@ -61,9 +61,7 @@ extern "C"
 {
 #endif
 
-#ifndef __AMXC_VARIANT_H__
-#pragma GCC error "include <amx/amxc_variant.h> before <amxp/amxp_slot.h>"
-#endif
+#include <amxc/amxc_variant.h>
 
 /**
    @file

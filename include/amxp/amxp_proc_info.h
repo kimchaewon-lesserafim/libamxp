@@ -61,11 +61,8 @@ extern "C"
 {
 #endif
 
-#ifndef __AMXC_LLIST_H__
-#pragma GCC error "include <amxc/amxc_llist.h> before <amxp/amxp_proc_info.h>"
-#endif
-
 #include <stdint.h>
+#include <amxc/amxc_llist.h>
 
 /**
    @file

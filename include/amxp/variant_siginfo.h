@@ -60,16 +60,11 @@ extern "C"
 {
 #endif
 
-#ifndef __AMXC_VARIANT_H__
-#pragma GCC error "include <amxc/amxc_variant.h> before <amxp/variant_siginfo.h>"
-#endif
-#ifndef __AMXC_VARIANT_TYPE_H__
-#pragma GCC error "include <amxc/amxc_variant_type.h> before <amxp/variant_siginfo.h>"
-#endif
-
 #include <sys/signalfd.h>
 #include <signal.h>
 
+#include <amxc/amxc_variant.h>
+#include <amxc/amxc_variant_type.h>
 #include <amxp/amxp_syssig.h>
 
 #define AMXC_VAR_NAME_SIGINFO "amxp_siginfo_t"

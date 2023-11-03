@@ -205,11 +205,11 @@ void test_sigmngr_new_delete(UNUSED void** state) {
 
     assert_ptr_not_equal(lsigs, gsigs);
     assert_int_equal(amxc_htable_size(lsigs), 0);
-    assert_int_equal(amxc_htable_size(gsigs), 1);
+    assert_int_equal(amxc_htable_size(gsigs), 6);
 
     assert_int_equal(amxp_signal_new(local_sigmngr, &sig1, "test:signal1"), 0);
     assert_int_equal(amxc_htable_size(lsigs), 1);
-    assert_int_equal(amxc_htable_size(gsigs), 1);
+    assert_int_equal(amxc_htable_size(gsigs), 6);
 
     assert_int_equal(amxp_sigmngr_delete(&local_sigmngr), 0);
     assert_ptr_equal(local_sigmngr, NULL);

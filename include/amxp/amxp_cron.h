@@ -62,10 +62,7 @@ extern "C"
 
 #include <stdbool.h>
 #include <stdint.h>
-
-#ifndef __AMXC_TIMESTAMP_H__
-#error "Missing include <amxc/amxc_timestamp.h>"
-#endif
+#include <amxc/amxc_timestamp.h>
 
 /**
    @file

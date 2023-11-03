@@ -84,6 +84,17 @@ static int test_add_to_list(const char* name, void* priv) {
     return 0;
 }
 
+int test_dir_teardown(UNUSED void** state) {
+    rmdir("./subdir/nextlevel");
+    rmdir("./subdir/otherdir/next");
+    rmdir("./subdir/otherdir");
+    rmdir("./subdir/nextlevel");
+    rmdir("/tmp/subdir/nextlevel");
+    rmdir("./subdir");
+
+    return 0;
+}
+
 void test_dir_make(UNUSED void** state) {
     assert_int_equal(amxp_dir_make("./subdir/nextlevel", 0777), 0);
     assert_int_equal(amxp_dir_make("./subdir/otherdir", 0777), 0);
