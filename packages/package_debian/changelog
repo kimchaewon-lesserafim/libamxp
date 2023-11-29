@@ -1,3 +1,9 @@
+libamxp (1.3.1) unstable; urgency=medium
+
+  * Issue: ST-1247 Update and extend documentation
+
+ -- Peter DE HERDT <peter.deherdt@softathome.com>  Wed, 29 Nov 2023 15:43:30 +0000
+
 libamxp (1.3.0) unstable; urgency=medium
 
   * Issue: HOP-4873 Refactor libamxo - libamxp: move fd and connection management out of libamxo
