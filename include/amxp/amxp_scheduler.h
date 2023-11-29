@@ -141,8 +141,8 @@ typedef struct _scheduler_item {
    Structure containing a scheduler.
 
    A scheduler can contain multiple schedule items (amxp_scheduler_item_t). Each time
-   an item is added (using @ref amxp_scheduler_add_cron_item, @ref amxp_scheduler_add_weekly_item,
-   @ref amxp_scheduler_add_cron_begin_end_item, @ref amxp_scheduler_add_weekly_begin_end_item),
+   an item is added (using @ref amxp_scheduler_set_cron_item, @ref amxp_scheduler_set_weekly_item,
+   @ref amxp_scheduler_set_cron_begin_end_item, @ref amxp_scheduler_set_weekly_begin_end_item),
    the list of items is updated and sorted again. The first item in the list is
    the item the will be triggered first.
 
@@ -193,8 +193,8 @@ typedef struct _scheduler {
    By default the scheduler will use UTC time, if all calculations needs to be
    done on local time call the function @ref amxp_scheduler_use_local_time.
 
-   Use @ref amxp_scheduler_add_cron_item, @ref amxp_scheduler_add_cron_begin_end_item,
-   @ref amxp_scheduler_add_weekly_item or @ref amxp_scheduler_add_weekly_begin_end_item
+   Use @ref amxp_scheduler_set_cron_item, @ref amxp_scheduler_set_cron_begin_end_item,
+   @ref amxp_scheduler_set_weekly_item or @ref amxp_scheduler_set_weekly_begin_end_item
    to add schedule items.
 
    @note
@@ -246,8 +246,8 @@ void amxp_scheduler_delete(amxp_scheduler_t** scheduler);
    By default the scheduler will use UTC time, if all calculations needs to be
    done on local time call the function @ref amxp_scheduler_use_local_time.
 
-   Use @ref amxp_scheduler_add_cron_item, @ref amxp_scheduler_add_cron_begin_end_item,
-   @ref amxp_scheduler_add_weekly_item or @ref amxp_scheduler_add_weekly_begin_end_item
+   Use @ref amxp_scheduler_set_cron_item, @ref amxp_scheduler_set_cron_begin_end_item,
+   @ref amxp_scheduler_set_weekly_item or @ref amxp_scheduler_set_weekly_begin_end_item
    to add schedule items.
 
    @note
@@ -578,7 +578,7 @@ int amxp_scheduler_set_weekly_item(amxp_scheduler_t* scheduler,
 
    Example:
    @code
-   amxp_scheduler_add_weekly_begin_end_item(scheduler, "MyItem", "15:00", "12:00", "saturday,sunday");
+   amxp_scheduler_set_weekly_begin_end_item(scheduler, "MyItem", "15:00", "12:00", "saturday,sunday");
    @endcode
    When above schedule item is triggered (started) at a sunday at 15:00, the stop
    signal will be emitted on the next saterday at 12:00. So the item stays active

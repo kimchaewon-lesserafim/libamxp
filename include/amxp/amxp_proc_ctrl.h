@@ -104,7 +104,10 @@ typedef struct _amxp_proc_ctrl {
    @brief
    Allocates and initializes an amxp_proc_ctrl_t
 
-   Allocates an amxp_proc_ctrl_t structure and initializes it.
+   Allocates memory on the heap for an amxp_proc_ctrl_t structure and initializes it.
+
+   The pointer to the allocated memory will be stored in the proc argument.
+   The *proc must be initialized to NULL before calling this function.
 
    To free all allocated memory use @ref amxp_proc_ctrl_delete.
 

@@ -133,7 +133,7 @@ int amxp_connection_add(int fd,
    connections using @ref amxp_connection_add
 
    @param fd the fd that must be watched
-   @param writer a callback function called when the socket is available for write
+   @param can_write_cb a callback function called when the socket is available for write
 
    @return
    Returns 0 when success, any other value indicates failure.
@@ -164,7 +164,7 @@ int amxp_connection_remove(int fd);
    Gets the connection data for a file descriptor
 
    Searches the connection data for the given fd. The connection data is stored
-   in the @ref amxp_connection_t structure.
+   in the amxp_connection_t structure.
 
    @param fd the fd associated with the connection
 

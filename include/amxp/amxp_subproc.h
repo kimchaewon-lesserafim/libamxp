@@ -103,6 +103,8 @@ typedef struct _subproc_t {
    This function allocates memory, to free the allocated memory use the
    destruction function @ref amxp_subproc_delete
 
+   The *subproc argument must be initialized to NULL before calling this function.
+
    This function doesn't start the child process. To start a child process use
    @ref amxp_subproc_vstart or @ref amxp_subproc_start.
 

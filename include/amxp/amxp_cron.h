@@ -114,14 +114,15 @@ typedef struct _cron_expr {
    @brief
    Allocates an amxp_cron_expr_t structures and initializes it to every second.
 
-   This function allocates an amxp_cron_expr_t structure and initializes it using following
-   cron expression "* * * * * *". This cron expression triggers every second.
+   This function allocates memory on the heap for an amxp_cron_expr_t structure
+   and initializes it using following cron expression "* * * * * *".
+   This cron expression triggers every second.
 
    Call @ref amxp_cron_parse_expr to set another schedule for the cron expression.
 
    @note
    The allocated memory must be freed when not used anymore,
-   use @ref amxp_cron_delete to free the memory
+   use @ref amxp_cron_delete to free the memory.
 
    @param cron_expr pointer to a pointer that points to the new allocated amxp_cron_expr_t structure
 

@@ -350,6 +350,7 @@ int amxp_scheduler_init(amxp_scheduler_t* scheduler) {
     amxp_sigmngr_enable(&scheduler->sigmngr, true);
 
     scheduler->use_local_time = false;
+    scheduler->timer = NULL;
     amxp_timer_new(&scheduler->timer, amxp_scheduler_trigger, scheduler);
     amxc_htable_init(&scheduler->items, 5);
     amxc_llist_init(&scheduler->ordered_items);

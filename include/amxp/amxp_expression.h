@@ -290,8 +290,7 @@ amxp_expr_status_t amxp_expr_new(amxp_expr_t** expr, const char* expression);
    to build the expression string. In the expression format string the nth placeholders
    is replaced with the nth replacement value in the variadic arguments (`...`).
 
-   The supported placeholders ('%s', '%i', ...) are the ones supported by
-   @ref amxc_string_appendf_escape.
+   The supported placeholders ('%s', '%i', ...) are the ones supported by amxc_string_appendf_escape.
 
    Example of a expression format string:
    @code
