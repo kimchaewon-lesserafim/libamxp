@@ -1,12 +1,12 @@
 libamxp (1.3.1) unstable; urgency=medium
 
-  * Issue: ST-1247 Update and extend documentation
+  * Update and extend documentation
 
  -- Peter DE HERDT <peter.deherdt@softathome.com>  Wed, 29 Nov 2023 15:43:30 +0000
 
 libamxp (1.3.0) unstable; urgency=medium
 
-  * Issue: HOP-4873 Refactor libamxo - libamxp: move fd and connection management out of libamxo
+  * Refactor libamxo - libamxp: move fd and connection management out of libamxo
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Sat, 04 Nov 2023 20:01:34 +0000
@@ -19,19 +19,19 @@ libamxp (1.2.12) unstable; urgency=medium
 
 libamxp (1.2.11) unstable; urgency=medium
 
-  * Issue: ST-1181 [libamxp]Memory when parsing invalid list value
+  * [libamxp]Memory when parsing invalid list value
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 12 Oct 2023 10:15:15 +0000
 
 libamxp (1.2.10) unstable; urgency=medium
 
-  * Issue: VOIP-504 Develop generic prpl voiceactivation module
+  * Develop generic prpl voiceactivation module
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 09 Oct 2023 05:50:19 +0000
 
 libamxp (1.2.9) unstable; urgency=medium
 
-  * Issue: HOP-4412 Fix license headers in files
+  * Fix license headers in files
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 22 Sep 2023 10:28:20 +0000
@@ -44,20 +44,20 @@ libamxp (1.2.8) unstable; urgency=medium
 
 libamxp (1.2.7) unstable; urgency=medium
 
-  * Issue: HOP-4270 amxp singal pipefds should be closed when spawning child processes
-  * Issue: HOP-4316 [libamxp]Scheduler api should be more tolerant regarding spaces in days of week list
+  * amxp singal pipefds should be closed when spawning child processes
+  * [libamxp]Scheduler api should be more tolerant regarding spaces in days of week list
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 08 Sep 2023 09:39:14 +0000
 
 libamxp (1.2.6) unstable; urgency=medium
 
-  * Issue: ST-1120 [libamxp] When enable or disable a scheduler it is possible that signals are not emitted or triggered
+  * [libamxp] When enable or disable a scheduler it is possible that signals are not emitted or triggered
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 01 Sep 2023 05:41:16 +0000
 
 libamxp (1.2.5) unstable; urgency=medium
 
-  * Issue: ST-1085 Expression function contains should be able to use a list of values
+  * Expression function contains should be able to use a list of values
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 25 Jul 2023 06:22:23 +0000
 
@@ -69,25 +69,25 @@ libamxp (1.2.4) unstable; urgency=medium
 
 libamxp (1.2.3) unstable; urgency=medium
 
-  * Issue: HOP-3782 Segmentation fault can occur when timers are added or deleted from within a timer callback
+  * Segmentation fault can occur when timers are added or deleted from within a timer callback
 
  -- SAH bot <sahbot@softathome.com>  Tue, 27 Jun 2023 09:35:04 +0000
 
 libamxp (1.2.2) unstable; urgency=medium
 
-  * Issue: #51 When a schedule item is changed and is currently started send a stop event
+  * When a schedule item is changed and is currently started send a stop event
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 20 Jun 2023 07:58:22 +0000
 
 libamxp (1.2.1) unstable; urgency=medium
 
-  * Issue: #50 Scheduler does not take correct duration into account when multiple schedules expire at the same moment
+  * Scheduler does not take correct duration into account when multiple schedules expire at the same moment
 
  -- SAH bot <sahbot@softathome.com>  Fri, 26 May 2023 11:43:10 +0000
 
 libamxp (1.2.0) unstable; urgency=medium
 
-  * Issue: HOP-3553 [libamxp]Provide API for cron expression parsing and calculating next occurence
+  * [libamxp]Provide API for cron expression parsing and calculating next occurence
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 24 May 2023 13:40:17 +0000
 
@@ -99,7 +99,7 @@ libamxp (1.1.5) unstable; urgency=medium
 
 libamxp (1.1.4) unstable; urgency=medium
 
-  * Issue: NET-4640 Check if htables are initialized
+  * Check if htables are initialized
 
  -- SAH bot <sahbot@softathome.com>  Wed, 03 May 2023 19:41:32 +0000
 
@@ -117,57 +117,57 @@ libamxp (1.1.2) unstable; urgency=medium
 
 libamxp (1.1.1) unstable; urgency=medium
 
-  * Issue: #49 Improvements in amxp regarding amxp_dir_scan, timer documentation and slot disconnects
+  * Improvements in amxp regarding amxp_dir_scan, timer documentation and slot disconnects
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 17 Mar 2023 13:13:20 +0000
 
 libamxp (1.1.0) unstable; urgency=medium
 
-  * Issue: HOP-2688 [prpl][tr181-upnp] UPnP.Discovery and UPnP.Description are not implemented
+  * [prpl][tr181-upnp] UPnP.Discovery and UPnP.Description are not implemented
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 10 Mar 2023 21:59:45 +0000
 
 libamxp (1.0.3) unstable; urgency=medium
 
-  * Issue: HOP-2629 unbound does not start after reboot in tagged mode
-  * Issue: HOP-2760 [CDROUTER][IPv6] Box sends 2 ICMPv6 RA when a RS is received on LAN
+  * unbound does not start after reboot in tagged mode
+  * [CDROUTER][IPv6] Box sends 2 ICMPv6 RA when a RS is received on LAN
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 22 Feb 2023 14:13:17 +0000
 
 libamxp (1.0.2) unstable; urgency=medium
 
-  * Issue: HOP-2538 [SSH][AMX] Processes spawned by dropbear instance managed SSH Manager ignores SIGINT
+  * [SSH][AMX] Processes spawned by dropbear instance managed SSH Manager ignores SIGINT
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 16 Feb 2023 10:00:42 +0000
 
 libamxp (1.0.1) unstable; urgency=medium
 
-  * Issue: ST-983 Fix memory leakj wehn empty expression is used
+  * Fix memory leakj wehn empty expression is used
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 13 Feb 2023 11:51:04 +0000
 
 libamxp (1.0.0) unstable; urgency=medium
 
-  * Issue: ST-983 Improve logical expression parser
+  * Improve logical expression parser
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 13 Feb 2023 10:09:25 +0000
 
 libamxp (0.11.12) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
-  * Issue: HOP-2665 unblock a signal when disabling it with amxp_syssig_enable
+  * unblock a signal when disabling it with amxp_syssig_enable
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 30 Jan 2023 16:48:13 +0000
 
 libamxp (0.11.11) unstable; urgency=medium
 
-  * Issue: #48 0-timeout timer postponed when starting another longer timer
+  * 0-timeout timer postponed when starting another longer timer
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 11 Jan 2023 20:16:58 +0000
 
 libamxp (0.11.10) unstable; urgency=medium
 
-  * Issue: HOP-2373 [multisettings] Using triggers is not effective
+  * [multisettings] Using triggers is not effective
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 14 Dec 2022 08:32:41 +0000
 
@@ -197,21 +197,21 @@ libamxp (0.11.6) unstable; urgency=medium
 
 libamxp (0.11.5) unstable; urgency=medium
 
-  * Issue: #47 Compile regular expressions and validate expressions only once
-  * Issue: ST-893 Investigate and fix klocwork reports for ambiorix libs and tools
+  * Compile regular expressions and validate expressions only once
+  * Investigate and fix klocwork reports for ambiorix libs and tools
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 14 Nov 2022 07:19:50 +0000
 
 libamxp (0.11.4) unstable; urgency=medium
 
-  * Issue: NET-4064 Add ^= expression operator
+  * Add ^= expression operator
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 03 Nov 2022 11:09:45 +0000
 
 libamxp (0.11.3) unstable; urgency=medium
 
-  * Issue: NET-4145 Add function to check if string is safe to build expressions with
+  * Add function to check if string is safe to build expressions with
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 03 Nov 2022 10:11:45 +0000
 
@@ -228,8 +228,8 @@ libamxp (0.11.1) unstable; urgency=medium
 
 libamxp (0.11.0) unstable; urgency=medium
 
-  * Issue: #46 Add directory utility functions
-  * Issue: #45 When signals are triggered in a recursive way it can lead to segfaults
+  * Add directory utility functions
+  * When signals are triggered in a recursive way it can lead to segfaults
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 05 Oct 2022 12:00:55 +0000
@@ -248,7 +248,7 @@ libamxp (0.10.5) unstable; urgency=medium
 
 libamxp (0.10.4) unstable; urgency=medium
 
-  * Issue: HOP-1770 [GL-B1300] Various components failing to open Service in firewall due to high load and multiple interface toggling
+  * [GL-B1300] Various components failing to open Service in firewall due to high load and multiple interface toggling
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 18 Aug 2022 12:50:15 +0000
 
@@ -266,20 +266,20 @@ libamxp (0.10.2) unstable; urgency=medium
 
 libamxp (0.10.1) unstable; urgency=medium
 
-  * Issue: HOP-1485 [amx] crash on amxp signal read
+  * [amx] crash on amxp signal read
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 01 Jun 2022 11:53:38 +0000
 
 libamxp (0.10.0) unstable; urgency=medium
 
-  * Issue: #44 It must be possible to suspend handling of signals for a specific signal manager
+  * It must be possible to suspend handling of signals for a specific signal manager
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 30 May 2022 08:19:53 +0000
 
 libamxp (0.9.19) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
-  * Issue: HOP-379 [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when...
+  * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when...
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 23 May 2022 10:46:30 +0000
 
@@ -314,7 +314,7 @@ libamxp (0.9.14) unstable; urgency=medium
 
 libamxp (0.9.13) unstable; urgency=medium
 
-  * Issue: #43 amxp_signal_has_slots only checks the first slot
+  * amxp_signal_has_slots only checks the first slot
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 25 Jan 2022 06:16:09 +0000
 
@@ -325,14 +325,14 @@ libamxp (0.9.12) unstable; urgency=medium
 
 libamxp (0.9.11) unstable; urgency=medium
 
-  * Issue: #41 When signal is deleted in slot, the remaining slots must be called
+  * When signal is deleted in slot, the remaining slots must be called
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 10 Nov 2021 12:17:48 +0000
 
 libamxp (0.9.10) unstable; urgency=medium
 
-  * Issue: #40 Restarting timers can lead to early sigalrm
+  * Restarting timers can lead to early sigalrm
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 28 Oct 2021 21:48:41 +0000
@@ -345,7 +345,7 @@ libamxp (0.9.9) unstable; urgency=medium
 
 libamxp (0.9.8) unstable; urgency=medium
 
-  * Issue: #39 Update implementation of ~= operator
+  * Update implementation of ~= operator
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 07 Oct 2021 14:19:09 +0000
@@ -364,10 +364,10 @@ libamxp (0.9.6) unstable; urgency=medium
 
 libamxp (0.9.5) unstable; urgency=medium
 
-  * Issue: #34 Disconnecting slots in slot callback function can lead to segmentation fault
-  * Issue: #38 When child process is killed it stays in <defunc>
-  * Issue: #37 Adds support for bbf in operator ~=
-  * Issue: #36 Generate junit xml files with unit-tests
+  * Disconnecting slots in slot callback function can lead to segmentation fault
+  * When child process is killed it stays in <defunc>
+  * Adds support for bbf in operator ~=
+  * Generate junit xml files with unit-tests
   * Issue: ambiorix/libraries/libamxp#36 Generate junit xml files with unit-tests
 
  -- SAH bot <sahbot@softathome.com>  Mon, 06 Sep 2021 13:00:12 +0000
@@ -398,21 +398,21 @@ libamxp (0.9.1) unstable; urgency=medium
 
 libamxp (0.9.0) unstable; urgency=medium
 
-  * Issue: #33 Make it possible to defer function calls
+  * Make it possible to defer function calls
 
  -- SAH bot <sahbot@softathome.com>  Mon, 21 Jun 2021 07:07:18 +0000
 
 libamxp (0.8.0) unstable; urgency=medium
 
-  * Issue: #32 When using an amxc_set_t it must be possible to evaluate a flag expression with it
+  * When using an amxc_set_t it must be possible to evaluate a flag expression with it
   * Issue: 21 Deleting signal manager from callback function causes segmentation fault
-  * Issue: #30 Expressions with True or False should give matches
+  * Expressions with True or False should give matches
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 18 Jun 2021 16:06:10 +0000
 
 libamxp (0.7.4) unstable; urgency=medium
 
-  * Issue: HOP-237 [tr181 plugins][makefile] Dangerous clean target for all tr181 components
+  * [tr181 plugins][makefile] Dangerous clean target for all tr181 components
   * Update dependencies in .gitlab-ci.yml
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 08 Jun 2021 08:15:41 +0000
@@ -424,32 +424,32 @@ libamxp (0.7.3) unstable; urgency=medium
 
 libamxp (0.7.2) unstable; urgency=medium
 
-  * Issue: #29 Extend starts with compare operator for expressions
+  * Extend starts with compare operator for expressions
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 31 May 2021 08:22:45 +0000
 
 libamxp (0.7.1) unstable; urgency=medium
 
-  * Issue: #28 Fix typos in amxp_subproc.h
+  * Fix typos in amxp_subproc.h
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 21 May 2021 10:57:14 +0000
 
 libamxp (0.7.0) unstable; urgency=medium
 
-  * Issue: #27 Make it possible to use expressions in variant paths
+  * Make it possible to use expressions in variant paths
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Sun, 09 May 2021 20:00:57 +0000
 
 libamxp (0.7.0) unstable; urgency=medium
 
-  * Issue: #27 Make it possible to use expressions in variant paths
+  * Make it possible to use expressions in variant paths
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Sun, 09 May 2021 19:46:58 +0000
 
 libamxp (0.6.12) unstable; urgency=medium
 
-  * Issue: #26 Use common macros from libamxc
-  * Issue: HOP-188 Enable auto opensourcing
+  * Use common macros from libamxc
+  * Enable auto opensourcing
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 04 May 2021 07:17:25 +0000
 
@@ -461,14 +461,14 @@ libamxp (0.6.11) unstable; urgency=medium
 
 libamxp (0.6.10) unstable; urgency=medium
 
-  * Issue: #25 Double free when deleting signal in slot callback function 
-  * Issue: HOP-155  remove fakeroot dependency on host to build WRT image 
+  * Double free when deleting signal in slot callback function 
+  *  remove fakeroot dependency on host to build WRT image 
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 15 Apr 2021 19:51:58 +0000
 
 libamxp (0.6.9) unstable; urgency=medium
 
-  * Issue: HOP-130 Move copybara to baf
+  * Move copybara to baf
 
  -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 08 Apr 2021 20:09:24 +0000
 

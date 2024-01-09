@@ -216,18 +216,12 @@ exit:
     return retval;
 }
 
-static void amxp_slot_delete_all(const amxp_signal_mngr_t* const sigmngr,
-                                 amxp_signal_t* sig,
+static void amxp_slot_delete_all(amxp_signal_t* sig,
                                  amxp_slot_t* slot,
                                  amxp_slot_fn_t fn) {
     while(slot != NULL) {
-        if(sig->triggered || sigmngr->triggered) {
-            slot->deleted = true;
-            slot = amxp_slot_find(sig, fn, slot);
-        } else {
-            amxc_llist_it_clean(&slot->it, amxp_free_slots);
-            slot = amxp_slot_find(sig, fn, NULL);
-        }
+        slot->deleted = true;
+        slot = amxp_slot_find(sig, fn, slot);
     }
 }
 
@@ -241,7 +235,7 @@ static void amxp_slot_disconnnect_all_of(const amxp_signal_mngr_t* const sigmngr
         amxp_signal_t* sig = NULL;
         sig = amxc_htable_it_get_data(it, amxp_signal_t, hit);
         slot = amxp_slot_find(sig, fn, NULL);
-        amxp_slot_delete_all(sigmngr, sig, slot, fn);
+        amxp_slot_delete_all(sig, slot, fn);
     }
 
     regexp_it = amxc_llist_get_first(&sigmngr->regexp_slots);
@@ -250,11 +244,7 @@ static void amxp_slot_disconnnect_all_of(const amxp_signal_mngr_t* const sigmngr
         next = amxc_llist_it_get_next(regexp_it);
         slot = amxc_llist_it_get_data(regexp_it, amxp_slot_t, it);
         if(slot->fn == fn) {
-            if(sigmngr->triggered) {
-                slot->deleted = true;
-            } else {
-                amxc_llist_it_clean(&slot->it, amxp_free_slots);
-            }
+            slot->deleted = true;
         }
         regexp_it = next;
     }
@@ -284,7 +274,7 @@ static int amxp_slot_disconnect_name(amxp_signal_mngr_t* sig_mngr,
         slot = amxp_slot_find(sig, fn, NULL);
     }
     if((sig != NULL) && (slot != NULL)) {
-        amxp_slot_delete_all(sig_mngr, sig, slot, fn);
+        amxp_slot_delete_all(sig, slot, fn);
         retval = 0;
     } else {
         amxc_llist_it_t* it = amxc_llist_get_first(&sig_mngr->regexp_slots);
@@ -296,11 +286,7 @@ static int amxp_slot_disconnect_name(amxp_signal_mngr_t* sig_mngr,
             regcomp(&regexp, slot->regexp, REG_NOSUB | REG_EXTENDED);
             if((slot->fn == fn) &&
                ( regexec(&regexp, sig_name, 0, NULL, 0) == 0)) {
-                if(sig_mngr->triggered) {
-                    slot->deleted = true;
-                } else {
-                    amxc_llist_it_clean(&slot->it, amxp_free_slots);
-                }
+                slot->deleted = true;
                 retval = 0;
             }
             regfree(&regexp);
@@ -445,12 +431,7 @@ int amxp_slot_disconnect_signal_with_priv(amxp_signal_mngr_t* sig_mngr,
             slot = amxc_llist_it_get_data(slot_it, amxp_slot_t, it);
             if(((slot->fn == fn) || (fn == NULL)) &&
                ( slot->priv == priv)) {
-                if(sig_mngr->triggered || sig->triggered) {
-                    slot->deleted = true;
-                } else {
-                    amxc_llist_it_clean(slot_it, amxp_free_slots);
-                }
-
+                slot->deleted = true;
             }
             slot_it = next;
         }

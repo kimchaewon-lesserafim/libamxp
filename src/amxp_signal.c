@@ -271,41 +271,41 @@ static void amxp_sigmngr_trigger_regexp(amxp_signal_mngr_t* sig_mngr,
     sig_mngr->triggered = false;
 }
 
-static void amxp_signal_cleanup(amxp_signal_mngr_t* sig_mngr,
-                                amxp_signal_t* signal) {
-    if(sig_mngr != NULL) {
-        if(sig_mngr->deleted && (sig_mngr != &amxp_sigmngr)) {
-            amxp_sigmngr_delete(&sig_mngr);
-            goto exit;
-        } else {
-            sig_mngr->deleted = false;
-            amxc_htable_for_each(hit, &sig_mngr->signals) {
-                amxp_signal_t* sig = amxc_container_of(hit, amxp_signal_t, hit);
-                if(signal == sig) {
-                    signal = NULL;
-                }
-                if(sig->mngr == NULL) {
-                    amxp_signal_disconnect_all(sig);
-                    amxc_htable_it_clean(&sig->hit, NULL);
-                    free(sig);
-                }
-            }
-        }
-    }
+static void amxp_signal_garbage_collect(amxp_signal_t* signal) {
+    when_null(signal, exit);
 
-    if(signal != NULL) {
-        if(signal->mngr == NULL) {
-            amxc_htable_it_clean(&signal->hit, amxp_free_signals);
-            goto exit;
-        }
-
+    if(signal->mngr == NULL) {
+        amxc_htable_it_clean(&signal->hit, amxp_free_signals);
+    } else {
         amxc_llist_for_each(it, (&signal->slots)) {
             amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
             if(slot->deleted) {
                 amxc_llist_it_clean(it, amxp_free_slots);
             }
         }
+    }
 
+exit:
+    return;
+}
+
+static void amxp_sigmngr_garbage_collect(amxp_signal_mngr_t* sig_mngr) {
+    when_null(sig_mngr, exit);
+
+    if(sig_mngr->deleted && (sig_mngr != &amxp_sigmngr)) {
+        amxp_sigmngr_delete(&sig_mngr);
+    } else {
+        sig_mngr->deleted = false;
+        amxc_htable_for_each(hit, &sig_mngr->signals) {
+            amxp_signal_t* sig = amxc_container_of(hit, amxp_signal_t, hit);
+            amxp_signal_garbage_collect(sig);
+        }
+        amxc_llist_for_each(it, &sig_mngr->regexp_slots) {
+            amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
+            if(slot->deleted) {
+                amxc_llist_it_clean(it, amxp_free_slots);
+            }
+        }
     }
 
 exit:
@@ -504,7 +504,7 @@ void amxp_sigmngr_trigger_signal(amxp_signal_mngr_t* const sig_mngr,
         amxp_signal_trigger(signal, data);
     } else {
         amxp_sigmngr_trigger_regexp(mngr, name, data);
-        amxp_signal_cleanup(mngr, NULL);
+        amxp_sigmngr_garbage_collect(mngr);
     }
 
 exit:
@@ -724,12 +724,18 @@ void amxp_signal_trigger(amxp_signal_t* const signal,
 
     if(recurse == 0) {
         // it is safe now to clean-up memory
-        // garbage collect all deleted slots, signals or the signal manager
-        amxp_signal_cleanup(sig_mngr, signal);
+        // garbage collect all deleted slots or the signal
+        amxp_signal_garbage_collect(signal);
     }
+
     free(sig_name);
 
 exit:
+    if(recurse == 0) {
+        // it is safe now to clean-up memory
+        // garbage collect all deleted slots, signals or the signal manager
+        amxp_sigmngr_garbage_collect(sig_mngr);
+    }
     return;
 }
 
