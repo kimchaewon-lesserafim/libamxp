@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.3.2 - 2024-01-10(10:09:04 +0000)
+
+### Fixes
+
+- [WNC-CHR2][LCM] SoftwareModules cannot be found
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v1.3.1 - 2023-11-29(15:43:29 +0000)
 
 ### Fixes
