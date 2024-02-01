@@ -1,3 +1,9 @@
+libamxp (1.4.0) unstable; urgency=medium
+
+  * [AMX] Add ends with expression operator
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 01 Feb 2024 15:17:33 +0000
+
 libamxp (1.3.2) unstable; urgency=medium
 
   * [WNC-CHR2][LCM] SoftwareModules cannot be found
