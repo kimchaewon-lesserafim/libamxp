@@ -89,7 +89,8 @@ static const char* amxp_expr_compop2string(amxp_expr_comp_t op) {
         "starts with",
         "in",
         "~=",
-        "^="
+        "^=",
+        "ends with"
     };
 
     return string[op];

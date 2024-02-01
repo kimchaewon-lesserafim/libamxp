@@ -179,11 +179,16 @@ void test_comperators_are_correct(UNUSED void** state) {
         { true, "'Alice' starts with ['Al', 'Ra']" },
         { true, "'Rabbit' starts with ['Al', 'Ra']" },
         { true, "is_empty([])"},
-        { false, "is_empty([1,2])"}
+        { false, "is_empty([1,2])"},
+        { true, "'the rabbit went into the rabbit hole' ends with 'rabbit hole'"},
+        { false, "'the rabbit went into the rabbit hole' ends with 'rabbit pit'"},
+        { false, "'the rabbit' ends with 'very long string that does not crash'"},
+        { true, "'Rabbit' ends with ['ce', 'it']" }
     };
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
         printf("Evaluating \"%s\"\n", evals[i].text);
+        fflush(stdout);
         assert_int_equal(amxp_expr_init(&expression, evals[i].text), 0);
         assert_true(amxp_expr_eval(&expression, &status) == evals[i].result);
         assert_int_equal(status, 0);

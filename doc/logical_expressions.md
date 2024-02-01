@@ -53,11 +53,12 @@ When two values needs to be compared a compare operator can be used. The support
 - `<=` - less or equal
 -  `matches` - string (`left value`) matches a [regular expression](https://en.wikipedia.org/wiki/Regular_expression) (`right value`)
 - `starts with` - string (`left value`) starts with a string (`right value`). When the right value is an array of strings the `starts with` returns true when the string (`left value`) starts with any of the values in the array.
+- `ends with` - string (`left value`) ends with a string (`right value`). When the right value is an array of strings the `ends with` returns true when the string (`left value`) ends with any of the values in the array.
 - `in` - checks that the `left value` can be found in the `right value`. The right value can be an array of values, comma separated string of strings or a space searated string of strings.
 - `~=` - aka as `contains` and is similar to the `in` compare operator with `left` and `right` values swapped
 - `^=` - strings are equal ignoring case.
 
-When the `left value` and the `right value` are of a different type, conversion is applied before comparing the values. For most compare operators the `right value` is converted to the same type as the `left value`. For the `matches` and `^=` compare operators the left and right value are converted to a string.  When the `starts with`, `in`, `~=` operators are used the left and right values are converted to a string, if the right (or left for `~=`) is an array, each individual item in the array will be converted to a string.
+When the `left value` and the `right value` are of a different type, conversion is applied before comparing the values. For most compare operators the `right value` is converted to the same type as the `left value`. For the `matches` and `^=` compare operators the left and right value are converted to a string.  When the `starts with`, `ends with`, `in`, `~=` operators are used the left and right values are converted to a string, if the right (or left for `~=`) is an array, each individual item in the array will be converted to a string.
 
 #### Example of compare operators:
 

@@ -202,6 +202,9 @@ matches                   { yylval->comp = amxp_expr_comp_matches;
 starts[ \t]{1,}with       { yylval->comp = amxp_expr_comp_starts_with;
                             return COMPERATOR; 
                           }
+ends[ \t]{1,}with         { yylval->comp = amxp_expr_comp_ends_with;
+                            return COMPERATOR; 
+                          }
 in                        { yylval->comp = amxp_expr_comp_in;
                             return COMPERATOR;
                           }

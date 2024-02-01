@@ -95,6 +95,7 @@ typedef enum _amxp_expr_comp {
     amxp_expr_comp_in,
     amxp_expr_comp_contains,
     amxp_expr_comp_equals_ignorecase,
+    amxp_expr_comp_ends_with,
 } amxp_expr_comp_t;
 
 struct _amxp_expr_node {
