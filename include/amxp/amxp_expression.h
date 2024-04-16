@@ -242,6 +242,11 @@ typedef  bool (* amxp_expr_bool_func_t) (amxp_expr_t* expr,
 
 typedef struct _amxp_expr_node amxp_expr_node_t;
 
+/**
+   @ingroup amxp_expression
+   @brief
+   Main expression data structure, used for expression storage and operations.
+ */
 struct _amxp_expr {
     void* scanner;                   /**< Flex scanner */
     char* expression;                /**< The expression */

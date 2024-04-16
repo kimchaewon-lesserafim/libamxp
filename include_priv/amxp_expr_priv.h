@@ -62,6 +62,7 @@ extern "C"
 
 #include <amxc/amxc_macros.h>
 #include <amxp/amxp_expression.h>
+#include <amxp/amxp_expr_node.h>
 
 enum amxp_expr_tokens_t {
     token_eof
@@ -71,49 +72,6 @@ typedef struct _amxp_txt {
     char* txt;
     int length;
 } amxp_txt_t;
-
-typedef enum _amxp_expr_node_type {
-    amxp_expr_compare_oper,
-    amxp_expr_value,
-    amxp_expr_value_func,
-    amxp_expr_bool_func,
-    amxp_expr_field,
-    amxp_expr_not,
-    amxp_expr_and,
-    amxp_expr_or
-} amxp_expr_node_type_t;
-
-typedef enum _amxp_expr_comp {
-    amxp_expr_comp_equal,
-    amxp_expr_comp_not_equal,
-    amxp_expr_comp_lesser,
-    amxp_expr_comp_bigger,
-    amxp_expr_comp_lesser_equal,
-    amxp_expr_comp_bigger_equal,
-    amxp_expr_comp_matches,
-    amxp_expr_comp_starts_with,
-    amxp_expr_comp_in,
-    amxp_expr_comp_contains,
-    amxp_expr_comp_equals_ignorecase,
-    amxp_expr_comp_ends_with,
-} amxp_expr_comp_t;
-
-struct _amxp_expr_node {
-    amxc_llist_it_t it;
-    amxp_expr_node_type_t type;
-    amxp_expr_comp_t compare;
-    amxc_var_t* value;
-    union {
-        amxp_expr_node_t* node;
-        amxc_var_t* value;
-        char* func_name;
-        char* field;
-    } left;
-    union {
-        amxp_expr_node_t* node;
-        amxc_llist_t args;
-    } right;
-};
 
 PRIVATE
 void amxp_expr_create_lex(amxp_expr_t* expr);
@@ -184,15 +142,6 @@ void amxp_expr_node_set_compop(amxp_expr_node_t* node, amxp_expr_comp_t comop);
 
 PRIVATE
 void amxp_expr_node_add_value(amxp_expr_node_t* node, amxp_expr_node_t* value);
-
-PRIVATE
-amxp_expr_node_t* amxp_expr_get_node(amxp_expr_t* expr);
-
-PRIVATE
-amxc_var_t* amxp_expr_node_get_value(amxp_expr_t* expr, amxp_expr_node_t* node);
-
-PRIVATE
-bool amxp_expr_node_eval(amxp_expr_t* expr, amxp_expr_node_t* node);
 
 PRIVATE
 void amxp_expr_node_dump(amxp_expr_t* expr, amxp_expr_node_t* node, uint32_t level, uint32_t parent_id);
