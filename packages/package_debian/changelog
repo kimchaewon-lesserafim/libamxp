@@ -1,3 +1,9 @@
+libamxp (1.4.1) unstable; urgency=medium
+
+  * Expose getter and eval binary expression tree functions
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 18 Apr 2024 16:59:27 +0000
+
 libamxp (1.4.0) unstable; urgency=medium
 
   * [AMX] Add ends with expression operator

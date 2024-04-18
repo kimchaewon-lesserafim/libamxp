@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.4.1 - 2024-04-18(16:59:27 +0000)
+
+### Fixes
+
+- Expose getter and eval binary expression tree functions
+
 ## Release v1.4.0 - 2024-02-01(15:17:32 +0000)
 
 ### New
