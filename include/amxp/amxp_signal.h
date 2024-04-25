@@ -203,7 +203,7 @@ int amxp_sigmngr_clean(amxp_signal_mngr_t* sig_mngr);
 
    Creates a new signal with the given name and adds it to the signal manager.
    If sig_mngr is NULL the newly created signal is added to the global signal
-   manager. A isgnal name must be unique. If a signal with the name already
+   manager. A signal name must be unique. If a signal with the name already
    exists in the signal manager, this function fails.
 
    @param sig_mngr ponter to the sig_mngr pointer. Will be set to NULL
