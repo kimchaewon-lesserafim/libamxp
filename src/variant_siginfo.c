@@ -109,6 +109,7 @@ static amxc_var_type_t variant_siginfo = {
     .set_key = NULL,
     .get_index = NULL,
     .set_index = NULL,
+    .add_value = NULL,
     .type_id = 0,
     .hit = { .ait = NULL, .key = NULL, .next = NULL },
     .name = AMXC_VAR_NAME_SIGINFO
