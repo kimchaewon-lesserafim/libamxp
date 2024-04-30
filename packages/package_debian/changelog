@@ -1,3 +1,9 @@
+libamxp (1.4.2) unstable; urgency=medium
+
+  * Fix typo in documentation
+
+ -- Peter DE HERDT <peter.deherdt@softathome.com>  Tue, 30 Apr 2024 07:23:55 +0000
+
 libamxp (1.4.1) unstable; urgency=medium
 
   * Expose getter and eval binary expression tree functions
