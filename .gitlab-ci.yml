@@ -1,7 +1,7 @@
 variables:
   DOC_GEN_CMD: "make doc"
-  BUILD_DEPS: libamxc flex bison
-  TEST_DEPS: libamxj libyajl-dev
+  BUILD_DEPS: libamxc flex bison libcap-ng-dev
+  TEST_DEPS: libamxj libyajl-dev libcap-ng-dev
   BUILD_TARGET: libamxp
 
 include:
