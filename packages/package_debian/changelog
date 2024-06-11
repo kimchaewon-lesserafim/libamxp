@@ -1,3 +1,9 @@
+libamxp (2.1.0) unstable; urgency=medium
+
+  * Set file capabilities on subprocess execution
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 11 Jun 2024 06:13:39 +0000
+
 libamxp (2.0.0) unstable; urgency=medium
 
   * Avoid g++ compiler warning for new .add_value variant function pointer

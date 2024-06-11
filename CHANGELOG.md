@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.0 - 2024-06-11(06:13:39 +0000)
+
+### Other
+
+- Set file capabilities on subprocess execution
+
 ## Release v2.0.0 - 2024-04-30(07:40:57 +0000)
 
 ### Other
