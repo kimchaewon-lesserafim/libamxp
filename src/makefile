@@ -44,7 +44,7 @@ else
 			  -std=c11
 endif
 
-LDFLAGS += $(STAGING_LIBDIR) -pthread -shared -fPIC -Wl,--version-script=libamxp.version -lamxc -lpthread
+LDFLAGS += $(STAGING_LIBDIR) -pthread -shared -fPIC -Wl,--version-script=libamxp.version -lamxc -lpthread -lcap-ng
 
 # targets
 all: $(TARGET_SO) $(TARGET_A)

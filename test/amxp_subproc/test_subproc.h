@@ -64,6 +64,7 @@ void test_subproc_start_read_stdout(void** state);
 void test_subproc_start_crashing_app(void** state);
 void test_subproc_kill(void** state);
 void test_subproc_wait(void** state);
+void test_subproc_set_capabilities(void** state);
 void test_subproc_helper_functions(void** state);
 
 #endif // __TEST_SUBPROC_H__

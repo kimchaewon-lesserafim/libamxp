@@ -70,6 +70,7 @@ int main(void) {
         cmocka_unit_test(test_subproc_start_crashing_app),
         cmocka_unit_test(test_subproc_kill),
         cmocka_unit_test(test_subproc_wait),
+        cmocka_unit_test(test_subproc_set_capabilities),
         cmocka_unit_test(test_subproc_helper_functions),
     };
     return cmocka_run_group_tests_name("amxp-subproc", tests, NULL, NULL);

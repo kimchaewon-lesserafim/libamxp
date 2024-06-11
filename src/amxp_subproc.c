@@ -66,6 +66,7 @@
 #include <sys/resource.h>
 #include <poll.h>
 #include <time.h>
+#include <cap-ng.h>
 
 #include <amxc/amxc_macros.h>
 #include <amxc/amxc.h>
@@ -136,6 +137,51 @@ static void amxp_subproc_close_fds(void) {
     }
 }
 
+static void amxp_subproc_set_capabilities(const char* file) {
+    amxc_string_t path_env_str;
+    amxc_llist_t list_path;
+    char* path_env;
+    int fd = -1;
+
+    amxc_string_init(&path_env_str, 0);
+    amxc_llist_init(&list_path);
+
+    when_str_empty(file, exit);
+    when_false(geteuid() != 0, exit);
+    when_false(capng_have_capability(CAPNG_EFFECTIVE, CAP_SETFCAP) == 1, exit);
+
+    if(file[0] == '/') {
+        fd = open(file, O_RDWR);
+    } else {
+        path_env = getenv("PATH");
+        when_null(path_env, exit);
+        amxc_string_set(&path_env_str, path_env);
+        amxc_string_split_to_llist(&path_env_str, &list_path, ':');
+        amxc_llist_for_each(path, &list_path) {
+            amxc_string_t* path_string = amxc_container_of(path, amxc_string_t, it);
+            amxc_string_append(path_string, "/", 1);
+            amxc_string_append(path_string, file, strlen(file));
+            if(access(amxc_string_get(path_string, 0), F_OK) == 0) {
+                fd = open(amxc_string_get(path_string, 0), O_RDWR);
+                break;
+            }
+        }
+    }
+
+    when_true(fd < 0, exit);
+    capng_get_caps_process();
+    for(int cap = 0; cap <= CAP_LAST_CAP; cap++) {
+        capng_update(CAPNG_DROP, CAPNG_PERMITTED, cap);
+    }
+    capng_apply_caps_fd(fd);
+    close(fd);
+
+exit:
+    amxc_string_clean(&path_env_str);
+    amxc_llist_clean(&list_path, amxc_string_list_it_free);
+}
+
+
 static void amxp_subproc_exec_child(amxp_subproc_t* const subproc,
                                     char** argv) {
     int fd_null = -1;
@@ -156,6 +202,8 @@ static void amxp_subproc_exec_child(amxp_subproc_t* const subproc,
     }
 
     amxp_subproc_close_fds();
+
+    amxp_subproc_set_capabilities(argv[0]);
 
     pthread_sigmask(SIG_SETMASK, NULL, &sig_set);
     pthread_sigmask(SIG_UNBLOCK, &sig_set, NULL);

@@ -154,6 +154,8 @@ int amxp_subproc_open_fd(amxp_subproc_t* subproc, int requested);
    Forks and executes a command. Will monitor the child process and handles
    SIGCHLD.
 
+   Parent capabilities will be set on the child process file. It allows the child process to inherit its parent capabilities.
+
    The process name and it's arguments must be passed as an array of strings,
    the last item in the array must be a NULL pointer.
 
@@ -180,6 +182,8 @@ int amxp_subproc_vstart(amxp_subproc_t* const subproc,
    Forks and executes a command. Will monitor the child process and handles
    SIGCHLD.
 
+   Parent capabilities will be set on the child process file. It allows the child process to inherit its parent capabilities.
+
    The process name and it's arguments must be passed as individual arguments
    to this function. The last argument must be a NULL pointer.
 
@@ -205,6 +209,8 @@ int amxp_subproc_start(amxp_subproc_t* const subproc,
 
    Forks and executes a command. Will monitor the child process and handles
    SIGCHLD.
+
+   Parent capabilities will be set on the child process file. It allows the child process to inherit its parent capabilities.
 
    The process name and its arguments must be passed as an amxc_array_t, where
    all items must be char * and the first item (index 0) is the process name.
@@ -291,6 +297,8 @@ int amxp_subproc_wait(amxp_subproc_t* subproc, int timeout_msec);
    This function first launches the child process by calling @ref amxp_subproc_vstart
    and then waits until it exits using @ref amxp_subproc_wait.
 
+   Parent capabilities will be set on the child process file. It allows the child process to inherit its parent capabilities.
+
    @param subproc pointer to the subproc
    @param timeout_msec time out in milli seconds
    @param cmd the command used to launch the child process
@@ -314,6 +322,8 @@ int amxp_subproc_vstart_wait(amxp_subproc_t* subproc, int timeout_msec, char** c
 
    This function calls @ref amxp_subproc_vstart_wait to launch the child
    process and to wait until the child exits.
+
+   Parent capabilities will be set on the child process file. It allows the child process to inherit its parent capabilities.
 
    @param subproc pointer to the subproc
    @param timeout_msec time out in milli seconds

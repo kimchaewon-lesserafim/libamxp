@@ -56,11 +56,13 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <stddef.h>
+#include <string.h>
 #include <setjmp.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <signal.h>
 #include <cmocka.h>
+#include <cap-ng.h>
 
 #include <amxc/amxc_variant.h>
 #include <amxc/amxc_lqueue.h>
@@ -72,6 +74,36 @@
 #include "test_subproc.h"
 
 #include <amxc/amxc_macros.h>
+
+int __wrap_capng_get_caps_process(void);
+int __wrap_capng_update(capng_act_t action, capng_type_t type, unsigned int capability);
+int __wrap_capng_apply_caps_fd(int fd);
+int __wrap_capng_have_capability(UNUSED capng_type_t which, UNUSED unsigned int capability);
+int __wrap_geteuid(void);
+
+int __wrap_capng_get_caps_process() {
+    fprintf(stderr, "capng_get_caps_process");
+    return 0;
+}
+
+int __wrap_capng_update(UNUSED capng_act_t action, UNUSED capng_type_t type, UNUSED unsigned int capability) {
+    return 0;
+}
+
+int __wrap_capng_apply_caps_fd(UNUSED int fd) {
+    fprintf(stderr, "capng_apply_caps_fd");
+    return 0;
+}
+int __wrap_capng_have_capability(UNUSED capng_type_t which, UNUSED unsigned int capability) {
+    fprintf(stderr, "capng_have_capability");
+    return 1;
+}
+
+int __wrap_geteuid() {
+    fprintf(stderr, "geteuid");
+    return 1;
+}
+
 static bool subproc_is_running = false;
 
 static void slot_test_subproc_stop(UNUSED const char* const sig_name,
@@ -422,6 +454,59 @@ void test_subproc_wait(UNUSED void** state) {
 
     assert_int_equal(amxp_subproc_delete(&subproc_sleep_2), 0);
     assert_ptr_equal(subproc_sleep_2, NULL);
+}
+
+void test_subproc_set_capabilities(UNUSED void** state) {
+    amxp_subproc_t* subproc = NULL;
+    char buffer[1024] = "";
+    int fd = -1;
+    int step = 0;
+
+    assert_int_equal(amxp_subproc_new(&subproc), 0);
+    assert_ptr_not_equal(subproc, NULL);
+
+    fd = amxp_subproc_open_fd(subproc, STDERR_FILENO);
+    assert_int_not_equal(fd, -1);
+    amxp_slot_connect(amxp_subproc_get_sigmngr(subproc), "stop", NULL, slot_test_subproc_stop, NULL);
+
+    assert_ptr_equal(amxp_subproc_find(subproc->pid - 1), NULL);
+
+    assert_int_equal(amxp_subproc_start(subproc, "echo", NULL), 0);
+    subproc_is_running = true;
+    assert_true(amxp_subproc_is_running(subproc));
+
+    while(amxp_syssig_read() == -1) {
+        while(read(fd, buffer, 1023) > 0) {
+            switch(step) {
+            case 0:
+                assert_string_equal(buffer, "geteuid");
+                break;
+            case 1:
+                assert_string_equal(buffer, "capng_have_capability");
+                break;
+            case 2:
+                assert_string_equal(buffer, "capng_get_caps_process");
+                break;
+            case 3:
+                assert_string_equal(buffer, "capng_apply_caps_fd");
+                break;
+            default:
+                break;
+            }
+            step++;
+            memset(buffer, 0, 1023);
+        }
+    }
+
+    assert_int_equal(step, 4);
+
+    handle_events();
+
+    assert_false(subproc_is_running);
+    assert_false(amxp_subproc_is_running(subproc));
+
+    assert_int_equal(amxp_subproc_delete(&subproc), 0);
+    assert_ptr_equal(subproc, NULL);
 }
 
 void test_subproc_helper_functions(UNUSED void** state) {

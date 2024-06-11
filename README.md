@@ -70,6 +70,7 @@ You could install all tools needed for testing and developing on your local mach
 #### Prerequisites
 
 - [libamxc](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxc) - Generic C api for common data containers
+- [libcap-ng](https://github.com/stevegrubb/libcap-ng)
 - [flex](https://packages.debian.org/buster/flex)
 - [bison](https://packages.debian.org/buster/bison)
 
@@ -80,6 +81,7 @@ For graph simplicity direct dependencies which are also an indirect dependency a
 ```mermaid
 graph TD;
   libamxp-->libamxc
+  libamxp-->libcap-ng
 ```
 ---
 
@@ -100,7 +102,7 @@ graph TD;
 
     ```bash
     sudo apt update
-    sudo apt install libamxc
+    sudo apt install libamxc libcap-ng-dev
     ```
 
     Note that some of the components are allready preinstalled in the container.
