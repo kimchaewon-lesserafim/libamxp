@@ -1,3 +1,10 @@
+libamxp (2.1.2) unstable; urgency=medium
+
+  * DHCPv6Client/DHCPv6Server in misconfigured state
+  * amxp: crash in amxp_signal_read() when suspending/resuming a signal manager
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 18 Jun 2024 08:54:06 +0000
+
 libamxp (2.1.1) unstable; urgency=medium
 
 
