@@ -78,6 +78,7 @@ int main(void) {
         cmocka_unit_test(test_sigmngr_trigger),
         cmocka_unit_test(test_sigmngr_emit),
         cmocka_unit_test(test_sigmngr_suspend_resume),
+        cmocka_unit_test(test_sigmngr_suspend_resume_without_signals_queued),
         cmocka_unit_test(test_sigmngr_connect_all),
         cmocka_unit_test(test_sigmngr_connect_all2),
         cmocka_unit_test(test_sigmngr_disconnect_all_1),

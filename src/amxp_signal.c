@@ -606,9 +606,9 @@ int amxp_sigmngr_resume(amxp_signal_mngr_t* const sig_mngr) {
         write_length = write(amxp_sigctrl.sigpipe[1], "S", 1);
         when_true_status(write_length != 1, exit, amxp_signal_queue_unlock());
     }
-
-    amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &mngr->it);
-
+    if(!amxc_llist_is_empty(&mngr->signal_queue)) {
+        amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &mngr->it);
+    }
     amxp_signal_queue_unlock();
 
     retval = 0;

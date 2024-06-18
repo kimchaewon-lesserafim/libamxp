@@ -436,6 +436,49 @@ void test_sigmngr_suspend_resume(UNUSED void** state) {
     amxc_var_clean(&var);
 }
 
+void test_sigmngr_suspend_resume_without_signals_queued(UNUSED void** state) {
+    amxp_signal_mngr_t* local_sigmngr = NULL;
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
+
+    amxc_var_t var;
+
+    amxc_var_init(&var);
+
+    assert_int_equal(amxp_sigmngr_new(&local_sigmngr), 0);
+    assert_ptr_not_equal(local_sigmngr, NULL);
+    assert_int_equal(amxp_signal_new(local_sigmngr, &sig1, "test:signal1"), 0);
+    assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);
+    assert_int_equal(amxp_signal_new(NULL, &sig3, "test:signal3"), 0);
+
+    assert_int_equal(amxp_slot_connect(local_sigmngr, "test:signal1", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", NULL, test_slot2, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal3", NULL, test_slot2, NULL), 0);
+
+    count1 = 0;
+    count2 = 0;
+
+    assert_int_not_equal(amxp_signal_fd(), -1);
+
+    expected_sig_name = NULL;
+    assert_int_equal(amxp_sigmngr_suspend(local_sigmngr), 0);
+    assert_int_equal(amxp_sigmngr_emit_signal(NULL, "test:signal2", NULL), 0);
+    expected_sig_name = NULL;
+    assert_int_equal(amxp_sigmngr_resume(local_sigmngr), 0);
+    assert_int_equal(amxp_sigmngr_emit_signal(NULL, "test:signal3", NULL), 0);
+    handle_events();
+    assert_int_equal(count2, 2);
+    assert_int_equal(count1, 0);
+
+    assert_int_equal(amxp_sigmngr_delete(&local_sigmngr), 0);
+    assert_ptr_equal(local_sigmngr, NULL);
+    amxp_signal_delete(&sig2);
+    amxp_signal_delete(&sig3);
+
+    amxc_var_clean(&var);
+}
+
 void test_sigmngr_connect_all(UNUSED void** state) {
     amxc_var_t var;
     amxp_signal_mngr_t* local_sigmngr = NULL;
