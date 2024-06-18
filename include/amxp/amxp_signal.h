@@ -403,6 +403,24 @@ int amxp_sigmngr_resume(amxp_signal_mngr_t* const sig_mngr);
 /**
    @ingroup amxp_signal
    @brief
+   Handles the first queued singal of the provided signal manager.
+
+   Takes the first queued signal of the specified signal manager and triggers it.
+   If no signals are queued for the given signal manager nothing will happen.
+
+   Only one signal will be handled, if it is needed to handle all singals queued for this
+   signal manager, call this method until it returns non-zero.
+
+   @param sig_mngr pointer to the signal manager. Use NULL for the global signal manager.
+
+   @return
+   0 when a signal was handled, otherwise an error code
+ */
+int amxp_sigmngr_handle(amxp_signal_mngr_t* const sig_mngr);
+
+/**
+   @ingroup amxp_signal
+   @brief
    Constructor function, creates a new signal.
 
    Creates a new signal and adds it to the given signal manager. If sig_mngr

@@ -178,10 +178,22 @@ exit:
     return retval;
 }
 
+static signal_queue_item_t* amxp_sigmngr_dequeue_signal(amxp_signal_mngr_t* sig_mngr) {
+    amxc_lqueue_it_t* sig_it = amxc_lqueue_remove(&sig_mngr->signal_queue);
+    signal_queue_item_t* item = amxc_llist_it_get_data(sig_it, signal_queue_item_t, it);
+
+    item->sig_mngr = sig_mngr;
+
+    if(amxc_lqueue_is_empty(&sig_mngr->signal_queue)) {
+        amxc_llist_append(&amxp_sigctrl.sigmngrs, &sig_mngr->it);
+    }
+
+    return item;
+}
+
 static signal_queue_item_t* amxp_signal_dequeue(void) {
     signal_queue_item_t* item = NULL;
     amxp_signal_mngr_t* sig_mngr = NULL;
-    amxc_lqueue_it_t* sig_it = NULL;
 
     amxc_llist_it_t* it = amxc_llist_get_first(&amxp_sigctrl.pending_sigmngrs);
     when_null(it, exit);
@@ -189,18 +201,51 @@ static signal_queue_item_t* amxp_signal_dequeue(void) {
     sig_mngr = amxc_llist_it_get_data(it, amxp_signal_mngr_t, it);
     amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &sig_mngr->it);
 
-    sig_it = amxc_lqueue_remove(&sig_mngr->signal_queue);
-    item = amxc_llist_it_get_data(sig_it, signal_queue_item_t, it);
-
-    item->sig_mngr = sig_mngr;
-
-    if(amxc_lqueue_is_empty(&sig_mngr->signal_queue)) {
-        amxc_llist_append(&amxp_sigctrl.sigmngrs, it);
-    }
+    item = amxp_sigmngr_dequeue_signal(sig_mngr);
 
 exit:
     return item;
 }
+
+static int amxp_signal_read_impl(amxp_signal_mngr_t* sig_mngr) {
+    int retval = -1;
+    int read_length = 0;
+    char buffer[1];
+    signal_queue_item_t* item = NULL;
+    amxc_htable_it_t* hit = NULL;
+    amxp_signal_t* signal = NULL;
+
+    when_true(sig_mngr != NULL && amxc_lqueue_is_empty(&sig_mngr->signal_queue), exit);
+
+    amxp_signal_queue_lock();
+
+    read_length = read(amxp_sigctrl.sigpipe[0], buffer, 1);
+    when_true_status(read_length < 1, exit, amxp_signal_queue_unlock());
+    item = sig_mngr == NULL? amxp_signal_dequeue():amxp_sigmngr_dequeue_signal(sig_mngr);
+    when_null_status(item, exit, amxp_signal_queue_unlock());
+
+    amxp_signal_queue_unlock();
+
+    if(item->sig_name != NULL) {
+        hit = amxc_htable_get(&item->sig_mngr->signals, item->sig_name);
+        signal = amxc_container_of(hit, amxp_signal_t, hit);
+        when_null(signal, exit);
+        amxp_signal_trigger(signal, &item->sig_data);
+    } else if(item->fn != NULL) {
+        item->fn(&item->sig_data, item->priv);
+    }
+
+    retval = 0;
+
+exit:
+    if(item != NULL) {
+        amxc_var_clean(&item->sig_data);
+        free(item->sig_name);
+        free(item);
+    }
+    return retval;
+}
+
 
 static int amxp_signal_create_pipe(void) {
     int flags = 0;
@@ -617,6 +662,13 @@ exit:
     return retval;
 }
 
+int amxp_sigmngr_handle(amxp_signal_mngr_t* const sig_mngr) {
+    amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
+
+    return amxp_signal_read_impl(mngr);
+}
+
+
 int amxp_signal_new(amxp_signal_mngr_t* sig_mngr,
                     amxp_signal_t** signal,
                     const char* name) {
@@ -767,40 +819,7 @@ exit:
 }
 
 int amxp_signal_read(void) {
-    int retval = -1;
-    int read_length = 0;
-    char buffer[1];
-    signal_queue_item_t* item = NULL;
-    amxc_htable_it_t* hit = NULL;
-    amxp_signal_t* signal = NULL;
-
-    amxp_signal_queue_lock();
-
-    read_length = read(amxp_sigctrl.sigpipe[0], buffer, 1);
-    when_true_status(read_length < 1, exit, amxp_signal_queue_unlock());
-    item = amxp_signal_dequeue();
-    when_null_status(item, exit, amxp_signal_queue_unlock());
-
-    amxp_signal_queue_unlock();
-
-    if(item->sig_name != NULL) {
-        hit = amxc_htable_get(&item->sig_mngr->signals, item->sig_name);
-        signal = amxc_container_of(hit, amxp_signal_t, hit);
-        when_null(signal, exit);
-        amxp_signal_trigger(signal, &item->sig_data);
-    } else if(item->fn != NULL) {
-        item->fn(&item->sig_data, item->priv);
-    }
-
-    retval = 0;
-
-exit:
-    if(item != NULL) {
-        amxc_var_clean(&item->sig_data);
-        free(item->sig_name);
-        free(item);
-    }
-    return retval;
+    return amxp_signal_read_impl(NULL);
 }
 
 int amxp_signal_disconnect_all(amxp_signal_t* const signal) {
