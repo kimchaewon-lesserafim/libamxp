@@ -192,10 +192,14 @@ static void amxp_subproc_exec_child(amxp_subproc_t* const subproc,
     fd_null = open("/dev/null", O_RDWR);
     for(int i = 0; i < AMXP_SUB_PROC_NR_PIPES; i++) {
         if(subproc->fd[i][AMXP_SUBPROC_FD_CHILD] >= 0) {
+            int flags;
             if(i != subproc->fd[i][AMXP_SUBPROC_FD_CHILD]) {
                 close(i);
                 dup2(subproc->fd[i][AMXP_SUBPROC_FD_CHILD], i);
             }
+            flags = fcntl(i, F_GETFL);
+            flags &= !O_NONBLOCK;
+            fcntl(i, F_SETFL, flags);
         } else {
             dup2(fd_null, i);
         }
