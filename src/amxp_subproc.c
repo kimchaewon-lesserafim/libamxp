@@ -336,6 +336,20 @@ exit:
     return retval;
 }
 
+int amxp_subproc_close_fd(amxp_subproc_t* subproc, int requested) {
+    int retval = -1;
+    when_null(subproc, exit);
+    when_true(requested < STDIN_FILENO ||
+              requested > STDERR_FILENO, exit)
+
+    if(subproc->fd[requested][AMXP_SUBPROC_FD_PARENT] >= 0) {
+        retval = close(subproc->fd[requested][AMXP_SUBPROC_FD_PARENT]);
+        subproc->fd[requested][AMXP_SUBPROC_FD_PARENT] = -1;
+    }
+
+exit:
+    return retval;
+}
 
 int amxp_subproc_vstart(amxp_subproc_t* const subproc,
                         char** argv) {

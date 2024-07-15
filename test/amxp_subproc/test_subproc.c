@@ -168,6 +168,26 @@ void test_subproc_open_fd(UNUSED void** state) {
     assert_ptr_equal(subproc, NULL);
 }
 
+void test_subproc_close_fd(UNUSED void** state) {
+    amxp_subproc_t* subproc = NULL;
+    int fd = -1;
+
+    assert_int_equal(amxp_subproc_new(&subproc), 0);
+    assert_ptr_not_equal(subproc, NULL);
+
+    assert_int_equal(amxp_subproc_close_fd(NULL, STDIN_FILENO), -1);
+
+    fd = amxp_subproc_open_fd(subproc, STDOUT_FILENO);
+    assert_int_not_equal(fd, -1);
+    assert_int_equal(amxp_subproc_open_fd(subproc, STDOUT_FILENO), fd);
+    assert_int_equal(amxp_subproc_close_fd(subproc, STDOUT_FILENO), 0);
+    assert_int_equal(amxp_subproc_close_fd(subproc, 999), -1);
+    assert_int_equal(amxp_subproc_close_fd(subproc, -1), -1);
+
+    assert_int_equal(amxp_subproc_delete(&subproc), 0);
+    assert_ptr_equal(subproc, NULL);
+}
+
 void test_subproc_vstart(UNUSED void** state) {
     amxp_subproc_t* subproc = NULL;
     char* cmd[] = { "ls", "-la", NULL };

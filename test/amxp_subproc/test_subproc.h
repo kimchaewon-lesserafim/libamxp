@@ -57,6 +57,7 @@
 
 void test_subproc_new_delete(void** state);
 void test_subproc_open_fd(void** state);
+void test_subproc_close_fd(void** state);
 void test_subproc_vstart(void** state);
 void test_subproc_astart(void** state);
 void test_subproc_vstart_read_stdout(void** state);

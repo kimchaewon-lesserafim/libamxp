@@ -149,6 +149,22 @@ int amxp_subproc_open_fd(amxp_subproc_t* subproc, int requested);
 /**
    @ingroup amxp_subproc
    @brief
+   Closes standard file descriptor to the child process.
+
+   Closes the file descriptor of the child process, which was opened before using
+   @ref amxp_subproc_open_fd.
+
+   @param subproc pointer to the subproc
+   @param requested must be one of STDIN_FILENO, STDOUT_FILENO or STDERR_FILENO
+
+   @return
+   0 on success, or -1 when an error occurred
+ */
+int amxp_subproc_close_fd(amxp_subproc_t* subproc, int requested);
+
+/**
+   @ingroup amxp_subproc
+   @brief
    Start a child process
 
    Forks and executes a command. Will monitor the child process and handles
