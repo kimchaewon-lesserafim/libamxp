@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.2.0 - 2024-07-15(09:12:29 +0000)
+
+### Other
+
+- amxp: add amxp_subproc_close_fd(amxp_subproc_t* proc, int fd)
+- amxp: fds from amxp_subproc_open_fd() must not be O_NONBLOCK for the child
+
 ## Release v2.1.2 - 2024-06-18(08:54:05 +0000)
 
 ### Other
