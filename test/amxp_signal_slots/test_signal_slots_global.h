@@ -65,6 +65,7 @@ void test_slot_disconnect(void** state);
 void test_signal_disconnect_all(void** state);
 void test_slot_disconnect_all2(void** state);
 void test_slot_disconnect_all(void** state);
+void test_slot_is_connected_to_signal(void** state);
 void test_signal_slot_verify_cleanup(void** state);
 
 #endif // __TEST_SIGNAL_SLOTS_GLOBAL_H__

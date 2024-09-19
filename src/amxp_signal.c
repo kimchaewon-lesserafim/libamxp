@@ -841,10 +841,8 @@ bool amxp_signal_has_slots(const amxp_signal_t* const signal) {
     bool retval = false;
 
     when_null(signal, exit);
-    retval = !amxc_llist_is_empty(&signal->slots);
-    when_false(retval, exit);
+    when_true(amxc_llist_is_empty(&signal->slots), exit);
 
-    retval = false;
     amxc_llist_iterate(it, &signal->slots) {
         amxp_slot_t* slot = amxc_container_of(it, amxp_slot_t, it);
         if(!slot->deleted) {

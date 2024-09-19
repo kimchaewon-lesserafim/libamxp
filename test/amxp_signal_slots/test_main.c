@@ -101,6 +101,7 @@ int main(void) {
         cmocka_unit_test(test_can_trigger_non_registered_signal),
         cmocka_unit_test(test_delete_sigmngr_in_regexp_slot),
         cmocka_unit_test(test_delete_sigmngr_in_slot_and_trigger_slot),
+        cmocka_unit_test(test_slot_is_connected_to_signal),
 
         cmocka_unit_test(test_signal_slot_verify_cleanup), // must be last
     };

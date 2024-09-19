@@ -278,6 +278,19 @@ int amxp_slot_disconnect_signal_with_priv(amxp_signal_mngr_t* sig_mngr,
  */
 void amxp_slot_disconnect_all(amxp_slot_fn_t fn);
 
+/**
+   @ingroup amxp_slots
+   @brief
+   Checks if the slot callback function is connected to the signal
+
+   @param slot_fn slot function to check.
+   @param signal pointer to the signal structure.
+
+   @return
+   True when the slot is connected to the signal, false when it is not connected.
+ */
+bool amxp_slot_is_connected_to_signal(amxp_slot_fn_t slot_fn, const amxp_signal_t* const signal);
+
 #ifdef __cplusplus
 }
 #endif

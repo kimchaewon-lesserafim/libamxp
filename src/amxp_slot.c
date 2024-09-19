@@ -469,3 +469,22 @@ void amxp_slot_disconnect_all(amxp_slot_fn_t fn) {
 exit:
     return;
 }
+
+bool amxp_slot_is_connected_to_signal(amxp_slot_fn_t slot_fn, const amxp_signal_t* const signal) {
+    bool retval = false;
+
+    when_null(slot_fn, exit);
+    when_null(signal, exit);
+    when_true(amxc_llist_is_empty(&signal->slots), exit);
+
+    amxc_llist_iterate(it, &signal->slots) {
+        amxp_slot_t* slot = amxc_container_of(it, amxp_slot_t, it);
+        if(slot_fn == slot->fn) {
+            retval = true;
+            break;
+        }
+    }
+
+exit:
+    return retval;
+}

@@ -597,6 +597,41 @@ void test_slot_disconnect_all2(UNUSED void** state) {
     amxc_var_clean(&var);
 }
 
+void test_slot_is_connected_to_signal(UNUSED void** state) {
+    amxp_signal_t* sig1 = NULL;
+    amxp_signal_t* sig2 = NULL;
+    amxp_signal_t* sig3 = NULL;
+    amxp_signal_t* sig4 = NULL;
+
+    assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
+    assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);
+    assert_int_equal(amxp_signal_new(NULL, &sig3, "test:signal3"), 0);
+    assert_int_equal(amxp_signal_new(NULL, &sig4, "test:signal4"), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal1", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal2", NULL, test_slot1, NULL), 0);
+    assert_int_equal(amxp_slot_connect(NULL, "test:signal3", NULL, test_slot2, NULL), 0);
+
+    // Test slot 1
+    assert_true(amxp_slot_is_connected_to_signal(test_slot1, sig1));
+    assert_true(amxp_slot_is_connected_to_signal(test_slot1, sig2));
+    assert_false(amxp_slot_is_connected_to_signal(test_slot1, sig3));
+
+    // Test slot 2
+    assert_false(amxp_slot_is_connected_to_signal(test_slot2, sig1));
+    assert_false(amxp_slot_is_connected_to_signal(test_slot2, sig2));
+    assert_true(amxp_slot_is_connected_to_signal(test_slot2, sig3));
+
+    // Edge cases
+    assert_false(amxp_slot_is_connected_to_signal(NULL, NULL));
+    assert_false(amxp_slot_is_connected_to_signal(test_slot1, NULL));
+    assert_false(amxp_slot_is_connected_to_signal(test_slot1, sig4));
+
+    amxp_signal_delete(&sig1);
+    amxp_signal_delete(&sig2);
+    amxp_signal_delete(&sig3);
+    amxp_signal_delete(&sig4);
+}
+
 // make sure this is the last test
 void test_signal_slot_verify_cleanup(UNUSED void** state) {
     amxp_signal_t* sig1 = NULL;

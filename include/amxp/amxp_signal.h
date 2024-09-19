@@ -549,7 +549,7 @@ const char* amxp_signal_name(const amxp_signal_t* const signal);
 /**
    @ingroup amxp_signal
    @brief
-   Checks if the signal has slots conencted
+   Checks if the signal has slots connected
 
    @param signal pointer to the signal structure.
 
