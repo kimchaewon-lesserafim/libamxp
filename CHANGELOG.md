@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.3.0 - 2024-09-20(10:26:05 +0000)
+
+### Other
+
+- - [USP][CDRouter][Random] Some datamodel path are missing in USP hl-api tests
+- - [USP][CDRouter][Random] Some datamodel path are missing in USP hl-api tests
+
 ## Release v2.2.0 - 2024-07-15(09:12:29 +0000)
 
 ### Other
