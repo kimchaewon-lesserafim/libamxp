@@ -1,3 +1,9 @@
+libamxp (2.3.1) unstable; urgency=medium
+
+  * race condition in amxp_subproc_vstart leads to sigchild loss
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 26 Sep 2024 10:45:57 +0000
+
 libamxp (2.3.0) unstable; urgency=medium
 
   * - [USP][CDRouter][Random] Some datamodel path are missing in USP hl-api tests

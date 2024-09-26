@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.3.1 - 2024-09-26(10:45:57 +0000)
+
+### Other
+
+- race condition in amxp_subproc_vstart leads to sigchild loss
+
 ## Release v2.3.0 - 2024-09-20(10:26:05 +0000)
 
 ### Other
