@@ -113,7 +113,6 @@ static int amxp_subproc_child_status(amxp_subproc_t* subproc, int status) {
         goto exit;
     }
 
-
     amxp_sigmngr_emit_signal(subproc->sigmngr, "stop", exit_info);
     amxc_var_delete(&exit_info);
 
@@ -222,7 +221,7 @@ static void amxp_subproc_sigchild(UNUSED const char* const sig_name,
                                   UNUSED void* const priv) {
     int status = -1;
     pid_t ret = -1;
-    amxp_subproc_t* subproc;
+    amxp_subproc_t* subproc = NULL;
 
     while((ret = waitpid(-1, &status, WNOHANG)) > 0) {
         subproc = amxp_subproc_find(ret);
@@ -363,14 +362,13 @@ int amxp_subproc_vstart(amxp_subproc_t* const subproc,
     when_null(*argv, exit);
     when_true(subproc->is_running, exit);
 
+    amxp_syssig_enable(SIGCHLD, true);
     sigfillset(&block_mask);
     sigprocmask(SIG_SETMASK, &block_mask, &original_mask);
 
     pid = fork();
     if(pid > 0) {
-        waitpid(pid, NULL, WNOHANG);
         sigprocmask(SIG_SETMASK, &original_mask, NULL);
-        amxp_syssig_enable(SIGCHLD, true);
         amxp_slot_connect(NULL,
                           strsignal(SIGCHLD),
                           NULL,
