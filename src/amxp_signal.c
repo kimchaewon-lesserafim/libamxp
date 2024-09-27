@@ -603,6 +603,45 @@ exit:
     return retval;
 }
 
+void amxp_sigmngr_remove_deferred_call(amxp_signal_mngr_t* const sig_mngr,
+                                       amxp_deferred_fn_t fn,
+                                       void* priv) {
+    amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
+
+    when_true(fn == NULL && priv == NULL, exit);
+
+    amxp_signal_queue_lock();
+
+    amxc_llist_for_each(it, &mngr->signal_queue) {
+        signal_queue_item_t* item = amxc_llist_it_get_data(it, signal_queue_item_t, it);
+        bool remove = false;
+        if((fn != NULL) && (priv != NULL)) {
+            if((fn == item->fn) && (priv == item->priv)) {
+                remove = true;
+            }
+        } else if(fn != NULL) {
+            if(fn == item->fn) {
+                remove = true;
+            }
+        } else if(priv != NULL) {
+            if(priv == item->priv) {
+                remove = true;
+            }
+        }
+        if(remove) {
+            amxc_llist_it_take(&item->it);
+            amxc_var_clean(&item->sig_data);
+            free(item->sig_name);
+            free(item);
+        }
+    }
+
+    amxp_signal_queue_unlock();
+
+exit:
+    return;
+}
+
 int amxp_sigmngr_enable(amxp_signal_mngr_t* const sig_mngr,
                         bool enable) {
     int retval = 0;

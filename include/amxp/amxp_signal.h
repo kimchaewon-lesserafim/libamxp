@@ -341,6 +341,32 @@ int amxp_sigmngr_deferred_call(amxp_signal_mngr_t* const sig_mngr,
                                amxp_deferred_fn_t fn,
                                const amxc_var_t* const data,
                                void* priv);
+
+/**
+   @ingroup amxp_signal
+   @brief
+   Removes deferred calls from a signal manager.
+
+   Removes a queued function call from the signal queue of the given signal manager.
+
+   When sig_mngr is NULL, the function call is removed from the queue of global
+   signal manager.
+
+   The argument fn and priv may be NULL.
+   If both arguments are NULL, nothing will be removed from the queue.
+
+   If fn is not NULL and priv is NULL, all queued function calls to fn will be removed.
+   If priv is not NULL and fn is NULL, all queued function calls with priv as private data will be removed.
+   If both arguments are not NULL, only the queued function call with fn and priv as private data will be removed.
+
+   @param sig_mngr pointer to the sig_mngr pointer. Will be set to NULL
+   @param fn the deferred function
+   @param priv some pointer to private data
+
+ */
+void amxp_sigmngr_remove_deferred_call(amxp_signal_mngr_t* const sig_mngr,
+                                       amxp_deferred_fn_t fn,
+                                       void* priv);
 /**
    @ingroup amxp_signal
    @brief
