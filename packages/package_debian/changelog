@@ -1,3 +1,9 @@
+libamxp (2.4.0) unstable; urgency=medium
+
+  * [tr181-device] tr181-device crash
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 27 Sep 2024 12:47:44 +0000
+
 libamxp (2.3.1) unstable; urgency=medium
 
   * race condition in amxp_subproc_vstart leads to sigchild loss
