@@ -1,3 +1,9 @@
+libamxp (2.4.1) unstable; urgency=medium
+
+  * TR181-Device crashes -  Removing deferred calls can cause segfaults
+
+ -- SAH bot <sahbot@softathome.com>  Sat, 05 Oct 2024 20:37:23 +0000
+
 libamxp (2.4.0) unstable; urgency=medium
 
   * [tr181-device] tr181-device crash

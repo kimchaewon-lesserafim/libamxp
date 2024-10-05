@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.4.1 - 2024-10-05(20:37:22 +0000)
+
+### Other
+
+- TR181-Device crashes -  Removing deferred calls can cause segfaults
+
 ## Release v2.4.0 - 2024-09-27(12:47:44 +0000)
 
 ### Other
