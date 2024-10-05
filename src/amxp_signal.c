@@ -180,14 +180,17 @@ exit:
 
 static signal_queue_item_t* amxp_sigmngr_dequeue_signal(amxp_signal_mngr_t* sig_mngr) {
     amxc_lqueue_it_t* sig_it = amxc_lqueue_remove(&sig_mngr->signal_queue);
-    signal_queue_item_t* item = amxc_llist_it_get_data(sig_it, signal_queue_item_t, it);
+    signal_queue_item_t* item = NULL;
 
+    when_null(sig_it, exit);
+    item = amxc_llist_it_get_data(sig_it, signal_queue_item_t, it);
     item->sig_mngr = sig_mngr;
 
     if(amxc_lqueue_is_empty(&sig_mngr->signal_queue)) {
         amxc_llist_append(&amxp_sigctrl.sigmngrs, &sig_mngr->it);
     }
 
+exit:
     return item;
 }
 
@@ -629,10 +632,17 @@ void amxp_sigmngr_remove_deferred_call(amxp_signal_mngr_t* const sig_mngr,
             }
         }
         if(remove) {
+            char buffer[1];
             amxc_llist_it_take(&item->it);
             amxc_var_clean(&item->sig_data);
             free(item->sig_name);
             free(item);
+            // if reading from the pipe fails, just continue
+            // if the return value is not used some compilers
+            // give a warning
+            if(read(amxp_sigctrl.sigpipe[0], buffer, 1) == 0) {
+                continue;
+            }
         }
     }
 

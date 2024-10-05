@@ -945,6 +945,42 @@ void test_deferred_call(UNUSED void** state) {
     assert_int_equal(amxp_sigmngr_delete(&my_sigmngr), 0);
 }
 
+void test_remove_deferred_call(UNUSED void** state) {
+    amxc_var_t var_data;
+    char* data = calloc(1, 10);
+    char* data2 = calloc(1, 10);
+    strcpy(data, "abcdefg");
+    strcpy(data2, "hijklmn");
+
+    amxc_var_init(&var_data);
+    amxc_var_set(cstring_t, &var_data, "Hello");
+
+    assert_int_equal(amxp_sigmngr_new(&my_sigmngr), 0);
+    assert_ptr_not_equal(my_sigmngr, NULL);
+
+    assert_int_equal(amxp_sigmngr_deferred_call(my_sigmngr, test_deferred_func, NULL, (void*) data), 0);
+    assert_int_equal(amxp_sigmngr_deferred_call(my_sigmngr, test_deferred_func, NULL, (void*) data), 0);
+    amxp_sigmngr_remove_deferred_call(my_sigmngr, test_deferred_func, NULL);
+    handle_events();
+
+    expect_memory(test_deferred_func, priv, data2, 10);
+    assert_int_equal(amxp_sigmngr_deferred_call(my_sigmngr, test_deferred_func, NULL, (void*) data), 0);
+    assert_int_equal(amxp_sigmngr_deferred_call(my_sigmngr, test_deferred_func, NULL, (void*) data2), 0);
+    amxp_sigmngr_remove_deferred_call(my_sigmngr, test_deferred_func, (void*) data);
+    handle_events();
+
+    expect_memory(test_deferred_func, priv, data, 10);
+    assert_int_equal(amxp_sigmngr_deferred_call(my_sigmngr, test_deferred_func, NULL, (void*) data), 0);
+    assert_int_equal(amxp_sigmngr_deferred_call(my_sigmngr, test_deferred_func, NULL, (void*) data2), 0);
+    amxp_sigmngr_remove_deferred_call(my_sigmngr, NULL, (void*) data2);
+    handle_events();
+
+    free(data);
+    free(data2);
+    amxc_var_clean(&var_data);
+    assert_int_equal(amxp_sigmngr_delete(&my_sigmngr), 0);
+}
+
 void test_deferred_call_delete_sigmngr(UNUSED void** state) {
     char* data = calloc(1, 10);
     strcpy(data, "abcdefg");

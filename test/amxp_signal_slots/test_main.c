@@ -94,6 +94,7 @@ int main(void) {
         cmocka_unit_test(test_removing_signal_in_slot),
         cmocka_unit_test(test_delete_sigmngr_in_slot),
         cmocka_unit_test(test_deferred_call),
+        cmocka_unit_test(test_remove_deferred_call),
         cmocka_unit_test(test_deferred_call_delete_sigmngr),
         cmocka_unit_test(test_can_disconnect_in_slot),
         cmocka_unit_test(test_can_delete_signal_in_slot),

@@ -76,6 +76,7 @@ void test_sigmngr_trigger_unknown_signal_should_not_segfault(void** state);
 void test_removing_signal_in_slot(void** state);
 void test_delete_sigmngr_in_slot(void** state);
 void test_deferred_call(void** state);
+void test_remove_deferred_call(void** state);
 void test_deferred_call_delete_sigmngr(void** state);
 void test_can_disconnect_in_slot(void** state);
 void test_can_delete_signal_in_slot(void** state);
