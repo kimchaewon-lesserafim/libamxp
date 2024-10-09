@@ -61,6 +61,7 @@ extern "C"
 #endif
 
 #include <sys/time.h>
+#include <amxc/amxc_llist.h>
 
 /**
    @file
