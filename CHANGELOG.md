@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.4.2 - 2024-10-10(15:32:29 +0000)
+
+### Other
+
+- - add missing include for amxc_llist_it_t
+
 ## Release v2.4.1 - 2024-10-05(20:37:22 +0000)
 
 ### Other

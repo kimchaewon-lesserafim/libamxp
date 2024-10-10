@@ -1,3 +1,9 @@
+libamxp (2.4.2) unstable; urgency=medium
+
+  * - add missing include for amxc_llist_it_t
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 10 Oct 2024 15:32:29 +0000
+
 libamxp (2.4.1) unstable; urgency=medium
 
   * TR181-Device crashes -  Removing deferred calls can cause segfaults
