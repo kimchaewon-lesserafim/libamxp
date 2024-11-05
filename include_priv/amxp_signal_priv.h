@@ -72,18 +72,21 @@ typedef struct _amxp_slot {
     amxp_slot_fn_t fn;
     void* priv;
     amxp_expr_t* expr;
-    char* regexp;
+    regex_t regexp;
     bool deleted;
 } amxp_slot_t;
 
-void PRIVATE amxp_free_slots(amxc_llist_it_t* it);
+PRIVATE
+void amxp_free_slots(amxc_llist_it_t* it);
 
-void PRIVATE amxp_get_sigmngrs(amxc_llist_t** sigmngrs,
-                               amxc_llist_t** pending_sigmngrs);
+PRIVATE
+void amxp_get_sigmngrs(amxc_llist_t** sigmngrs, amxc_llist_t** pending_sigmngrs);
 
+PRIVATE
 amxp_signal_mngr_t* amxp_get_sigmngr(amxp_signal_mngr_t* sig_mngr);
 
-const amxc_htable_t PRIVATE* amxp_get_signals(const amxp_signal_mngr_t* sig_mngr);
+PRIVATE
+const amxc_htable_t* amxp_get_signals(const amxp_signal_mngr_t* sig_mngr);
 
 #ifdef __cplusplus
 }

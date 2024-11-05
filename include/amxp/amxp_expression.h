@@ -195,6 +195,10 @@ typedef  amxp_expr_status_t (* amxp_expr_get_field_t) (amxp_expr_t* expr,
                                                        const char* path,
                                                        void* priv);
 
+typedef  amxc_var_t* (* amxp_expr_fetch_field_t) (amxp_expr_t* expr,
+                                                  const char* path,
+                                                  void* priv);
+
 /**
    @ingroup amxp_expression
    @brief
@@ -261,6 +265,7 @@ struct _amxp_expr {
 
     amxp_expr_get_field_t get_field; /**< callback function */
     void* priv;                      /**< User private data, passed as is to a field fetcher */
+    amxp_expr_fetch_field_t fetch_field;
 };
 
 /**
@@ -515,6 +520,10 @@ bool amxp_expr_evaluate(amxp_expr_t* expr,
                         void* priv,
                         amxp_expr_status_t* status);
 
+bool amxp_expr_fp_evaluate(amxp_expr_t* expr,
+                           amxp_expr_fetch_field_t fn,
+                           void* priv,
+                           amxp_expr_status_t* status);
 /**
    @ingroup amxp_expression
    @brief
@@ -698,6 +707,9 @@ amxp_expr_status_t amxp_expr_get_field_var(amxp_expr_t* expr,
                                            const char* path,
                                            void* priv);
 
+amxc_var_t* amxp_expr_fetch_field_var(amxp_expr_t* expr,
+                                      const char* path,
+                                      void* priv);
 /**
    @ingroup amxp_expression
    @brief

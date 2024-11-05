@@ -319,27 +319,46 @@ bool amxp_expr_eval_var(amxp_expr_t* expr,
     when_null(data, exit);
     when_true(amxc_var_type_of(data) != AMXC_VAR_ID_HTABLE, exit);
 
-    rv = amxp_expr_evaluate(expr, amxp_expr_get_field_var, (void*) data, status);
+    rv = amxp_expr_fp_evaluate(expr, amxp_expr_fetch_field_var, (void*) data, status);
 
 exit:
     return rv;
 }
 
-amxp_expr_status_t amxp_expr_get_field_var(UNUSED amxp_expr_t* expr,
+amxc_var_t* amxp_expr_fetch_field_var(UNUSED amxp_expr_t* expr,
+                                      const char* path,
+                                      void* priv) {
+    amxc_var_t* data = (amxc_var_t*) priv;
+    amxc_var_t* field = NULL;
+
+    if(strchr(path, '.') == NULL) {
+        field = amxc_var_get_key(data, path, AMXC_VAR_FLAG_DEFAULT);
+    } else {
+        if(path && (path[0] == '.')) {
+            field = amxc_var_get_path(data, path + 1, AMXC_VAR_FLAG_DEFAULT);
+        } else {
+            field = amxc_var_get_path(data, path, AMXC_VAR_FLAG_DEFAULT);
+        }
+    }
+
+    return field;
+}
+
+amxp_expr_status_t amxp_expr_get_field_var(amxp_expr_t* expr,
                                            amxc_var_t* value,
                                            const char* path,
                                            void* priv) {
     amxp_expr_status_t status = amxp_expr_status_unknown_error;
-    amxc_var_t* data = (amxc_var_t*) priv;
     amxc_var_t* field = NULL;
 
-    if(path && (path[0] == '.')) {
-        field = amxc_var_get_path(data, path + 1, AMXC_VAR_FLAG_DEFAULT);
+    field = amxp_expr_fetch_field_var(expr, path, priv);
+
+    if(field == NULL) {
+        status = amxp_expr_status_field_not_found;
     } else {
-        field = amxc_var_get_path(data, path, AMXC_VAR_FLAG_DEFAULT);
-    }
-    if(amxc_var_copy(value, field) == 0) {
-        status = amxp_expr_status_ok;
+        if(amxc_var_copy(value, field) == 0) {
+            status = amxp_expr_status_ok;
+        }
     }
 
     return status;

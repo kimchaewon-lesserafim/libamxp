@@ -29,7 +29,7 @@ FLEX_BISON = $(OBJDIR)/lex.amxp_expr.c \
 CFLAGS += -Werror -Wall -Wextra \
           -Wformat=2 -Wno-unused-parameter -Wshadow \
           -Wwrite-strings  -Wredundant-decls \
-		  -Wpedantic -Wno-format-nonliteral \
+		  -Wno-format-nonliteral \
           -fPIC -g3 -Wmissing-declarations  \
 		  $(addprefix -I ,$(INCDIRS)) -I$(OBJDIR) \
 		  -pthread

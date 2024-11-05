@@ -89,8 +89,8 @@ int amxp_expr_printf(const char* format, ...) \
 
 PRIVATE
 bool amxp_expr_compare(amxp_expr_t* expr,
-                       amxc_var_t* lvalue,
-                       amxc_var_t* rvalue,
+                       const amxc_var_t* lvalue,
+                       const amxc_var_t* rvalue,
                        amxp_expr_comp_t comperator);
 
 PRIVATE
@@ -109,6 +109,9 @@ amxp_expr_status_t amxp_expr_get_field(amxp_expr_t* expr,
                                        amxc_var_t* var,
                                        const char* path);
 
+PRIVATE
+amxc_var_t* amxp_expr_fetch_field(amxp_expr_t* expr,
+                                  const char* path);
 
 PRIVATE
 void amxp_expr_node_new(amxp_expr_node_t** node, amxp_expr_node_type_t type);

@@ -296,6 +296,9 @@ void amxp_sigmngr_trigger_signal(amxp_signal_mngr_t* const sig_mngr,
 
    When no signal is found with the given name, this function fails.
 
+   A copy is created of the data argument before the signal is added to the
+   pending signal queue.
+
    The signal will be triggered when reading the amxp signal file descriptor
    using function @ref amxp_signal_read.
 
@@ -312,6 +315,71 @@ int amxp_sigmngr_emit_signal(const amxp_signal_mngr_t* const sig_mngr,
                              const char* name,
                              const amxc_var_t* const data);
 
+/**
+   @ingroup amxp_signal
+   @brief
+   Emits a signal
+
+   Searches the signal manager for the given signal and emits the signal.
+   This function is basically the same as calling @ref amxp_sigmngr_find_signal
+   and @ref amxp_signal_emit in sequence.
+
+   When sig_mngr is NULL, the signal is searched in the global signal manager.
+
+   When no signal is found with the given name, this function fails.
+
+   The content of the data variant argument is moved to a new variant before the
+   signal is added to the pending signal queue. The passed in data variant will
+   be empty when this function returns.
+
+   The signal will be triggered when reading the amxp signal file descriptor
+   using function @ref amxp_signal_read.
+
+   To be able to use this method it is recommended to implement an eventloop.
+
+   @param sig_mngr ponter to the sig_mngr pointer. Will be set to NULL
+   @param name the name of the signal
+   @param data the data that is passed to all the slots.
+
+   @return
+   0 when successful, otherwise an error code
+ */
+int amxp_sigmngr_emit_signal_move(const amxp_signal_mngr_t* const sig_mngr,
+                                  const char* name,
+                                  amxc_var_t* const data);
+
+/**
+   @ingroup amxp_signal
+   @brief
+   Emits a signal
+
+   Searches the signal manager for the given signal and emits the signal.
+   This function is basically the same as calling @ref amxp_sigmngr_find_signal
+   and @ref amxp_signal_emit in sequence.
+
+   When sig_mngr is NULL, the signal is searched in the global signal manager.
+
+   When no signal is found with the given name, this function fails.
+
+   Ownership is taken of the data variant pointer. The variant should not be
+   used anymore after this function returns. The variant will be removed when
+   all slots have been called.
+
+   The signal will be triggered when reading the amxp signal file descriptor
+   using function @ref amxp_signal_read.
+
+   To be able to use this method it is recommended to implement an eventloop.
+
+   @param sig_mngr ponter to the sig_mngr pointer. Will be set to NULL
+   @param name the name of the signal
+   @param data the data that is passed to all the slots.
+
+   @return
+   0 when successful, otherwise an error code
+ */
+int amxp_sigmngr_emit_signal_take(const amxp_signal_mngr_t* const sig_mngr,
+                                  const char* name,
+                                  amxc_var_t** const data);
 /**
    @ingroup amxp_signal
    @brief
@@ -522,6 +590,11 @@ void amxp_signal_trigger(amxp_signal_t* const signal,
 int amxp_signal_emit(const amxp_signal_t* const signal,
                      const amxc_var_t* const data);
 
+int amxp_signal_emit_move(const amxp_signal_t* const signal,
+                          amxc_var_t* const data);
+
+int amxp_signal_emit_take(const amxp_signal_t* const signal,
+                          amxc_var_t** const data);
 /**
    @ingroup amxp_signal
    @brief

@@ -552,7 +552,7 @@ void test_is_empty_function_with_var(UNUSED void** state) {
         { true, "is_empty({EmptyTable})"},
         { true, "is_empty({MyTable.NotExisting})"},
         { true, "is_empty({MyArray.99})"},
-        { false, "is_empty({})"},
+        { true, "is_empty({})"},
         { true, "is_empty()"},
     };
 

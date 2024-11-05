@@ -72,7 +72,11 @@ static void amxp_expr_node_build_args(amxp_expr_t* expr, amxc_var_t* value, amxc
     amxc_llist_for_each(it, args) {
         amxp_expr_node_t* value_node = amxc_container_of(it, amxp_expr_node_t, it);
         amxc_var_t* v = amxp_expr_node_get_value(expr, value_node);
-        amxc_var_set_index(value, -1, v, AMXC_VAR_FLAG_DEFAULT);
+        if(v != NULL) {
+            amxc_var_set_index(value, -1, v, AMXC_VAR_FLAG_COPY);
+        } else {
+            amxc_var_add_new(value);
+        }
         expr->status = amxp_expr_status_ok;
     }
 }
@@ -207,22 +211,26 @@ amxc_var_t* amxp_expr_node_get_value(amxp_expr_t* expr, amxp_expr_node_t* node) 
                 amxc_var_new(&node->left.value);
             }
             value = node->left.value;
-            amxc_llist_clean(&value->data.vl, NULL);
+            amxc_var_clean(value);
             amxp_expr_node_build_args(expr, value, &node->right.args);
         } else {
             value = node->left.value;
         }
         break;
     case amxp_expr_field:
-        if(node->value == NULL) {
-            amxc_var_new(&node->value);
-        }
-        amxp_expr_get_field(expr, node->value, node->left.field);
-        if(expr->status == amxp_expr_status_ok) {
-            value = node->value;
+        if(expr->fetch_field == NULL) {
+            if(node->value == NULL) {
+                amxc_var_new(&node->value);
+            }
+            amxp_expr_get_field(expr, node->value, node->left.field);
+            if(expr->status == amxp_expr_status_ok) {
+                value = node->value;
+            } else {
+                amxc_var_set_type(node->value, AMXC_VAR_ID_NULL);
+                value = node->value;
+            }
         } else {
-            amxc_var_set_type(node->value, AMXC_VAR_ID_NULL);
-            value = node->value;
+            value = amxp_expr_fetch_field(expr, node->left.field);
         }
         break;
     case amxp_expr_value_func: {
@@ -233,7 +241,7 @@ amxc_var_t* amxp_expr_node_get_value(amxp_expr_t* expr, amxp_expr_node_t* node) 
             amxc_var_new(&node->value);
         }
         amxp_expr_call_value_func(expr, node->left.func_name, &args, node->value);
-        amxc_llist_clean(&args.data.vl, NULL);
+        amxc_var_clean(&args);
         value = node->value;
     }
     break;
@@ -275,8 +283,8 @@ bool amxp_expr_node_eval(amxp_expr_t* expr, amxp_expr_node_t* node) {
         result = !amxp_expr_node_eval(expr, node->left.node);
         break;
     case amxp_expr_compare_oper: {
-        amxc_var_t* left_value = amxp_expr_node_get_value(expr, node->left.node);
-        amxc_var_t* right_value = amxp_expr_node_get_value(expr, node->right.node);
+        const amxc_var_t* left_value = amxp_expr_node_get_value(expr, node->left.node);
+        const amxc_var_t* right_value = amxp_expr_node_get_value(expr, node->right.node);
         if(!amxc_var_is_null(left_value) && !amxc_var_is_null(right_value)) {
             result = amxp_expr_compare(expr, left_value, right_value, node->compare);
         } else {
@@ -293,14 +301,19 @@ bool amxp_expr_node_eval(amxp_expr_t* expr, amxp_expr_node_t* node) {
         }
         break;
     case amxp_expr_field:
-        if(node->value == NULL) {
-            amxc_var_new(&node->value);
-        }
-        amxp_expr_get_field(expr, node->value, node->left.field);
-        if(expr->status != amxp_expr_status_ok) {
-            result = false;
+        if(expr->fetch_field == NULL) {
+            if(node->value == NULL) {
+                amxc_var_new(&node->value);
+            }
+            amxp_expr_get_field(expr, node->value, node->left.field);
+            if(expr->status != amxp_expr_status_ok) {
+                result = false;
+            } else {
+                result = amxc_var_dyncast(bool, node->value);
+            }
         } else {
-            result = amxc_var_constcast(bool, node->value);
+            amxc_var_t* value = amxp_expr_fetch_field(expr, node->left.field);
+            result = amxc_var_dyncast(bool, value);
         }
         break;
     case amxp_expr_bool_func: {
@@ -308,7 +321,7 @@ bool amxp_expr_node_eval(amxp_expr_t* expr, amxp_expr_node_t* node) {
         amxc_var_init(&args);
         amxp_expr_node_build_args(expr, &args, &node->right.args);
         result = amxp_expr_call_bool_func(expr, node->left.func_name, &args);
-        amxc_llist_clean(&args.data.vl, NULL);
+        amxc_var_clean(&args);
     }
     break;
     default:

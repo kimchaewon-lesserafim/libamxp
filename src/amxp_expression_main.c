@@ -142,16 +142,44 @@ static ssize_t amxp_expr_string_reader(amxp_expr_t* expr,
     return result;
 }
 
+static bool amxp_expr_value_is_string(const amxc_var_t* value) {
+    bool retval = false;
+    switch(amxc_var_type_of(value)) {
+    case AMXC_VAR_ID_CSTRING:
+    case AMXC_VAR_ID_CSV_STRING:
+    case AMXC_VAR_ID_SSV_STRING:
+        retval = true;
+        break;
+    default:
+        retval = false;
+        break;
+    }
+
+    return retval;
+}
+
 static bool amxp_expr_match_regexp(amxp_expr_t* expr,
-                                   amxc_var_t* lvalue,
-                                   amxc_var_t* rvalue) {
+                                   const amxc_var_t* lvalue,
+                                   const amxc_var_t* rvalue) {
     bool retval = false;
     amxp_regexp_t* regexp = NULL;
-    char* regexp_str = NULL;
-    char* value_str = NULL;
+    char* value_str_owned = NULL;
+    char* regexp_str_owned = NULL;
+    const char* value_str = NULL;
+    const char* regexp_str = NULL;
 
-    regexp_str = amxc_var_dyncast(cstring_t, rvalue);
-    value_str = amxc_var_dyncast(cstring_t, lvalue);
+    if(amxp_expr_value_is_string(lvalue)) {
+        value_str = amxc_var_constcast(cstring_t, lvalue);
+    } else {
+        value_str_owned = amxc_var_dyncast(cstring_t, lvalue);
+        value_str = value_str_owned;
+    }
+    if(amxp_expr_value_is_string(rvalue)) {
+        regexp_str = amxc_var_constcast(cstring_t, rvalue);
+    } else {
+        regexp_str_owned = amxc_var_dyncast(cstring_t, rvalue);
+        regexp_str = regexp_str_owned;
+    }
 
     regexp = amxp_regexp_get(regexp_str);
     if(regexp == NULL) {
@@ -176,8 +204,8 @@ static bool amxp_expr_match_regexp(amxp_expr_t* expr,
     }
 
 exit:
-    free(regexp_str);
-    free(value_str);
+    free(value_str_owned);
+    free(regexp_str_owned);
 
     return retval;
 }
@@ -203,38 +231,58 @@ exit:
     return retval;
 }
 
-static bool amxp_expr_string_head_tail_check(amxc_var_t* lvalue,
-                                             amxc_var_t* rvalue,
+static bool amxp_expr_string_head_tail_check(const amxc_var_t* lvalue,
+                                             const amxc_var_t* rvalue,
                                              amxp_expr_comp_t comperator) {
     bool retval = false;
-    char* lstr = amxc_var_dyncast(cstring_t, lvalue);
-    char* rstr = NULL;
-    size_t llength = strlen(lstr);
+    char* lstr_owned = NULL;
+    char* rstr_owned = NULL;
+    const char* lstr = NULL;
+    const char* rstr = NULL;
+    size_t llength = 0;
 
+    if(amxp_expr_value_is_string(lvalue)) {
+        lstr = amxc_var_constcast(cstring_t, lvalue);
+    } else {
+        lstr_owned = amxc_var_dyncast(cstring_t, lvalue);
+        lstr = lstr_owned;
+    }
+    llength = strlen(lstr);
     if(amxc_var_type_of(rvalue) == AMXC_VAR_ID_LIST) {
         amxc_var_for_each(var, rvalue) {
             size_t rlength = 0;
-            rstr = amxc_var_dyncast(cstring_t, var);
+            if(amxp_expr_value_is_string(var)) {
+                rstr = amxc_var_constcast(cstring_t, var);
+            } else {
+                rstr_owned = amxc_var_dyncast(cstring_t, var);
+                rstr = rstr_owned;
+            }
             rlength = strlen(rstr);
             retval = amxp_expr_string_check(lstr, llength, rstr, rlength, comperator);
-            free(rstr);
+            free(rstr_owned);
+            rstr_owned = NULL;
             if(retval) {
                 break;
             }
         }
     } else {
         size_t rlength = 0;
-        rstr = amxc_var_dyncast(cstring_t, rvalue);
+        if(amxp_expr_value_is_string(rvalue)) {
+            rstr = amxc_var_constcast(cstring_t, rvalue);
+        } else {
+            rstr_owned = amxc_var_dyncast(cstring_t, rvalue);
+            rstr = rstr_owned;
+        }
         rlength = strlen(rstr);
         retval = amxp_expr_string_check(lstr, llength, rstr, rlength, comperator);
-        free(rstr);
+        free(rstr_owned);
     }
-    free(lstr);
+    free(lstr_owned);
     return retval;
 }
 
-static bool amxp_expr_in_list(amxc_var_t* lvalue,
-                              amxc_var_t* rvalue) {
+static bool amxp_expr_in_list(const amxc_var_t* lvalue,
+                              const amxc_var_t* rvalue) {
     const amxc_llist_t* list = amxc_var_constcast(amxc_llist_t, rvalue);
     int result = 0;
     bool retval = false;
@@ -251,8 +299,8 @@ static bool amxp_expr_in_list(amxc_var_t* lvalue,
     return retval;
 }
 
-static bool amxp_expr_in_string(amxc_var_t* lvalue,
-                                amxc_var_t* rvalue) {
+static bool amxp_expr_in_string(const amxc_var_t* lvalue,
+                                const amxc_var_t* rvalue) {
     const char* string = amxc_var_constcast(cstring_t, rvalue);
     int rlength = strlen(string);
     char* lstr = amxc_var_dyncast(cstring_t, lvalue);
@@ -272,8 +320,8 @@ static bool amxp_expr_in_string(amxc_var_t* lvalue,
     return retval;
 }
 
-static bool amxp_expr_equals_ignorecase(amxc_var_t* lvalue,
-                                        amxc_var_t* rvalue) {
+static bool amxp_expr_equals_ignorecase(const amxc_var_t* lvalue,
+                                        const amxc_var_t* rvalue) {
     bool retval = false;
     char* lvalue_str = NULL;
     char* rvalue_str = NULL;
@@ -289,20 +337,20 @@ static bool amxp_expr_equals_ignorecase(amxc_var_t* lvalue,
     return retval;
 }
 
-static bool amxp_expr_is_simple_type(amxc_var_t* value) {
+static bool amxp_expr_is_simple_type(const amxc_var_t* value) {
     int type = amxc_var_type_of(value);
     return !(type == AMXC_VAR_ID_HTABLE || type == AMXC_VAR_ID_LIST);
 }
 
-static bool amxp_expr_are_simple_types(amxc_var_t* lvalue,
-                                       amxc_var_t* rvalue) {
+static bool amxp_expr_are_simple_types(const amxc_var_t* lvalue,
+                                       const amxc_var_t* rvalue) {
     return (amxp_expr_is_simple_type(lvalue) &&
             amxp_expr_is_simple_type(rvalue));
 }
 
 static bool amxp_expr_in(amxp_expr_t* expr,
-                         amxc_var_t* lvalue,
-                         amxc_var_t* rvalue) {
+                         const amxc_var_t* lvalue,
+                         const amxc_var_t* rvalue) {
     int rtype = amxc_var_type_of(rvalue);
     bool retval = false;
 
@@ -319,10 +367,14 @@ static bool amxp_expr_in(amxp_expr_t* expr,
         retval = amxp_expr_in_string(lvalue, rvalue);
         break;
     case AMXC_VAR_ID_SSV_STRING:
-    case AMXC_VAR_ID_CSV_STRING:
-        amxc_var_cast(rvalue, AMXC_VAR_ID_LIST);
-        retval = amxp_expr_in_list(lvalue, rvalue);
-        break;
+    case AMXC_VAR_ID_CSV_STRING: {
+        amxc_var_t converted;
+        amxc_var_init(&converted);
+        amxc_var_convert(&converted, rvalue, AMXC_VAR_ID_LIST);
+        retval = amxp_expr_in_list(lvalue, &converted);
+        amxc_var_clean(&converted);
+    }
+    break;
     case AMXC_VAR_ID_BOOL:
         if(!expr->verify) {
             expr->status = amxp_expr_status_invalid_value;
@@ -414,12 +466,10 @@ static bool _bool_contains(amxp_expr_t* expr,
     bool retval = false;
     amxc_var_t* data = (amxc_var_t*) expr->priv;
     const char* path = NULL;
-    amxc_var_t field_value;
     amxp_expr_status_t status = amxp_expr_status_ok;
 
-    amxc_var_init(&field_value);
     when_null(data, exit);
-    when_null(expr->get_field, exit);
+    when_true(expr->get_field == NULL && expr->fetch_field == NULL, exit);
 
     amxc_var_for_each(field_var, args) {
         if(amxc_var_type_of(field_var) != AMXC_VAR_ID_CSTRING) {
@@ -427,8 +477,17 @@ static bool _bool_contains(amxp_expr_t* expr,
             continue;
         }
         path = amxc_var_constcast(cstring_t, field_var);
-        status = expr->get_field(expr, &field_value, path, expr->priv);
-        retval = (status == amxp_expr_status_ok);
+        if(expr->fetch_field == NULL) {
+            amxc_var_t field_value;
+            amxc_var_init(&field_value);
+            status = expr->get_field(expr, &field_value, path, expr->priv);
+            retval = (status == amxp_expr_status_ok);
+            amxc_var_clean(&field_value);
+        } else {
+            amxc_var_t* field_value = NULL;
+            field_value = expr->fetch_field(expr, path, expr->priv);
+            retval = (field_value != NULL);
+        }
         if(retval) {
             // found one, we can stop
             break;
@@ -436,7 +495,6 @@ static bool _bool_contains(amxp_expr_t* expr,
     }
 
 exit:
-    amxc_var_clean(&field_value);
     return retval;
 }
 
@@ -517,8 +575,8 @@ int amxp_expr_printf(const char* format, ...) {
 }
 
 bool amxp_expr_compare(amxp_expr_t* expr,
-                       amxc_var_t* lvalue,
-                       amxc_var_t* rvalue,
+                       const amxc_var_t* lvalue,
+                       const amxc_var_t* rvalue,
                        amxp_expr_comp_t comperator) {
     int result = 0;
     bool retval = false;
@@ -609,7 +667,7 @@ amxp_expr_status_t amxp_expr_get_field(amxp_expr_t* expr,
     amxp_expr_status_t retval = amxp_expr_status_unknown_error;
     amxp_expr_get_field_t fn = expr->get_field;
 
-    amxc_var_clean(value);
+    //amxc_var_clean(value);
     if(expr->verify) {
         amxc_var_set(bool, value, true);
         retval = amxp_expr_status_ok;
@@ -628,6 +686,30 @@ amxp_expr_status_t amxp_expr_get_field(amxp_expr_t* expr,
 
 exit:
     return retval;
+}
+
+amxc_var_t* amxp_expr_fetch_field(amxp_expr_t* expr,
+                                  const char* path) {
+    amxc_var_t* value = NULL;
+    amxp_expr_fetch_field_t fn = expr->fetch_field;
+
+    //amxc_var_clean(value);
+    if(expr->verify) {
+        expr->status = amxp_expr_status_ok;
+        goto exit;
+    }
+
+    if(fn != NULL) {
+        value = fn(expr, path, expr->priv);
+    }
+
+    if(amxc_var_is_null(value)) {
+        expr->status = amxp_expr_status_field_not_found;
+        amxp_expr_msg(expr, "Field not found - %s -", path);
+    }
+
+exit:
+    return value;
 }
 
 amxp_expr_status_t amxp_expr_new(amxp_expr_t** expr, const char* expression) {
@@ -702,6 +784,7 @@ amxp_expr_status_t amxp_expr_init(amxp_expr_t* expr,
     expr->status = amxp_expr_status_ok;
     expr->verify = false;
     expr->get_field = NULL;
+    expr->fetch_field = NULL;
     amxc_rbuffer_init(&expr->rbuffer, 0);
     amxc_string_init(&expr->msg, 0);
     amxc_lstack_init(&expr->nodes);
@@ -784,16 +867,18 @@ void amxp_expr_dump_tree(amxp_expr_t* expr) {
     amxp_expr_node_dump(expr, amxp_expr_get_node(expr), 0, 0);
 }
 
-bool amxp_expr_evaluate(amxp_expr_t* expr,
-                        amxp_expr_get_field_t fn,
-                        void* priv,
-                        amxp_expr_status_t* status) {
+static bool amxp_expr_evaluate_impl(amxp_expr_t* expr,
+                                    amxp_expr_get_field_t get_fn,
+                                    amxp_expr_fetch_field_t fetch_fn,
+                                    void* priv,
+                                    amxp_expr_status_t* status) {
     bool rv = true;
     amxp_expr_node_t* node = NULL;
 
     when_null_status(expr, exit, rv = false);
 
-    expr->get_field = fn;
+    expr->get_field = get_fn;
+    expr->fetch_field = fetch_fn;
     expr->priv = priv;
 
     node = amxp_expr_get_node(expr);
@@ -811,6 +896,20 @@ bool amxp_expr_evaluate(amxp_expr_t* expr,
 
 exit:
     return rv;
+}
+
+bool amxp_expr_evaluate(amxp_expr_t* expr,
+                        amxp_expr_get_field_t fn,
+                        void* priv,
+                        amxp_expr_status_t* status) {
+    return amxp_expr_evaluate_impl(expr, fn, NULL, priv, status);
+}
+
+bool amxp_expr_fp_evaluate(amxp_expr_t* expr,
+                           amxp_expr_fetch_field_t fn,
+                           void* priv,
+                           amxp_expr_status_t* status) {
+    return amxp_expr_evaluate_impl(expr, NULL, fn, priv, status);
 }
 
 bool amxp_expr_eval(amxp_expr_t* expr, amxp_expr_status_t* status) {
