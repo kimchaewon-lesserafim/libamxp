@@ -1,3 +1,9 @@
+libamxp (2.5.0) unstable; urgency=medium
+
+  * Optimizations in ambiorix libraries
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 05 Nov 2024 11:58:08 +0000
+
 libamxp (2.4.2) unstable; urgency=medium
 
   * - add missing include for amxc_llist_it_t

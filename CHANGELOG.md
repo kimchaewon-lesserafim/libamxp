@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.5.0 - 2024-11-05(11:58:08 +0000)
+
+### Other
+
+- Optimizations in ambiorix libraries
+
 ## Release v2.4.2 - 2024-10-10(15:32:29 +0000)
 
 ### Other
