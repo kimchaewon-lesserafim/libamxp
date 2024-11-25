@@ -110,7 +110,9 @@ static amxp_slot_t* amxp_slot_new(amxp_slot_fn_t fn,
     slot->fn = fn;
     slot->priv = priv;
     if((regexp != NULL) && (*regexp != 0)) {
-        regcomp(&slot->regexp, regexp, REG_NOSUB | REG_EXTENDED);
+        slot->regexp = (regex_t*) calloc(1, sizeof(regex_t));
+        when_null(slot->regexp, exit);
+        regcomp(slot->regexp, regexp, REG_NOSUB | REG_EXTENDED);
     }
     if(expression != NULL) {
         when_failed(amxp_expr_new(&slot->expr, expression), exit);
@@ -120,7 +122,10 @@ static amxp_slot_t* amxp_slot_new(amxp_slot_fn_t fn,
 exit:
     if((retval != 0) && (slot != NULL)) {
         amxp_expr_delete(&slot->expr);
-        regfree(&slot->regexp);
+        if(slot->regexp != NULL) {
+            regfree(slot->regexp);
+            free(slot->regexp);
+        }
         free(slot);
         slot = NULL;
     }
@@ -161,20 +166,19 @@ static int amxp_slot_connnect_all_of(amxp_signal_mngr_t* const sigmngr,
                                      const char* expression,
                                      void* const priv) {
     int retval = -1;
-    bool use_reg_exp = false;
     const amxc_htable_t* signals = amxp_get_signals(sigmngr);
 
     if((regexp_str != NULL) && (regexp_str[0] != 0)) {
         regex_t regexp;
         retval = regcomp(&regexp, regexp_str, REG_NOSUB | REG_EXTENDED);
         if(retval != 0) {
+            regfree(&regexp);
             goto exit;
         }
         regfree(&regexp);
-        use_reg_exp = true;
     }
 
-    if(use_reg_exp) {
+    if((sigmngr != amxp_get_sigmngr(NULL)) || ((regexp_str != NULL) && (regexp_str[0] != 0))) {
         amxp_slot_t* slot = amxp_slot_new(fn, regexp_str, expression, priv);
         if(slot == NULL) {
             retval = -1;
@@ -284,9 +288,14 @@ static int amxp_slot_disconnect_name(amxp_signal_mngr_t* sig_mngr,
         while(it) {
             slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
             next = amxc_llist_it_get_next(it);
-            if((slot->fn == fn) &&
-               ( regexec(&slot->regexp, sig_name, 0, NULL, 0) == 0)) {
-                slot->deleted = true;
+            if(slot->fn == fn) {
+                if(slot->regexp != NULL) {
+                    if(regexec(slot->regexp, sig_name, 0, NULL, 0) == 0) {
+                        slot->deleted = true;
+                    }
+                } else {
+                    slot->deleted = true;
+                }
                 retval = 0;
             }
             it = next;

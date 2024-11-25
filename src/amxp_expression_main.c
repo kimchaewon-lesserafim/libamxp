@@ -211,21 +211,20 @@ exit:
 }
 
 static bool amxp_expr_string_check(const char* lstr,
-                                   size_t llength,
                                    const char* rstr,
                                    size_t rlength,
                                    amxp_expr_comp_t comperator) {
-    size_t offset = 0;
     bool retval = false;
 
-    when_true(rlength > llength, exit);
-
     if(comperator == amxp_expr_comp_starts_with) {
-        offset = 0;
+        retval = strncmp(lstr, rstr, rlength) == 0;
     } else {
+        size_t offset = 0;
+        size_t llength = strlen(lstr);
+        when_true(rlength > llength, exit);
         offset = llength - rlength;
+        retval = strncmp(lstr + offset, rstr, rlength) == 0;
     }
-    retval = strncmp(lstr + offset, rstr, rlength) == 0;
 
 exit:
     return retval;
@@ -239,7 +238,6 @@ static bool amxp_expr_string_head_tail_check(const amxc_var_t* lvalue,
     char* rstr_owned = NULL;
     const char* lstr = NULL;
     const char* rstr = NULL;
-    size_t llength = 0;
 
     if(amxp_expr_value_is_string(lvalue)) {
         lstr = amxc_var_constcast(cstring_t, lvalue);
@@ -247,7 +245,6 @@ static bool amxp_expr_string_head_tail_check(const amxc_var_t* lvalue,
         lstr_owned = amxc_var_dyncast(cstring_t, lvalue);
         lstr = lstr_owned;
     }
-    llength = strlen(lstr);
     if(amxc_var_type_of(rvalue) == AMXC_VAR_ID_LIST) {
         amxc_var_for_each(var, rvalue) {
             size_t rlength = 0;
@@ -258,7 +255,7 @@ static bool amxp_expr_string_head_tail_check(const amxc_var_t* lvalue,
                 rstr = rstr_owned;
             }
             rlength = strlen(rstr);
-            retval = amxp_expr_string_check(lstr, llength, rstr, rlength, comperator);
+            retval = amxp_expr_string_check(lstr, rstr, rlength, comperator);
             free(rstr_owned);
             rstr_owned = NULL;
             if(retval) {
@@ -274,7 +271,7 @@ static bool amxp_expr_string_head_tail_check(const amxc_var_t* lvalue,
             rstr = rstr_owned;
         }
         rlength = strlen(rstr);
-        retval = amxp_expr_string_check(lstr, llength, rstr, rlength, comperator);
+        retval = amxp_expr_string_check(lstr, rstr, rlength, comperator);
         free(rstr_owned);
     }
     free(lstr_owned);

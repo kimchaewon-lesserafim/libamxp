@@ -72,7 +72,7 @@ typedef struct _amxp_slot {
     amxp_slot_fn_t fn;
     void* priv;
     amxp_expr_t* expr;
-    regex_t regexp;
+    regex_t* regexp;
     bool deleted;
 } amxp_slot_t;
 

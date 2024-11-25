@@ -146,7 +146,10 @@ void amxp_free_slots(amxc_llist_it_t* it) {
     amxp_slot_t* slot = amxc_llist_it_get_data(it, amxp_slot_t, it);
     amxc_llist_it_take(it);
     amxp_expr_delete(&slot->expr);
-    regfree(&slot->regexp);
+    if(slot->regexp != NULL) {
+        regfree(slot->regexp);
+        free(slot->regexp);
+    }
     free(slot);
 }
 
@@ -323,7 +326,11 @@ static void amxp_sigmngr_trigger_regexp(amxp_signal_mngr_t* sig_mngr,
         if(slot->deleted) {
             continue;
         }
-        if(regexec(&slot->regexp, name, 0, NULL, 0) == 0) {
+        if(slot->regexp != NULL) {
+            if(regexec(slot->regexp, name, 0, NULL, 0) == 0) {
+                amxp_slot_trigger(slot, name, data);
+            }
+        } else {
             amxp_slot_trigger(slot, name, data);
         }
         if(sig_mngr->deleted || !sig_mngr->enabled) {
