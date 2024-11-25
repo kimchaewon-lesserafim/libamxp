@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.6.0 - 2024-11-25(12:39:19 +0000)
+
+### Other
+
+- [FSAM][Container] MQTT Events not dispatched on Device.MQTT.Client.
+
 ## Release v2.5.0 - 2024-11-05(11:58:08 +0000)
 
 ### Other

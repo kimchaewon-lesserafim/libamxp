@@ -1,3 +1,9 @@
+libamxp (2.6.0) unstable; urgency=medium
+
+  * [FSAM][Container] MQTT Events not dispatched on Device.MQTT.Client.
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 25 Nov 2024 12:39:20 +0000
+
 libamxp (2.5.0) unstable; urgency=medium
 
   * Optimizations in ambiorix libraries
