@@ -274,8 +274,12 @@ value
       }
     | path {
         amxp_expr_node_t* node = NULL;
+        char* path = amxc_string_take_buffer($1);
+        if(path == NULL) {
+            path = strdup("");
+        }
         amxp_expr_node_new(&node, amxp_expr_field);
-        amxp_expr_node_set_field(node, amxc_string_take_buffer($1));
+        amxp_expr_node_set_field(node, path);
         $$ = node;
         amxp_expr_node_push(&parser_ctx->nodes, node);
         amxc_string_delete(&$1);
@@ -327,30 +331,34 @@ list_values
 
 path
   : path '.' STRING  {
-      $3.txt[$3.length] = 0;
-      amxc_string_appendf($1, ".%s", $3.txt);
+      amxc_string_append($1, ".", 1);
+      amxc_string_append($1, $3.txt, $3.length);
     }
   | path '.' DIGIT {
-      amxc_string_appendf($1, ".%" PRId64, $3);
+      char buf[AMXC_INTEGER_INT64_MAX_DIGITS];
+      char* end = amxc_int64_to_buf($3, buf);
+      amxc_string_append($1, ".", 1);
+      amxc_string_append($1, buf, end - buf);
     }
   | STRING {
       amxc_string_new(&$$,0);
-      $1.txt[$1.length] = 0;
-      amxc_string_appendf($$, "%s", $1.txt);
+      amxc_string_append($$, $1.txt, $1.length);
     }
   | '.' STRING {
       amxc_string_new(&$$,0);
-      $2.txt[$2.length] = 0;
-      amxc_string_appendf($$, ".%s", $2.txt);
+      amxc_string_append($$, ".", 1);
+      amxc_string_append($$, $2.txt, $2.length);
     }
   | '.' DIGIT {
+      char buf[AMXC_INTEGER_INT64_MAX_DIGITS];
+      char* end = amxc_int64_to_buf($2, buf);
       amxc_string_new(&$$,0);
-      amxc_string_appendf($$, ".%" PRId64, $2);
+      amxc_string_append($$, ".", 1);
+      amxc_string_append($$, buf, end - buf);
     }
   | FIELD {
       amxc_string_new(&$$,0);
-      $1.txt[$1.length] = 0;
-      amxc_string_appendf($$, "%s", $1.txt);
+      amxc_string_append($$, $1.txt, $1.length);
     }
   ;
 
