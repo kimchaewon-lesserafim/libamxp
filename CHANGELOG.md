@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.6.1 - 2024-12-06(06:27:02 +0000)
+
+### Other
+
+- [AMX] Slots callback functions are called multiple times
+
 ## Release v2.6.0 - 2024-11-25(12:39:19 +0000)
 
 ### Other

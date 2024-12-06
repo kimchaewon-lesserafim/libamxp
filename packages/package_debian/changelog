@@ -1,3 +1,9 @@
+libamxp (2.6.1) unstable; urgency=medium
+
+  * [AMX] Slots callback functions are called multiple times
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 06 Dec 2024 06:27:03 +0000
+
 libamxp (2.6.0) unstable; urgency=medium
 
   * [FSAM][Container] MQTT Events not dispatched on Device.MQTT.Client.
