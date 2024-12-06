@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.6.2 - 2024-12-06(08:38:42 +0000)
+
+### Other
+
+- [libamxp]Memory leak can occur when signal can not be emitted
+
 ## Release v2.6.1 - 2024-12-06(06:27:02 +0000)
 
 ### Other
