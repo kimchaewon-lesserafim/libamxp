@@ -85,6 +85,20 @@ exit:
     return slot;
 }
 
+static amxp_slot_t* amxp_slot_find_connected_any(const amxp_signal_mngr_t* const sig_mngr,
+                                                 amxp_slot_fn_t fn) {
+    amxp_slot_t* slot = NULL;
+    amxc_llist_for_each(it, &sig_mngr->regexp_slots) {
+        slot = amxc_container_of(it, amxp_slot_t, it);
+        if((slot->fn == fn) && (slot->regexp == NULL) && (slot->expr == NULL) && !slot->deleted) {
+            break;
+        }
+        slot = NULL;
+    }
+
+    return slot;
+}
+
 static amxp_signal_t* amxp_slot_find_signal(const amxp_signal_mngr_t* const sig_mngr,
                                             const char* const sig_name) {
     amxc_htable_it_t* hit = NULL;
@@ -167,8 +181,10 @@ static int amxp_slot_connnect_all_of(amxp_signal_mngr_t* const sigmngr,
                                      void* const priv) {
     int retval = -1;
     const amxc_htable_t* signals = amxp_get_signals(sigmngr);
+    bool regexp_empty = (regexp_str == NULL) || (regexp_str[0] == 0);
+    bool expression_empty = (expression == NULL) || (expression[0] == 0);
 
-    if((regexp_str != NULL) && (regexp_str[0] != 0)) {
+    if(!regexp_empty) {
         regex_t regexp;
         retval = regcomp(&regexp, regexp_str, REG_NOSUB | REG_EXTENDED);
         if(retval != 0) {
@@ -178,8 +194,22 @@ static int amxp_slot_connnect_all_of(amxp_signal_mngr_t* const sigmngr,
         regfree(&regexp);
     }
 
-    if((sigmngr != amxp_get_sigmngr(NULL)) || ((regexp_str != NULL) && (regexp_str[0] != 0))) {
-        amxp_slot_t* slot = amxp_slot_new(fn, regexp_str, expression, priv);
+    if((sigmngr != amxp_get_sigmngr(NULL)) || (!regexp_empty)) {
+        amxp_slot_t* slot = NULL;
+        // check if the function is already connected to any signal of the provided signal manager.
+        // The same slot should only be connected once without
+        // - private data
+        // - without regular expression
+        // - without expression
+        if((expression_empty) && (regexp_empty) && (priv == NULL)) {
+            slot = amxp_slot_find_connected_any(sigmngr, fn);
+            if(slot != NULL) {
+                // slot already connected, no need to connect it again, just leave
+                retval = 0;
+                goto exit;
+            }
+        }
+        slot = amxp_slot_new(fn, regexp_str, expression, priv);
         if(slot == NULL) {
             retval = -1;
             goto exit;
