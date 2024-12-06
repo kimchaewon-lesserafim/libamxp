@@ -915,9 +915,8 @@ static int amxp_signal_emit_impl(const amxp_signal_t* const signal,
     }
 
     item = amxp_signal_queue_item_create(signal, data, changeable_data, take_ownership);
-    when_null(item, exit);
+    when_null_status(item, exit, amxp_signal_queue_unlock());
     retval = amxp_signal_queue(signal, item);
-    when_failed(retval, exit);
 
     amxp_signal_queue_unlock();
 
@@ -943,6 +942,9 @@ int amxp_signal_emit_take(const amxp_signal_t* const signal,
     int retval = 0;
     amxc_var_take_it(*data);
     retval = amxp_signal_emit_impl(signal, NULL, *data, true);
+    if(retval != 0) {
+        amxc_var_delete(data);
+    }
     *data = NULL;
 
     return retval;
