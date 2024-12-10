@@ -1,3 +1,9 @@
+libamxp (2.6.3) unstable; urgency=medium
+
+  * Reduce usage of appendf in expression parser
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 10 Dec 2024 10:16:48 +0000
+
 libamxp (2.6.2) unstable; urgency=medium
 
   * [libamxp]Memory leak can occur when signal can not be emitted

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.6.3 - 2024-12-10(10:16:48 +0000)
+
+### Other
+
+- Reduce usage of appendf in expression parser
+
 ## Release v2.6.2 - 2024-12-06(08:38:42 +0000)
 
 ### Other
