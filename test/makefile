@@ -7,7 +7,7 @@ COVERREPORT = report
 
 run: $(OBJDIR)/ $(RESULTSDIR)/
 	mkdir -p $(RESULTSDIR)/test
-	@for dir in $(SUBDIRS); do CMOCKA_XML_FILE=../$(RESULTSDIR)/test/$$dir.xml CMOCKA_MESSAGE_OUTPUT=xml make -C $$dir $@  || exit -1; done
+	@for dir in $(SUBDIRS); do make -C $$dir $@  || exit -1; done
 	@rm -rf $(OBJDIR)/test_*
 
 clean: 

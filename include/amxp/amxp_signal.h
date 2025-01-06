@@ -413,6 +413,41 @@ int amxp_sigmngr_deferred_call(amxp_signal_mngr_t* const sig_mngr,
 /**
    @ingroup amxp_signal
    @brief
+   Defers a function call and takes ownership of the data variant.
+
+   Adds a function call to the singal queue. This function will be called at the
+   moment the queue is being handled. Using deferred function calls it is
+   possible to make synchronous functions behave asynchronously.
+
+   When sig_mngr is NULL, the function call is added to the queue of global
+   signal manager.
+
+   The function will be called when reading the amxp signal file descriptor
+   using function @ref amxp_signal_read.
+
+   To be able to use this method it is recommended to implement an eventloop.
+
+   @note
+   The passed data variant must be allocated on the heap. The variant will be
+   freed and the pointer is set to NULL when this function returns 0.
+   When an error code is returned the ownership is not taken and it is the
+   responsibility of the caller to free the allocated memory.
+
+   @param sig_mngr pointer to the sig_mngr pointer. Will be set to NULL
+   @param fn the deferred function
+   @param data the data that is passed to the function.
+   @param priv some pointer to private data
+
+   @return
+   0 when successful, otherwise an error code
+ */
+int amxp_sigmngr_deferred_call_take(amxp_signal_mngr_t* const sig_mngr,
+                                    amxp_deferred_fn_t fn,
+                                    amxc_var_t** const data,
+                                    void* priv);
+/**
+   @ingroup amxp_signal
+   @brief
    Removes deferred calls from a signal manager.
 
    Removes a queued function call from the signal queue of the given signal manager.

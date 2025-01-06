@@ -185,9 +185,11 @@ exit:
 static int amxp_deferred_queue(amxp_signal_mngr_t* sigmngr,
                                amxp_deferred_fn_t fn,
                                const amxc_var_t* const data,
+                               amxc_var_t* changeable_data,
                                void* priv) {
     int retval = -1;
-    signal_queue_item_t* item = amxp_signal_queue_item_create(NULL, data, NULL, false);
+    bool take_ownership = (changeable_data != NULL);
+    signal_queue_item_t* item = amxp_signal_queue_item_create(NULL, data, changeable_data, take_ownership);
     when_null(item, exit);
 
     item->fn = fn;
@@ -261,7 +263,7 @@ static int amxp_signal_read_impl(amxp_signal_mngr_t* sig_mngr) {
         when_null(signal, exit);
         amxp_signal_trigger(signal, item->owned_data != NULL? item->owned_data: &item->sig_data);
     } else if(item->fn != NULL) {
-        item->fn(&item->sig_data, item->priv);
+        item->fn(item->owned_data != NULL? item->owned_data: &item->sig_data, item->priv);
     }
 
     retval = 0;
@@ -652,8 +654,41 @@ int amxp_sigmngr_deferred_call(amxp_signal_mngr_t* const sig_mngr,
         when_true_status(write_length != 1, exit, amxp_signal_queue_unlock());
     }
 
-    retval = amxp_deferred_queue(mngr, fn, data, priv);
+    retval = amxp_deferred_queue(mngr, fn, data, NULL, priv);
 
+    amxp_signal_queue_unlock();
+
+exit:
+    return retval;
+}
+
+int amxp_sigmngr_deferred_call_take(amxp_signal_mngr_t* const sig_mngr,
+                                    amxp_deferred_fn_t fn,
+                                    amxc_var_t** const data,
+                                    void* priv) {
+    int retval = -1;
+    int write_length = 0;
+    amxp_signal_mngr_t* mngr = (sig_mngr == NULL) ? &amxp_sigmngr : sig_mngr;
+
+    when_null(fn, exit);
+
+    amxp_signal_queue_lock();
+
+    if(!mngr->suspended) {
+        write_length = write(amxp_sigctrl.sigpipe[1], "S", 1);
+        when_true_status(write_length != 1, exit, amxp_signal_queue_unlock());
+    }
+
+    if(data != NULL) {
+        amxc_var_take_it(*data);
+        retval = amxp_deferred_queue(mngr, fn, NULL, *data, priv);
+        if(retval != 0) {
+            amxc_var_delete(data);
+        }
+        *data = NULL;
+    } else {
+        retval = amxp_deferred_queue(mngr, fn, NULL, NULL, priv);
+    }
     amxp_signal_queue_unlock();
 
 exit:
@@ -941,12 +976,15 @@ int amxp_signal_emit_take(const amxp_signal_t* const signal,
                           amxc_var_t** const data) {
     int retval = 0;
     amxc_var_take_it(*data);
-    retval = amxp_signal_emit_impl(signal, NULL, *data, true);
-    if(retval != 0) {
-        amxc_var_delete(data);
+    if(data != NULL) {
+        retval = amxp_signal_emit_impl(signal, NULL, *data, true);
+        if(retval != 0) {
+            amxc_var_delete(data);
+        }
+        *data = NULL;
+    } else {
+        retval = amxp_signal_emit_impl(signal, NULL, NULL, true);
     }
-    *data = NULL;
-
     return retval;
 }
 
