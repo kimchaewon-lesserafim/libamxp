@@ -1,3 +1,9 @@
+libamxp (2.7.0) unstable; urgency=medium
+
+  * Avoid variant copies
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 06 Jan 2025 09:14:21 +0000
+
 libamxp (2.6.3) unstable; urgency=medium
 
   * Reduce usage of appendf in expression parser
