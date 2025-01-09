@@ -1,3 +1,10 @@
+libamxp (2.8.0) unstable; urgency=medium
+
+  * adapt synt to prpl-foundation
+  * [Amxs] Add API to monitor search path subscriptions on the client side
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 09 Jan 2025 14:46:28 +0000
+
 libamxp (2.7.0) unstable; urgency=medium
 
   * Avoid variant copies
