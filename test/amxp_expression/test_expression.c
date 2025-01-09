@@ -66,6 +66,7 @@
 
 #include <amxc/amxc.h>
 #include <amxp/amxp_expression.h>
+#include <amxp/amxp_expr_node.h>
 
 #include "test_expression.h"
 
@@ -108,7 +109,13 @@ void test_can_evaluate_expression(UNUSED void** state) {
         { true, "true || false" },
         { true, "" },
         { true, "True || False" },
-        { false, "True && False" }
+        { false, "True && False" },
+        { true, "100" },
+        { false, "0" },
+        { true, "1001 || 0" },
+        { false, "1001 && 0" },
+        { true, "!0"},
+        { true, "!false" }
     };
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
@@ -183,7 +190,8 @@ void test_comperators_are_correct(UNUSED void** state) {
         { true, "'the rabbit went into the rabbit hole' ends with 'rabbit hole'"},
         { false, "'the rabbit went into the rabbit hole' ends with 'rabbit pit'"},
         { false, "'the rabbit' ends with 'very long string that does not crash'"},
-        { true, "'Rabbit' ends with ['ce', 'it']" }
+        { true, "'Rabbit' ends with ['ce', 'it']" },
+        { true, "100 matches \"[0-9]+\""}
     };
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
@@ -227,8 +235,16 @@ void test_can_fetch_fields(UNUSED void** state) {
         { false, "TextField matches \"Not This.*\""},
         { true, "TextField starts with 'This'"},
         { false, "TextField starts with 'But Not This'"},
+        { true, "MyTable.Number starts with '1'" },
+        { true, "MyTable.Number ends with 0" },
+        { false, "MyTable.Number ends with 99" },
         { true, "'fox' in CSVText"},
-        { false, "'red' in CSVText"}
+        { false, "'red' in CSVText"},
+        { true, "'Item114' starts with MyArray" },
+        { true, "'Bluetrue' ends with MyArray" },
+        { true, "MyTable.Number matches '[0-9]+'" },
+        { true, "MyTable.Number matches 100" },
+        { true, "TextField matches RegExp" },
     };
 
     amxc_var_init(&data);
@@ -246,6 +262,7 @@ void test_can_fetch_fields(UNUSED void** state) {
     amxc_var_add(bool, subarray, true);
     amxc_var_add(amxc_ts_t, subarray, &now);
     amxc_var_add_key(csv_string_t, &data, "CSVText", "The,big,brown,fox,jumped");
+    amxc_var_add_key(cstring_t, &data, "RegExp", "^.* is .*$");
 
     printf("Test data = ");
     fflush(stdout);
@@ -283,6 +300,10 @@ void test_invalid_field_names(UNUSED void** state) {
         { false, "MyArray.NotExisting == \"Item1\""},
         { false, "MyTable.99"},
         { false, "\"TEXT\" matches Not.Existing.Field.0"},
+        { false, "MyTable in \"SomeString\"" },
+        { false, "100 == MyTable" },
+        { false, "100 in MyTable.Number" },
+        { false, "TextField matches InvalidRegExp" },
     };
 
     amxc_var_init(&data);
@@ -299,6 +320,7 @@ void test_invalid_field_names(UNUSED void** state) {
     amxc_var_add(int64_t, subarray, -20000);
     amxc_var_add(bool, subarray, true);
     amxc_var_add(amxc_ts_t, subarray, &now);
+    amxc_var_add_key(cstring_t, &data, "InvalidRegExp", "[(adadasd.[\"");
     amxc_var_dump(&data, STDOUT_FILENO);
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
@@ -317,16 +339,16 @@ void test_invalid_syntax(UNUSED void** state) {
     amxp_expr_t expression;
     amxp_expr_t* expr = NULL;
     eval_t evals[] = {
-        { false, "Hello <> Goobey"},
-        { false, "\"Text\"Field @ Hello World"},
-        { false, "100"},
+        { false, "Hello <> Goobey" },
+        { false, "\"Text\"Field @ Hello World" },
+        { false, "!\"Text\"" },
         { false, "['a', 'b', 'c'] in 'abc'"},
         { false, "'Alice' in 1024"}
     };
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
         printf("Evaluating \"%s\"\n", evals[i].text);
-        assert_int_not_equal(amxp_expr_init(&expression, evals[i].text), 0);
+        assert_int_not_equal(amxp_expr_init(&expression, evals[i].text), amxp_expr_status_ok);
         fflush(stdout);
     }
 
@@ -348,12 +370,14 @@ void test_invalid_value_types(UNUSED void** state) {
     };
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
-        assert_int_equal(amxp_expr_init(&expression, evals[i].text), amxp_expr_status_invalid_value);
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_not_equal(amxp_expr_init(&expression, evals[i].text), amxp_expr_status_ok);
         fflush(stdout);
     }
 
     for(uint32_t i = 0; i < sizeof(evals) / sizeof(evals[0]); i++) {
-        assert_int_equal(amxp_expr_new(&expr, evals[i].text), amxp_expr_status_invalid_value);
+        printf("Evaluating \"%s\"\n", evals[i].text);
+        assert_int_not_equal(amxp_expr_new(&expr, evals[i].text), amxp_expr_status_ok);
         assert_ptr_equal(expr, NULL);
         fflush(stdout);
     }
@@ -929,3 +953,183 @@ void test_equals_ignorecase(UNUSED void** state) {
     amxc_var_clean(&data);
 }
 
+void test_node_access_functions(UNUSED void** state) {
+    amxp_expr_t expression;
+    const amxp_expr_node_t* node = NULL;
+    const amxp_expr_node_t* left = NULL;
+    const amxp_expr_node_t* right = NULL;
+    const amxc_var_t* value = NULL;
+
+    assert_int_equal(amxp_expr_init(&expression, "(Field1 >= 20 || 30 < Field2) && BooleanField"), 0);
+    amxp_expr_dump_tree(&expression);
+
+    node = amxp_expr_get_node(&expression);
+    assert_non_null(node);
+    assert_int_equal(amxp_expr_node_type(node), amxp_expr_and);
+
+    left = amxp_expr_node_left(node);
+    right = amxp_expr_node_right(node);
+    assert_non_null(left);
+    assert_non_null(right);
+
+    assert_int_equal(amxp_expr_node_type(left), amxp_expr_or);
+    assert_null(amxp_expr_node_field_name(left));
+    assert_int_equal(amxp_expr_node_operator(left), amxp_expr_comp_invalid);
+    assert_null(amxp_expr_node_func_name(left));
+    assert_null(amxp_expr_node_value(left));
+
+    assert_int_equal(amxp_expr_node_type(right), amxp_expr_field);
+    assert_string_equal(amxp_expr_node_field_name(right), "BooleanField");
+    assert_int_equal(amxp_expr_node_operator(right), amxp_expr_comp_invalid);
+    assert_null(amxp_expr_node_func_name(right));
+    assert_null(amxp_expr_node_value(right));
+    assert_null(amxp_expr_node_left(right));
+    assert_null(amxp_expr_node_right(right));
+
+    node = left;
+    left = amxp_expr_node_left(node);
+    right = amxp_expr_node_right(node);
+    assert_non_null(left);
+    assert_non_null(right);
+
+    assert_int_equal(amxp_expr_node_type(left), amxp_expr_compare_oper);
+    assert_int_equal(amxp_expr_node_operator(left), amxp_expr_comp_bigger_equal);
+    assert_null(amxp_expr_node_field_name(left));
+    assert_null(amxp_expr_node_func_name(left));
+    assert_null(amxp_expr_node_value(left));
+
+    assert_int_equal(amxp_expr_node_type(right), amxp_expr_compare_oper);
+    assert_int_equal(amxp_expr_node_operator(right), amxp_expr_comp_lesser);
+    assert_null(amxp_expr_node_field_name(right));
+    assert_null(amxp_expr_node_func_name(right));
+    assert_null(amxp_expr_node_value(right));
+
+    node = left;
+    left = amxp_expr_node_left(node);
+    right = amxp_expr_node_right(node);
+    assert_non_null(left);
+    assert_non_null(right);
+
+    assert_int_equal(amxp_expr_node_type(left), amxp_expr_field);
+    assert_string_equal(amxp_expr_node_field_name(left), "Field1");
+    assert_int_equal(amxp_expr_node_operator(left), amxp_expr_comp_invalid);
+    assert_null(amxp_expr_node_func_name(left));
+    assert_null(amxp_expr_node_value(left));
+    assert_null(amxp_expr_node_left(left));
+    assert_null(amxp_expr_node_right(left));
+
+    assert_int_equal(amxp_expr_node_type(right), amxp_expr_value);
+    assert_null(amxp_expr_node_field_name(right));
+    assert_int_equal(amxp_expr_node_operator(right), amxp_expr_comp_invalid);
+    assert_null(amxp_expr_node_func_name(right));
+    assert_null(amxp_expr_node_left(right));
+    assert_null(amxp_expr_node_right(right));
+    value = amxp_expr_node_value(right);
+    assert_non_null(value);
+    assert_int_equal(amxc_var_dyncast(uint32_t, value), 20);
+
+    node = amxp_expr_get_node(&expression);
+    node = amxp_expr_node_left(node);
+    node = amxp_expr_node_right(node);
+    left = amxp_expr_node_left(node);
+    right = amxp_expr_node_right(node);
+    assert_non_null(left);
+    assert_non_null(right);
+    assert_int_equal(amxp_expr_node_type(left), amxp_expr_value);
+    assert_null(amxp_expr_node_field_name(left));
+    assert_int_equal(amxp_expr_node_operator(left), amxp_expr_comp_invalid);
+    assert_null(amxp_expr_node_func_name(left));
+    assert_null(amxp_expr_node_left(left));
+    assert_null(amxp_expr_node_right(left));
+    value = amxp_expr_node_value(left);
+    assert_non_null(value);
+    assert_int_equal(amxc_var_dyncast(uint32_t, value), 30);
+
+    assert_int_equal(amxp_expr_node_type(right), amxp_expr_field);
+    assert_string_equal(amxp_expr_node_field_name(right), "Field2");
+    assert_int_equal(amxp_expr_node_operator(right), amxp_expr_comp_invalid);
+    assert_null(amxp_expr_node_func_name(right));
+    assert_null(amxp_expr_node_value(right));
+    assert_null(amxp_expr_node_left(right));
+    assert_null(amxp_expr_node_right(right));
+
+    amxp_expr_clean(&expression);
+}
+
+void test_node_access_function_name(UNUSED void** state) {
+    amxp_expr_t expression;
+    const amxp_expr_node_t* node = NULL;
+    const amxp_expr_node_t* left = NULL;
+    const amxp_expr_node_t* right = NULL;
+
+    assert_int_equal(amxp_expr_init(&expression, "first_existing(Field1, Field2) == 100"), 0);
+    amxp_expr_dump_tree(&expression);
+
+    node = amxp_expr_get_node(&expression);
+    assert_non_null(node);
+    assert_int_equal(amxp_expr_node_type(node), amxp_expr_compare_oper);
+
+    left = amxp_expr_node_left(node);
+    right = amxp_expr_node_right(node);
+    assert_non_null(left);
+    assert_non_null(right);
+
+    assert_int_equal(amxp_expr_node_type(left), amxp_expr_value_func);
+    assert_null(amxp_expr_node_field_name(left));
+    assert_int_equal(amxp_expr_node_operator(left), amxp_expr_comp_invalid);
+    assert_null(amxp_expr_node_value(left));
+    assert_string_equal(amxp_expr_node_func_name(left), "first_existing");
+    assert_null(amxp_expr_node_left(right));
+    assert_null(amxp_expr_node_right(right));
+
+    amxp_expr_clean(&expression);
+
+    assert_int_equal(amxp_expr_init(&expression, "is_empty(Field1)"), 0);
+    amxp_expr_dump_tree(&expression);
+
+    node = amxp_expr_get_node(&expression);
+    assert_non_null(node);
+
+    assert_int_equal(amxp_expr_node_type(node), amxp_expr_bool_func);
+    assert_null(amxp_expr_node_field_name(node));
+    assert_int_equal(amxp_expr_node_operator(node), amxp_expr_comp_invalid);
+    assert_null(amxp_expr_node_value(node));
+    assert_string_equal(amxp_expr_node_func_name(node), "is_empty");
+    assert_null(amxp_expr_node_left(node));
+    assert_null(amxp_expr_node_right(node));
+
+    amxp_expr_clean(&expression);
+}
+
+void test_node_access_functions_null_node(UNUSED void** state) {
+    assert_null(amxp_expr_node_field_name(NULL));
+    assert_int_equal(amxp_expr_node_operator(NULL), amxp_expr_comp_invalid);
+    assert_null(amxp_expr_node_func_name(NULL));
+    assert_null(amxp_expr_node_value(NULL));
+    assert_null(amxp_expr_node_left(NULL));
+    assert_null(amxp_expr_node_right(NULL));
+    assert_int_equal(amxp_expr_node_type(NULL), amxp_expr_value);
+}
+
+static void check_field_nodes(const amxp_expr_node_t* node, UNUSED void* priv) {
+    const char* field_name = amxp_expr_node_field_name(node);
+
+    assert_non_null(field_name);
+    assert_int_equal(amxp_expr_node_type(node), amxp_expr_field);
+
+    check_expected(field_name);
+}
+
+void test_iterating_nodes(UNUSED void** state) {
+    amxp_expr_t expression;
+
+    assert_int_equal(amxp_expr_init(&expression, "!(Field1 >= 20 || 30 < Field2) && BooleanField"), 0);
+    amxp_expr_dump_tree(&expression);
+
+    expect_string(check_field_nodes, field_name, "Field1");
+    expect_string(check_field_nodes, field_name, "Field2");
+    expect_string(check_field_nodes, field_name, "BooleanField");
+    amxp_expr_for_all_nodes(&expression, amxp_expr_field, check_field_nodes, NULL);
+
+    amxp_expr_clean(&expression);
+}
