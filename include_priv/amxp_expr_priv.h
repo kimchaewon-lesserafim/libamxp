@@ -60,6 +60,8 @@ extern "C"
 {
 #endif
 
+#include <regex.h>
+
 #include <amxc/amxc_macros.h>
 #include <amxp/amxp_expression.h>
 #include <amxp/amxp_expr_node.h>
@@ -72,6 +74,12 @@ typedef struct _amxp_txt {
     char* txt;
     int length;
 } amxp_txt_t;
+
+typedef struct _amxp_regexp {
+    amxc_htable_it_t hit;
+    amxc_llist_it_t lit;
+    regex_t regexp;
+} amxp_regexp_t;
 
 PRIVATE
 void amxp_expr_create_lex(amxp_expr_t* expr);
@@ -114,13 +122,26 @@ amxc_var_t* amxp_expr_fetch_field(amxp_expr_t* expr,
                                   const char* path);
 
 PRIVATE
+bool amxp_expr_is_simple_type(const amxc_var_t* value);
+
+PRIVATE
+bool amxp_expr_are_simple_types(const amxc_var_t* lvalue,
+                                const amxc_var_t* rvalue);
+
+PRIVATE
+bool amxp_expr_is_list(const amxc_var_t* value);
+
+PRIVATE
+bool amxp_expr_value_is_string(const amxc_var_t* value);
+
+PRIVATE
 void amxp_expr_node_new(amxp_expr_node_t** node, amxp_expr_node_type_t type);
 
 PRIVATE
 void amxp_expr_node_delete(amxp_expr_node_t** node);
 
 PRIVATE
-void amxp_expr_node_push(amxc_lstack_t* stack, amxp_expr_node_t* node);
+bool amxp_expr_node_push(amxc_lstack_t* stack, amxp_expr_node_t* node);
 
 PRIVATE
 amxp_expr_node_t* amxp_expr_node_pop(amxc_lstack_t* stack);
@@ -148,6 +169,15 @@ void amxp_expr_node_add_value(amxp_expr_node_t* node, amxp_expr_node_t* value);
 
 PRIVATE
 void amxp_expr_node_dump(amxp_expr_t* expr, amxp_expr_node_t* node, uint32_t level, uint32_t parent_id);
+
+PRIVATE
+amxp_regexp_t* amxp_regexp_get(const char* regexp_str);
+
+PRIVATE
+amxp_regexp_t* amxp_regexp_create(amxp_expr_t* expr, const char* regexp_str);
+
+PRIVATE
+amxp_regexp_t* amxp_regexp_get_or_create(amxp_expr_t* expr, const char* regexp_str);
 
 #ifdef __cplusplus
 }

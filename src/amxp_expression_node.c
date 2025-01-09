@@ -58,6 +58,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+
 #include <amxc/amxc.h>
 
 #include "amxp_expr_priv.h"
@@ -98,6 +99,152 @@ static const char* amxp_expr_compop2string(amxp_expr_comp_t op) {
     };
 
     return string[op];
+}
+
+static bool amxp_expr_node_is_valid(amxp_expr_node_t* node) {
+    bool rv = true;
+    switch(node->type) {
+    case amxp_expr_value:
+        rv = amxc_var_type_of(node->left.value) == AMXC_VAR_ID_BOOL;
+        rv |= amxc_var_type_of(node->left.value) == AMXC_VAR_ID_INT8;
+        rv |= amxc_var_type_of(node->left.value) == AMXC_VAR_ID_INT16;
+        rv |= amxc_var_type_of(node->left.value) == AMXC_VAR_ID_INT32;
+        rv |= amxc_var_type_of(node->left.value) == AMXC_VAR_ID_INT64;
+        rv |= amxc_var_type_of(node->left.value) == AMXC_VAR_ID_UINT8;
+        rv |= amxc_var_type_of(node->left.value) == AMXC_VAR_ID_UINT16;
+        rv |= amxc_var_type_of(node->left.value) == AMXC_VAR_ID_UINT32;
+        rv |= amxc_var_type_of(node->left.value) == AMXC_VAR_ID_UINT64;
+        break;
+    default:
+        break;
+    }
+    return rv;
+}
+
+static bool amxp_expr_is_valid_regexp(const amxc_var_t* value) {
+    char* regexp_str = NULL;
+    amxp_regexp_t* regexp = NULL;
+    bool rv = true;
+
+    regexp_str = amxc_var_dyncast(cstring_t, value);
+    regexp = amxp_regexp_get_or_create(NULL, regexp_str);
+    if(regexp == NULL) {
+        rv = false;
+    }
+    free(regexp_str);
+
+    return rv;
+}
+
+static bool amxp_expr_is_valid_compop(amxp_expr_node_t* node) {
+    bool rv = true;
+    switch(node->compare) {
+    case amxp_expr_comp_in:
+        if(node->left.node->type == amxp_expr_value) {
+            rv &= amxp_expr_is_simple_type(node->left.node->left.value);
+        }
+        if(node->right.node->type == amxp_expr_value) {
+            rv &= amxp_expr_is_list(node->right.node->left.value);
+        }
+        break;
+    case amxp_expr_comp_contains:
+        if(node->right.node->type == amxp_expr_value) {
+            rv &= amxp_expr_is_simple_type(node->right.node->left.value);
+        }
+        if(node->left.node->type == amxp_expr_value) {
+            rv &= amxp_expr_is_list(node->left.node->left.value);
+        }
+        break;
+    case amxp_expr_comp_starts_with:
+    case amxp_expr_comp_ends_with:
+        // all types are ok, any type must be convertable to a string
+        break;
+    case amxp_expr_comp_matches:
+        if(node->left.node->type == amxp_expr_value) {
+            rv &= amxp_expr_is_simple_type(node->left.node->left.value);
+        }
+        if(node->right.node->type == amxp_expr_value) {
+            rv &= amxp_expr_is_simple_type(node->right.node->left.value);
+            rv &= amxp_expr_is_valid_regexp(node->right.node->left.value);
+        }
+        break;
+    default:
+        if(node->left.node->type == amxp_expr_value) {
+            rv &= amxp_expr_is_simple_type(node->left.node->left.value);
+        }
+        if(node->right.node->type == amxp_expr_value) {
+            rv &= amxp_expr_is_simple_type(node->right.node->left.value);
+        }
+        break;
+    }
+    return rv;
+}
+
+static void amxp_expr_for_node(amxp_expr_node_t* node, amxp_expr_node_type_t type, amxp_expr_node_fn_t cb, void* priv) {
+    when_null(node, exit);
+    when_null(cb, exit);
+
+    if(node->type == type) {
+        cb(node, priv);
+    }
+
+    switch(node->type) {
+    case amxp_expr_compare_oper:
+    case amxp_expr_and:
+    case amxp_expr_or:
+        amxp_expr_for_node(node->left.node, type, cb, priv);
+        amxp_expr_for_node(node->right.node, type, cb, priv);
+        break;
+    case amxp_expr_not:
+        amxp_expr_for_node(node->left.node, type, cb, priv);
+        break;
+    default:
+        break;
+    }
+exit:
+    return;
+}
+
+bool amxp_expr_is_list(const amxc_var_t* value) {
+    int type = amxc_var_type_of(value);
+    bool rv = true;
+    switch(type) {
+    case AMXC_VAR_ID_LIST:
+    case AMXC_VAR_ID_CSTRING:
+    case AMXC_VAR_ID_SSV_STRING:
+    case AMXC_VAR_ID_CSV_STRING:
+        rv = true;
+        break;
+    default:
+        rv = false;
+    }
+    return rv;
+}
+
+bool amxp_expr_value_is_string(const amxc_var_t* value) {
+    bool retval = false;
+    switch(amxc_var_type_of(value)) {
+    case AMXC_VAR_ID_CSTRING:
+    case AMXC_VAR_ID_CSV_STRING:
+    case AMXC_VAR_ID_SSV_STRING:
+        retval = true;
+        break;
+    default:
+        retval = false;
+        break;
+    }
+
+    return retval;
+}
+bool amxp_expr_is_simple_type(const amxc_var_t* value) {
+    int type = amxc_var_type_of(value);
+    return !(type == AMXC_VAR_ID_HTABLE || type == AMXC_VAR_ID_LIST);
+}
+
+bool amxp_expr_are_simple_types(const amxc_var_t* lvalue,
+                                const amxc_var_t* rvalue) {
+    return (amxp_expr_is_simple_type(lvalue) &&
+            amxp_expr_is_simple_type(rvalue));
 }
 
 void amxp_expr_node_new(amxp_expr_node_t** node, amxp_expr_node_type_t type) {
@@ -145,8 +292,26 @@ exit:
     return;
 }
 
-void amxp_expr_node_push(amxc_lstack_t* stack, amxp_expr_node_t* node) {
+bool amxp_expr_node_push(amxc_lstack_t* stack, amxp_expr_node_t* node) {
+    bool rv = true;
+    switch(node->type) {
+    case amxp_expr_and:
+    case amxp_expr_or:
+        rv = amxp_expr_node_is_valid(node->left.node);
+        rv &= amxp_expr_node_is_valid(node->right.node);
+        break;
+    case amxp_expr_not:
+        rv = amxp_expr_node_is_valid(node->left.node);
+        break;
+    case amxp_expr_compare_oper:
+        rv = amxp_expr_is_valid_compop(node);
+        break;
+        break;
+    default:
+        break;
+    }
     amxc_lstack_push(stack, &node->it);
+    return rv;
 }
 
 amxp_expr_node_t* amxp_expr_node_pop(amxc_lstack_t* stack) {
@@ -190,7 +355,7 @@ void amxp_expr_node_add_value(amxp_expr_node_t* node, amxp_expr_node_t* value) {
     amxc_llist_append(&node->right.args, &value->it);
 }
 
-amxp_expr_node_t* amxp_expr_get_node(amxp_expr_t* expr) {
+amxp_expr_node_t* amxp_expr_get_node(const amxp_expr_t* expr) {
     amxp_expr_node_t* node = NULL;
     amxc_llist_it_t* it = amxc_llist_get_first(&expr->nodes);
     when_null(it, exit);
@@ -258,24 +423,16 @@ bool amxp_expr_node_eval(amxp_expr_t* expr, amxp_expr_node_t* node) {
 
     switch(node->type) {
     case amxp_expr_and: {
-        bool right = false;
-        bool left = amxp_expr_node_eval(expr, node->left.node);
-        if(!left) {
-            result = left;
-        } else {
-            right = amxp_expr_node_eval(expr, node->right.node);
-            result = (left && right);
+        result = amxp_expr_node_eval(expr, node->left.node);
+        if(result) {
+            result = amxp_expr_node_eval(expr, node->right.node);
         }
     }
     break;
     case amxp_expr_or: {
-        bool right = false;
-        bool left = amxp_expr_node_eval(expr, node->left.node);
-        if(left) {
-            result = left;
-        } else {
-            right = amxp_expr_node_eval(expr, node->right.node);
-            result = (left || right);
+        result = amxp_expr_node_eval(expr, node->left.node);
+        if(!result) {
+            result = amxp_expr_node_eval(expr, node->right.node);
         }
     }
     break;
@@ -293,12 +450,7 @@ bool amxp_expr_node_eval(amxp_expr_t* expr, amxp_expr_node_t* node) {
     }
     break;
     case amxp_expr_value:
-        if(amxc_var_type_of(node->left.value) != AMXC_VAR_ID_BOOL) {
-            expr->status = amxp_expr_status_invalid_value;
-            result = false;
-        } else {
-            result = amxc_var_constcast(bool, node->left.value);
-        }
+        result = amxc_var_dyncast(bool, node->left.value);
         break;
     case amxp_expr_field:
         if(expr->fetch_field == NULL) {
@@ -330,6 +482,18 @@ bool amxp_expr_node_eval(amxp_expr_t* expr, amxp_expr_node_t* node) {
 
 exit:
     return result;
+}
+
+void amxp_expr_for_all_nodes(const amxp_expr_t* expr, amxp_expr_node_type_t type, amxp_expr_node_fn_t cb, void* priv) {
+    amxp_expr_node_t* node = NULL;
+    when_null(expr, exit);
+    when_null(cb, exit);
+
+    node = amxp_expr_get_node(expr);
+    amxp_expr_for_node(node, type, cb, priv);
+
+exit:
+    return;
 }
 
 void amxp_expr_node_dump(amxp_expr_t* expr, amxp_expr_node_t* node, uint32_t level, uint32_t parent_id) {
@@ -404,4 +568,104 @@ void amxp_expr_node_dump(amxp_expr_t* expr, amxp_expr_node_t* node, uint32_t lev
 
 exit:
     return;
+}
+
+const char* amxp_expr_node_field_name(const amxp_expr_node_t* node) {
+    const char* field_name = NULL;
+
+    when_null(node, exit);
+    when_false(node->type == amxp_expr_field, exit);
+
+    field_name = node->left.field;
+
+exit:
+    return field_name;
+}
+
+const amxp_expr_node_t* amxp_expr_node_left(const amxp_expr_node_t* node) {
+    const amxp_expr_node_t* left = NULL;
+
+    when_null(node, exit);
+    switch(node->type) {
+    case amxp_expr_compare_oper:
+    case amxp_expr_and:
+    case amxp_expr_or:
+    case amxp_expr_not:
+        left = node->left.node;
+        break;
+    default:
+        break;
+    }
+
+exit:
+    return left;
+}
+
+const amxp_expr_node_t* amxp_expr_node_right(const amxp_expr_node_t* node) {
+    const amxp_expr_node_t* right = NULL;
+
+    when_null(node, exit);
+    switch(node->type) {
+    case amxp_expr_compare_oper:
+    case amxp_expr_and:
+    case amxp_expr_or:
+        right = node->right.node;
+        break;
+    default:
+        break;
+    }
+
+exit:
+    return right;
+}
+
+amxp_expr_comp_t amxp_expr_node_operator(const amxp_expr_node_t* node) {
+    amxp_expr_comp_t compop = amxp_expr_comp_invalid;
+
+    when_null(node, exit);
+    when_false(node->type == amxp_expr_compare_oper, exit);
+
+    compop = node->compare;
+
+exit:
+    return compop;
+}
+
+amxp_expr_node_type_t amxp_expr_node_type(const amxp_expr_node_t* node) {
+    amxp_expr_node_type_t type = amxp_expr_value;
+
+    when_null(node, exit);
+    type = node->type;
+
+exit:
+    return type;
+}
+
+const char* amxp_expr_node_func_name(const amxp_expr_node_t* node) {
+    const char* func_name = NULL;
+
+    when_null(node, exit);
+    switch(node->type) {
+    case amxp_expr_value_func:
+    case amxp_expr_bool_func:
+        func_name = node->left.func_name;
+        break;
+    default:
+        break;
+    }
+
+exit:
+    return func_name;
+}
+
+const amxc_var_t* amxp_expr_node_value(const amxp_expr_node_t* node) {
+    const amxc_var_t* value = NULL;
+
+    when_null(node, exit);
+    when_false(node->type == amxp_expr_value, exit);
+
+    value = node->left.value;
+
+exit:
+    return value;
 }

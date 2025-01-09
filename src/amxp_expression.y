@@ -123,6 +123,7 @@
                          locp->first_line,
                          amxc_string_get(&context->msg, 0));
         amxc_string_clean(&context->msg);
+        context->status = amxp_expr_status_syntax_error;
     }
 
     void yywarning(YYLTYPE* locp, void* scanner, const char* err) {
@@ -175,7 +176,9 @@ logical_or_expr
         amxp_expr_node_new(&node, amxp_expr_or);
         amxp_expr_node_set_left(node, $1);
         amxp_expr_node_set_right(node, $3);
-        amxp_expr_node_push(&parser_ctx->nodes, node);
+        if(!amxp_expr_node_push(&parser_ctx->nodes, node)) {
+          yyerror(&yylloc, ctx, "Invalid expression (OR)");
+        }
         $$ = node;
       }
     ;
@@ -187,7 +190,9 @@ logical_and_expr
         amxp_expr_node_new(&node, amxp_expr_and);
         amxp_expr_node_set_left(node, $1);
         amxp_expr_node_set_right(node, $3);
-        amxp_expr_node_push(&parser_ctx->nodes, node);
+        if(!amxp_expr_node_push(&parser_ctx->nodes, node)) {
+          yyerror(&yylloc, ctx, "Invalid expression (AND)");
+        }
         $$ = node;
       }
     ;
@@ -200,7 +205,9 @@ primary
         amxp_expr_node_t* node = NULL;
         amxp_expr_node_new(&node, amxp_expr_not);
         amxp_expr_node_set_left(node, $2);
-        amxp_expr_node_push(&parser_ctx->nodes, node);
+        if (!amxp_expr_node_push(&parser_ctx->nodes, node)) {
+          yyerror(&yylloc, ctx, "Invalid expression 'NOT' (value)");
+        }
         $$ = node;
       }
     | value 
@@ -209,7 +216,9 @@ primary
         amxp_expr_node_new(&node, amxp_expr_and);
         amxp_expr_node_set_left(node, $1);
         amxp_expr_node_set_right(node, $2);
-        amxp_expr_node_push(&parser_ctx->nodes, node);
+        if(!amxp_expr_node_push(&parser_ctx->nodes, node)) {
+          yyerror(&yylloc, ctx, "Invalid expression (value)");
+        }
         $$ = node;
       }
     | value COMPERATOR value {
@@ -218,7 +227,9 @@ primary
         amxp_expr_node_set_compop(node, $2);
         amxp_expr_node_set_left(node, $1);
         amxp_expr_node_set_right(node, $3);
-        amxp_expr_node_push(&parser_ctx->nodes, node);
+        if (!amxp_expr_node_push(&parser_ctx->nodes, node)) {
+          yyerror(&yylloc, ctx, "Invalid expression (compare operator values)");
+        }
         $$ = node;
       }
     | function_header '(' list_values ')' {
