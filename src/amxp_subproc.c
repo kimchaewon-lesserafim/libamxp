@@ -169,11 +169,11 @@ static void amxp_subproc_set_capabilities(const char* file) {
     }
 
     when_true(fd < 0, exit);
-    capng_get_caps_process();
+    when_failed_status(capng_get_caps_process(), exit, close(fd));
     for(int cap = 0; cap <= CAP_LAST_CAP; cap++) {
         capng_update(CAPNG_DROP, CAPNG_PERMITTED, cap);
     }
-    capng_apply_caps_fd(fd);
+    when_failed_status(capng_apply_caps_fd(fd), exit, close(fd));
     close(fd);
 
 exit:
