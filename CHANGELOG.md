@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.1 - 2025-01-11(10:38:37 +0000)
+
+### Other
+
+- [libamxp] not compiling with libcap-ng 0.8.4
+
 ## Release v2.8.0 - 2025-01-09(14:46:28 +0000)
 
 ### Other
