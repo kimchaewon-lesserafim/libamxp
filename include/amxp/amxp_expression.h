@@ -256,6 +256,7 @@ struct _amxp_expr {
     char* expression;                /**< The expression */
     amxc_rbuffer_t rbuffer;          /**< Ring buffer */
 
+    bool verify;                     /**< When set only verify syntax */
     amxp_expr_status_t status;       /**< Parser status */
     amxc_string_t msg;               /**< Parser message */
     amxp_expr_reader_t reader;       /**< Reader function */
