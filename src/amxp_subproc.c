@@ -67,6 +67,7 @@
 #include <poll.h>
 #include <time.h>
 #include <cap-ng.h>
+#include <syslog.h>
 
 #include <amxc/amxc_macros.h>
 #include <amxc/amxc.h>
@@ -189,18 +190,21 @@ static void amxp_subproc_exec_child(amxp_subproc_t* const subproc,
     prctl(PR_SET_PDEATHSIG, SIGKILL);
 
     fd_null = open("/dev/null", O_RDWR);
+
     for(int i = 0; i < AMXP_SUB_PROC_NR_PIPES; i++) {
         if(subproc->fd[i][AMXP_SUBPROC_FD_CHILD] >= 0) {
             int flags;
             if(i != subproc->fd[i][AMXP_SUBPROC_FD_CHILD]) {
-                close(i);
                 dup2(subproc->fd[i][AMXP_SUBPROC_FD_CHILD], i);
             }
             flags = fcntl(i, F_GETFL);
-            flags &= !O_NONBLOCK;
-            fcntl(i, F_SETFL, flags);
+            if(fcntl(i, F_SETFL, flags & ~O_NONBLOCK) != 0) {
+                syslog(LOG_ERR, "Failed to set flags to fd before execvp");
+            }
         } else {
-            dup2(fd_null, i);
+            if(fd_null >= 0) {
+                dup2(fd_null, i);
+            }
         }
     }
 
