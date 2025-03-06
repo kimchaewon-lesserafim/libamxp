@@ -245,16 +245,16 @@ static int amxp_recalculate_timeout(struct timespec* start, int timeout_msec) {
     int remaining_timeout = 0;
 
     int msec_passed;
-    time_t sec_to_msec;
-    long nsec_to_msec;
+    int sec_to_msec;
+    int nsec_to_msec;
 
     err = clock_gettime(CLOCK_REALTIME, &stop);
     when_failed(err, exit);
 
-    sec_to_msec = (( stop.tv_sec - start->tv_sec ) * ((time_t) 1000));
-    nsec_to_msec = (( stop.tv_nsec - start->tv_nsec) / ((long) 1000000));
+    sec_to_msec = (( stop.tv_sec - start->tv_sec ) * ((int) 1000));
+    nsec_to_msec = (( stop.tv_nsec - start->tv_nsec) / ((int) 1000000));
 
-    msec_passed = (int) sec_to_msec + (int) nsec_to_msec;
+    msec_passed = sec_to_msec + nsec_to_msec;
     remaining_timeout = timeout_msec - msec_passed;
 
     if(remaining_timeout < 0) {
