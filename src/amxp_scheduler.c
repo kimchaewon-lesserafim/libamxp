@@ -280,7 +280,7 @@ static amxp_scheduler_item_t* amxp_scheduler_create_or_fetch(amxp_scheduler_t* s
     hit = amxc_htable_get(&scheduler->items, id);
     if(hit != NULL) {
         item = amxc_container_of(hit, amxp_scheduler_item_t, hit);
-        enabled = item != NULL? item->enabled:true;
+        enabled = item->enabled;
     } else {
         item = (amxp_scheduler_item_t*) calloc(1, sizeof(amxp_scheduler_item_t));
     }
