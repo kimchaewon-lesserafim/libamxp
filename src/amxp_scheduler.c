@@ -82,7 +82,7 @@ static int amxp_scheduler_compare_items(amxc_llist_it_t* it1, amxc_llist_it_t* i
 static void amxp_scheduler_reset_timer(amxp_scheduler_t* scheduler) {
     amxc_llist_it_t* it = NULL;
     amxp_scheduler_item_t* item = NULL;
-    uint64_t next = 0;
+    int64_t next = 0;
 
     amxc_llist_sort(&scheduler->ordered_items, amxp_scheduler_compare_items);
     it = amxc_llist_get_first(&scheduler->ordered_items);
@@ -95,9 +95,10 @@ static void amxp_scheduler_reset_timer(amxp_scheduler_t* scheduler) {
     next = amxp_cron_time_until_next(&item->cron, scheduler->use_local_time);
 
     if(scheduler->sigmngr.enabled) {
-        amxp_timer_start(scheduler->timer, next * 1000);
+        if((next >= 0) && (next <= (INT64_MAX / 1000))) { // protect for overflow
+            amxp_timer_start(scheduler->timer, next * 1000);
+        }
     }
-
 exit:
     return;
 }
