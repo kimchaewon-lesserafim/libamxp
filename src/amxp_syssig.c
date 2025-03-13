@@ -119,6 +119,7 @@ int amxp_syssig_read(void) {
     int len = sizeof(amxp_siginfo_t);
     amxp_signal_t* signal = NULL;
 
+    memset(&si, 0, sizeof(struct signalfd_siginfo));
     amxc_var_init(&sig_var);
 
     res = read(sig_fd, &si, len);
@@ -126,9 +127,14 @@ int amxp_syssig_read(void) {
 
     amxc_var_set(amxp_siginfo_t, &sig_var, &si);
 
-    signal = amxp_sigmngr_find_signal(NULL, strsignal(si.ssi_signo));
-    when_null(signal, exit);
-    amxp_signal_trigger(signal, &sig_var);
+    // coverity: underflow: The cast of si.ssi_signo to a signed type could result in a negative number.
+    // ssi_signo = unsigned integer
+    if(si.ssi_signo < INT32_MAX) {
+        // strsignal takes signed integer
+        signal = amxp_sigmngr_find_signal(NULL, strsignal(si.ssi_signo));
+        when_null(signal, exit);
+        amxp_signal_trigger(signal, &sig_var);
+    }
 
     retval = 0;
 
