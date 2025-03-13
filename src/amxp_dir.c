@@ -196,12 +196,12 @@ int amxp_dir_owned_make(const char* path, const mode_t mode, uid_t uid, gid_t gi
         current = strchr(current + 1, '/');
     }
 
-    if(stat(dir, &sb) != 0) {
-        retval = mkdir(dir, mode);
-        when_failed(retval, exit);
-        if((uid != 0) || (gid != 0)) {
-            retval = chown(dir, uid, gid);
-        }
+    when_true(stat(dir, &sb) == 0, exit);
+
+    retval = mkdir(dir, mode);
+    when_failed(retval, exit);
+    if((uid != 0) || (gid != 0)) {
+        retval = chown(dir, uid, gid);
     }
 
 exit:
