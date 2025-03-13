@@ -75,10 +75,17 @@ typedef struct _var_collector {
     amxc_llist_it_t it;
 } var_collector_t;
 
-static void var_collector_it_free(amxc_llist_it_t* it) {
-    var_collector_t* c = amxc_container_of(it, var_collector_t, it);
+static void var_collector_free(var_collector_t** collector) {
+    var_collector_t* c = *collector;
+    amxc_llist_it_take(&c->it);
     amxc_string_delete(&c->path);
     free(c);
+    *collector = NULL;
+}
+
+static void var_collector_it_free(amxc_llist_it_t* it) {
+    var_collector_t* c = amxc_container_of(it, var_collector_t, it);
+    var_collector_free(&c);
 }
 
 static var_collector_t* var_collector_new(const char* path,
@@ -105,10 +112,11 @@ static void var_path_add(amxc_string_t* path, const char* name, uint32_t index) 
     }
 }
 
-static void var_update_entry(var_collector_t* c, const char* token) {
+static void var_update_entry(var_collector_t** collector, const char* token) {
     int index = 0;
     bool isindex = false;
     char* endptr = NULL;
+    var_collector_t* c = *collector;
     amxc_var_t* temp = NULL;
 
     index = strtol(token, &endptr, 0);
@@ -125,8 +133,7 @@ static void var_update_entry(var_collector_t* c, const char* token) {
         c->var = temp;
         var_path_add(c->path, isindex ? NULL : token, index);
     } else {
-        amxc_llist_it_take(&c->it);
-        var_collector_it_free(&c->it);
+        var_collector_free(collector);
     }
 }
 
@@ -150,11 +157,11 @@ static void var_add_filtered_entry(amxc_var_t* item,
     }
 }
 
-static void var_update_filtered_list(var_collector_t* current,
+static void var_update_filtered_list(var_collector_t** current,
                                      amxc_llist_t* new_entries,
                                      const char* token) {
-    const amxc_llist_t* items = amxc_var_constcast(amxc_llist_t, current->var);
-    const char* base = amxc_string_get(current->path, 0);
+    const amxc_llist_t* items = amxc_var_constcast(amxc_llist_t, (*current)->var);
+    const char* base = amxc_string_get((*current)->path, 0);
     uint32_t index = 0;
     amxp_expr_t expr;
 
@@ -170,16 +177,15 @@ static void var_update_filtered_list(var_collector_t* current,
     }
 
     if(token[0] == '*') {
-        var_path_add(current->path, NULL, 0);
-        current->var = amxc_var_get_index(current->var, 0, AMXC_VAR_FLAG_DEFAULT);
+        var_path_add((*current)->path, NULL, 0);
+        (*current)->var = amxc_var_get_index((*current)->var, 0, AMXC_VAR_FLAG_DEFAULT);
     } else {
-        amxc_var_t* item = amxc_var_get_index(current->var, 0, AMXC_VAR_FLAG_DEFAULT);
+        amxc_var_t* item = amxc_var_get_index((*current)->var, 0, AMXC_VAR_FLAG_DEFAULT);
         if(!amxp_expr_eval_var(&expr, item, NULL)) {
-            amxc_llist_it_take(&current->it);
-            var_collector_it_free(&current->it);
+            var_collector_free(current);
         } else {
-            var_path_add(current->path, NULL, 0);
-            current->var = item;
+            var_path_add((*current)->path, NULL, 0);
+            (*current)->var = item;
         }
     }
 
@@ -188,12 +194,12 @@ static void var_update_filtered_list(var_collector_t* current,
     }
 }
 
-static void var_update_filtered_table(var_collector_t* current,
+static void var_update_filtered_table(var_collector_t** current,
                                       amxc_llist_t* new_entries,
                                       const char* token) {
-    const amxc_htable_t* items = amxc_var_constcast(amxc_htable_t, current->var);
+    const amxc_htable_t* items = amxc_var_constcast(amxc_htable_t, (*current)->var);
     const char* first = NULL;
-    const char* base = amxc_string_get(current->path, 0);
+    const char* base = amxc_string_get((*current)->path, 0);
     amxp_expr_t expr;
 
     if(token[0] == '[') {
@@ -211,16 +217,15 @@ static void var_update_filtered_table(var_collector_t* current,
     }
 
     if(token[0] == '*') {
-        var_path_add(current->path, first, 0);
-        current->var = amxc_var_get_key(current->var, first, AMXC_VAR_FLAG_DEFAULT);
+        var_path_add((*current)->path, first, 0);
+        (*current)->var = amxc_var_get_key((*current)->var, first, AMXC_VAR_FLAG_DEFAULT);
     } else {
-        amxc_var_t* item = amxc_var_get_key(current->var, first, AMXC_VAR_FLAG_DEFAULT);
+        amxc_var_t* item = amxc_var_get_key((*current)->var, first, AMXC_VAR_FLAG_DEFAULT);
         if(!amxp_expr_eval_var(&expr, item, NULL)) {
-            amxc_llist_it_take(&current->it);
-            var_collector_it_free(&current->it);
+            var_collector_free(current);
         } else {
-            var_path_add(current->path, first, 0);
-            current->var = item;
+            var_path_add((*current)->path, first, 0);
+            (*current)->var = item;
         }
     }
 
@@ -229,18 +234,17 @@ static void var_update_filtered_table(var_collector_t* current,
     }
 }
 
-static void var_update_filtered(var_collector_t* current,
+static void var_update_filtered(var_collector_t** current,
                                 amxc_llist_t* new_entries,
                                 const char* token) {
 
-    if((amxc_var_type_of(current->var) != AMXC_VAR_ID_HTABLE) &&
-       ( amxc_var_type_of(current->var) != AMXC_VAR_ID_LIST)) {
-        amxc_llist_it_take(&current->it);
-        var_collector_it_free(&current->it);
+    if((amxc_var_type_of((*current)->var) != AMXC_VAR_ID_HTABLE) &&
+       ( amxc_var_type_of((*current)->var) != AMXC_VAR_ID_LIST)) {
+        var_collector_free(current);
         goto exit;
     }
 
-    if(amxc_var_type_of(current->var) == AMXC_VAR_ID_LIST) {
+    if(amxc_var_type_of((*current)->var) == AMXC_VAR_ID_LIST) {
         var_update_filtered_list(current, new_entries, token);
     } else {
         var_update_filtered_table(current, new_entries, token);
@@ -266,9 +270,9 @@ static void var_update_collection(amxc_llist_t* vars, amxc_string_t* part) {
         var_collector_t* c = amxc_container_of(it1, var_collector_t, it);
 
         if((token[0] == '*') || (token[0] == '[')) {
-            var_update_filtered(c, &new_entries, token);
+            var_update_filtered(&c, &new_entries, token);
         } else {
-            var_update_entry(c, token + offset);
+            var_update_entry(&c, token + offset);
         }
 
         c = NULL;
