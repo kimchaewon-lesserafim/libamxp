@@ -346,6 +346,11 @@ static void amxp_sigmngr_trigger_regexp(amxp_signal_mngr_t* sig_mngr,
     sig_mngr->triggered = false;
 }
 
+static void amxp_signal_remove_sigmngr(UNUSED const amxc_var_t* const data, void* const priv) {
+    amxp_signal_mngr_t* sig_mngr = (amxp_signal_mngr_t*) priv;
+    amxp_sigmngr_delete(&sig_mngr);
+}
+
 static void amxp_signal_garbage_collect(amxp_signal_t* signal) {
     when_null(signal, exit);
 
@@ -368,7 +373,8 @@ static void amxp_sigmngr_garbage_collect(amxp_signal_mngr_t* sig_mngr) {
     when_null(sig_mngr, exit);
 
     if(sig_mngr->deleted && (sig_mngr != &amxp_sigmngr)) {
-        amxp_sigmngr_delete(&sig_mngr);
+        amxp_sigmngr_remove_deferred_call(NULL, amxp_signal_remove_sigmngr, sig_mngr);
+        amxp_sigmngr_deferred_call(NULL, amxp_signal_remove_sigmngr, NULL, sig_mngr);
     } else {
         sig_mngr->deleted = false;
         amxc_htable_for_each(hit, &sig_mngr->signals) {
