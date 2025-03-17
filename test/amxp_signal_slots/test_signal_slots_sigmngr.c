@@ -187,6 +187,11 @@ static void handle_events(void) {
     printf("\n");
 }
 
+int test_delete_sigmngr_teardown(UNUSED void** state) {
+    handle_events();
+    return 0;
+}
+
 void test_sigmngr_new_delete(UNUSED void** state) {
     amxp_signal_mngr_t* local_sigmngr = NULL;
     const amxc_htable_t* lsigs = NULL;

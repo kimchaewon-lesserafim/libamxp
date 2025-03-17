@@ -61,10 +61,10 @@
 
 int main(void) {
     const struct CMUnitTest tests[] = {
-        cmocka_unit_test(test_signal_recursive_delete_global_sigmngr),
-        cmocka_unit_test(test_signal_recursive_delete_sigmngr),
-        cmocka_unit_test(test_signal_recursive_delete_signal),
-        cmocka_unit_test(test_signal_slot_disconnect),
+        cmocka_unit_test_teardown(test_signal_recursive_delete_global_sigmngr, test_signal_recursive_teardown),
+        cmocka_unit_test_teardown(test_signal_recursive_delete_sigmngr, test_signal_recursive_teardown),
+        cmocka_unit_test_teardown(test_signal_recursive_delete_signal, test_signal_recursive_teardown),
+        cmocka_unit_test_teardown(test_signal_slot_disconnect, test_signal_recursive_teardown),
     };
     return cmocka_run_group_tests_name("amxp-signal-slots", tests, NULL, NULL);
 }
