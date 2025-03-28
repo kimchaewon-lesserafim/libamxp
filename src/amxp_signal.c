@@ -1038,8 +1038,8 @@ int amxp_signal_emit_take(const amxp_signal_t* const signal,
         retval = amxp_signal_emit_impl(signal, NULL, *data, true);
         if(retval != 0) {
             amxc_var_delete(data);
-            *data = NULL;
         }
+        *data = NULL;
     } else {
         retval = amxp_signal_emit_impl(signal, NULL, NULL, true);
     }
