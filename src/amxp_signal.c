@@ -1033,13 +1033,13 @@ int amxp_signal_emit_move(const amxp_signal_t* const signal,
 int amxp_signal_emit_take(const amxp_signal_t* const signal,
                           amxc_var_t** const data) {
     int retval = 0;
-    amxc_var_take_it(*data);
     if(data != NULL) {
+        amxc_var_take_it(*data);
         retval = amxp_signal_emit_impl(signal, NULL, *data, true);
         if(retval != 0) {
             amxc_var_delete(data);
+            *data = NULL;
         }
-        *data = NULL;
     } else {
         retval = amxp_signal_emit_impl(signal, NULL, NULL, true);
     }
