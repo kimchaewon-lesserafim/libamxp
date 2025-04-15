@@ -232,13 +232,13 @@ int amxp_proci_findf(amxc_llist_t* result, const char* filter, ...) {
         when_failed(amxp_expr_init(&expr, amxc_string_get(&expression, 0)), exit);
     }
 
-
     retval = amxp_proci_scan_proc(result, filter == NULL ? NULL : &expr);
 
-exit:
     if(filter != NULL) {
         amxp_expr_clean(&expr);
     }
+
+exit:
     amxc_string_clean(&expression);
     return retval;
 }
