@@ -55,6 +55,8 @@
 #ifndef __TEST_SIGNAL_SLOTS_SIGMNGR_H__
 #define __TEST_SIGNAL_SLOTS_SIGMNGR_H__
 
+int test_delete_sigmngr_teardown(void** state);
+
 void test_sigmngr_new_delete(void** state);
 void test_sigmngr_delete_pending_sigs(void** state);
 void test_sigmngr_trigger(void** state);

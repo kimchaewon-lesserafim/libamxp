@@ -109,6 +109,12 @@ static void test_slot2(UNUSED const char* const sig_name,
     printf("Test slot 2\n");
 }
 
+int test_signal_recursive_teardown(UNUSED void** state) {
+    while(amxp_signal_read() == 0) {
+    }
+    return 0;
+}
+
 void test_signal_recursive_delete_global_sigmngr(UNUSED void** state) {
     assert_int_equal(amxp_signal_new(NULL, &sig1, "test:signal1"), 0);
     assert_int_equal(amxp_signal_new(NULL, &sig2, "test:signal2"), 0);

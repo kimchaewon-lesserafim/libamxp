@@ -55,6 +55,8 @@
 #ifndef __TEST_SIGNAL_SLOTS_RECURSIVE_H__
 #define __TEST_SIGNAL_SLOTS_RECURSIVE_H__
 
+int test_signal_recursive_teardown(void** state);
+
 void test_signal_recursive_delete_global_sigmngr(void** state);
 void test_signal_recursive_delete_sigmngr(void** state);
 void test_signal_recursive_delete_signal(void** state);
