@@ -330,17 +330,19 @@ amxc_var_t* amxp_expr_fetch_field_var(UNUSED amxp_expr_t* expr,
                                       void* priv) {
     amxc_var_t* data = (amxc_var_t*) priv;
     amxc_var_t* field = NULL;
+    when_null(path, exit);
 
     if(strchr(path, '.') == NULL) {
         field = amxc_var_get_key(data, path, AMXC_VAR_FLAG_DEFAULT);
     } else {
-        if(path && (path[0] == '.')) {
+        if((path[0] == '.')) {
             field = amxc_var_get_path(data, path + 1, AMXC_VAR_FLAG_DEFAULT);
         } else {
             field = amxc_var_get_path(data, path, AMXC_VAR_FLAG_DEFAULT);
         }
     }
 
+exit:
     return field;
 }
 
