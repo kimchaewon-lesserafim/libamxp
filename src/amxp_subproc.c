@@ -161,8 +161,8 @@ static void amxp_subproc_set_capabilities(const char* file) {
             amxc_string_t* path_string = amxc_container_of(path, amxc_string_t, it);
             amxc_string_append(path_string, "/", 1);
             amxc_string_append(path_string, file, strlen(file));
-            if(access(amxc_string_get(path_string, 0), F_OK) == 0) {
-                fd = open(amxc_string_get(path_string, 0), O_RDWR);
+            fd = open(amxc_string_get(path_string, 0), O_RDWR);
+            if(fd != -1) {
                 break;
             }
         }
