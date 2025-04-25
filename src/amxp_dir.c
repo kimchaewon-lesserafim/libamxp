@@ -61,6 +61,7 @@
 #include <dirent.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <errno.h>
 
 #include <amxc/amxc_macros.h>
 #include <amxc/amxc.h>
@@ -180,14 +181,14 @@ int amxp_dir_owned_make(const char* path, const mode_t mode, uid_t uid, gid_t gi
             continue;
         }
 
-        if(stat(dir, &sb) == 0) {
+        retval = mkdir(dir, mode);
+        if((retval != 0) && (errno == EEXIST)) {
             *current = '/';
             current = strchr(current + 1, '/');
             continue;
         }
-
-        retval = mkdir(dir, mode);
         when_failed(retval, exit);
+
         if((uid != 0) || (gid != 0)) {
             retval = chown(dir, uid, gid);
             when_failed(retval, exit);
@@ -196,9 +197,9 @@ int amxp_dir_owned_make(const char* path, const mode_t mode, uid_t uid, gid_t gi
         current = strchr(current + 1, '/');
     }
 
-    when_true(stat(dir, &sb) == 0, exit);
-
     retval = mkdir(dir, mode);
+    when_true_status(retval != 0 && errno == EEXIST, exit, retval = 0);
+
     when_failed(retval, exit);
     if((uid != 0) || (gid != 0)) {
         retval = chown(dir, uid, gid);
