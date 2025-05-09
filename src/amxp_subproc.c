@@ -384,6 +384,7 @@ int amxp_subproc_vstart(amxp_subproc_t* const subproc,
         retval = 0;
         goto exit;
     } else if(pid == -1) {
+        sigprocmask(SIG_SETMASK, &original_mask, NULL);
         goto exit;
     }
 
