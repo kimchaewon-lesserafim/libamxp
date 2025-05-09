@@ -1,3 +1,9 @@
+libamxp (2.9.6) unstable; urgency=medium
+
+  * Fail in amxp_subproc_vstart may lead to blocked signals
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 09 May 2025 13:29:35 +0000
+
 libamxp (2.9.5) unstable; urgency=medium
 
 

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.9.6 - 2025-05-09(13:29:35 +0000)
+
+### Other
+
+- Fail in amxp_subproc_vstart may lead to blocked signals
+
 ## Release v2.9.5 - 2025-04-25(13:10:32 +0000)
 
 ## Release v2.9.4 - 2025-04-25(12:48:01 +0000)
