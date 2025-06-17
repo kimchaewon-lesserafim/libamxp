@@ -92,7 +92,7 @@ int __wrap_capng_update(UNUSED capng_act_t action, UNUSED capng_type_t type, UNU
 }
 
 int __wrap_capng_apply_caps_fd(UNUSED int fd) {
-    fprintf(stderr, "capng_apply");
+    fprintf(stderr, "capng_apply_caps_fd");
     return 0;
 }
 
@@ -209,7 +209,7 @@ void test_subproc_vstart(UNUSED void** state) {
     assert_int_equal(amxp_subproc_vstart(subproc, cmd), -1);
 
     while(amxp_syssig_read() == -1) {
-        printf("Waiting for sigchld");
+        printf("Waiting for sigchld\n");
         sleep(1);
     }
 
@@ -244,7 +244,7 @@ void test_subproc_astart(UNUSED void** state) {
     assert_int_equal(amxp_subproc_astart(subproc, &cmd), -1);
 
     while(amxp_syssig_read() == -1) {
-        printf("Waiting for sigchld");
+        printf("Waiting for sigchld\n");
         sleep(1);
     }
 
@@ -487,6 +487,10 @@ void test_subproc_set_capabilities(UNUSED void** state) {
     char buffer[1024] = "";
     int fd = -1;
     int step = 0;
+    int read_size[4] = { sizeof("geteuid") - 1,
+        sizeof("capng_get_caps_process") - 1,
+        sizeof("capng_apply") - 1,
+        1023};
 
     assert_int_equal(amxp_subproc_new(&subproc), 0);
     assert_ptr_not_equal(subproc, NULL);
@@ -502,7 +506,9 @@ void test_subproc_set_capabilities(UNUSED void** state) {
     assert_true(amxp_subproc_is_running(subproc));
 
     while(amxp_syssig_read() == -1) {
-        while(read(fd, buffer, 1023) > 0) {
+        while(read(fd, buffer, read_size[step]) > 0 && step < 3) {
+            printf("Step = %d - Buffer = [%s]\n", step, buffer);
+            fflush(stdout);
             switch(step) {
             case 0:
                 assert_string_equal(buffer, "geteuid");
