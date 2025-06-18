@@ -9,6 +9,7 @@ OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o))) \
 WRAP_FUNC=-Wl,--wrap=
 MOCK_WRAP= geteuid \
            capng_apply_caps_fd \
+		   capng_apply \
 		   capng_update \
 		   capng_get_caps_process \
 		   capng_have_capability

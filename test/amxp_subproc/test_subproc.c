@@ -78,6 +78,7 @@
 int __wrap_capng_get_caps_process(void);
 int __wrap_capng_update(capng_act_t action, capng_type_t type, unsigned int capability);
 int __wrap_capng_apply_caps_fd(int fd);
+int __wrap_capng_apply(UNUSED capng_select_t set);
 int __wrap_capng_have_capability(UNUSED capng_type_t which, UNUSED unsigned int capability);
 int __wrap_geteuid(void);
 
@@ -91,11 +92,16 @@ int __wrap_capng_update(UNUSED capng_act_t action, UNUSED capng_type_t type, UNU
 }
 
 int __wrap_capng_apply_caps_fd(UNUSED int fd) {
-    fprintf(stderr, "capng_apply_caps_fd");
+    fprintf(stderr, "capng_apply");
     return 0;
 }
+
+int __wrap_capng_apply(UNUSED capng_select_t set) {
+    fprintf(stderr, "capng_apply");
+    return 0;
+}
+
 int __wrap_capng_have_capability(UNUSED capng_type_t which, UNUSED unsigned int capability) {
-    fprintf(stderr, "capng_have_capability");
     return 1;
 }
 
@@ -502,13 +508,10 @@ void test_subproc_set_capabilities(UNUSED void** state) {
                 assert_string_equal(buffer, "geteuid");
                 break;
             case 1:
-                assert_string_equal(buffer, "capng_have_capability");
-                break;
-            case 2:
                 assert_string_equal(buffer, "capng_get_caps_process");
                 break;
-            case 3:
-                assert_string_equal(buffer, "capng_apply_caps_fd");
+            case 2:
+                assert_string_equal(buffer, "capng_apply");
                 break;
             default:
                 break;
@@ -518,7 +521,7 @@ void test_subproc_set_capabilities(UNUSED void** state) {
         }
     }
 
-    assert_int_equal(step, 4);
+    assert_int_equal(step, 3);
 
     handle_events();
 
