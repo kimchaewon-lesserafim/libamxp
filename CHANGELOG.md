@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.9.7 - 2025-06-20(12:14:51 +0000)
+
+### Other
+
+- [overlayfs removal] capabilities dropped on subprocess execution
+
 ## Release v2.9.6 - 2025-05-09(13:29:35 +0000)
 
 ### Other

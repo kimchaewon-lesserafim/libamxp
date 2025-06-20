@@ -1,3 +1,9 @@
+libamxp (2.9.7) unstable; urgency=medium
+
+  * [overlayfs removal] capabilities dropped on subprocess execution
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 20 Jun 2025 12:14:51 +0000
+
 libamxp (2.9.6) unstable; urgency=medium
 
   * Fail in amxp_subproc_vstart may lead to blocked signals
