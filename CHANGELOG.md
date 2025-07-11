@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.0 - 2025-07-11(15:03:23 +0000)
+
+### Other
+
+- libamxp: Implement abstraction layer for asynchronous and synchronous operations- promises
+
 ## Release v2.9.7 - 2025-06-20(12:14:51 +0000)
 
 ### Other

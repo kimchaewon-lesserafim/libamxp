@@ -1,3 +1,9 @@
+libamxp (2.10.0) unstable; urgency=medium
+
+  * libamxp: Implement abstraction layer for asynchronous and synchronous operations- promises
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 11 Jul 2025 15:03:23 +0000
+
 libamxp (2.9.7) unstable; urgency=medium
 
   * [overlayfs removal] capabilities dropped on subprocess execution
