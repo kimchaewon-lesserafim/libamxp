@@ -270,7 +270,7 @@ int test_promise_chain_teardown(void** state) {
         // if the promise is still in pending,
         // the final must be called
         expect_function_call(chain_final);
-        expect_value(chain_final, provider_priv, NULL);
+        expect_value(chain_final, provider_priv, &number);
         // and the current step must be canceled when the chained promise is deleted
         expect_function_call(cancel_callback);
         expect_value(cancel_callback, status, AMXP_PROMISE_STATUS_CANCELED);
@@ -305,7 +305,7 @@ void test_chained_promise_deletion_calls_rejected_callback(void** state) {
 
     // the final must be called
     expect_function_call(chain_final);
-    expect_value(chain_final, provider_priv, NULL);
+    expect_value(chain_final, provider_priv, &number);
     // and it must call the cancel callback of the promise of the current step
     expect_function_call(cancel_callback);
     expect_value(cancel_callback, status, AMXP_PROMISE_STATUS_CANCELED);

@@ -390,7 +390,7 @@ exit:
     return;
 }
 
-static void amxp_promise_chain_cancel(amxp_promise_t* chained, UNUSED void* const priv) {
+static void amxp_promise_chain_cancel(amxp_promise_t* chained, void* const priv) {
     // cancel and delete the current promise
     // remove the callback functions as the current promise will be deleted anyway
     // no need to try and continue the chain,
@@ -400,7 +400,7 @@ static void amxp_promise_chain_cancel(amxp_promise_t* chained, UNUSED void* cons
         // call the final.
         // this allows the future of the chained promise to be set
         // because of cancellation, don't provide the current. it will be canceled as well.
-        chained->info.chained.final(chained, NULL, chained->future, chained->provider_priv);
+        chained->info.chained.final(chained, NULL, chained->future, priv);
     }
     // delete the current promise
     amxp_promise_delete(&chained->info.chained.current);
