@@ -267,15 +267,15 @@ int test_promise_chain_teardown(void** state) {
     amxp_promise_t* p1 = (amxp_promise_t*) (*state);
 
     if(amxp_promise_is_pending(p1)) {
-        // if the promise is still in pending,
-        // the final must be called
-        expect_function_call(chain_final);
-        expect_value(chain_final, provider_priv, &number);
-        // and the current step must be canceled when the chained promise is deleted
+        // if the promise is still in pending state
+        // the current step must be canceled when the chained promise is deleted
         expect_function_call(cancel_callback);
         expect_value(cancel_callback, status, AMXP_PROMISE_STATUS_CANCELED);
         expect_value(cancel_callback, promise, p1->info.chained.current);
         expect_value(cancel_callback, provider_priv, NULL);
+        // and the final must be called
+        expect_function_call(chain_final);
+        expect_value(chain_final, provider_priv, &number);
     }
 
     amxp_promise_delete(&p1);
@@ -303,14 +303,15 @@ void test_chained_promise_deletion_calls_rejected_callback(void** state) {
     expect_value(rejected_callback, status, AMXP_PROMISE_STATUS_CANCELED);
     expect_value(rejected_callback, promise, p1);
 
-    // the final must be called
-    expect_function_call(chain_final);
-    expect_value(chain_final, provider_priv, &number);
-    // and it must call the cancel callback of the promise of the current step
+    //it must call the cancel callback of the promise of the current step
     expect_function_call(cancel_callback);
     expect_value(cancel_callback, status, AMXP_PROMISE_STATUS_CANCELED);
     expect_value(cancel_callback, promise, p1->info.chained.current);
     expect_value(cancel_callback, provider_priv, NULL);
+
+    // the final must be called
+    expect_function_call(chain_final);
+    expect_value(chain_final, provider_priv, &number);
 
     amxp_promise_delete(&p1);
 }
@@ -781,19 +782,21 @@ void test_chained_promise_is_automatically_rejected_after_timeout_and_final_is_c
     assert_non_null(p1->reject_timer);
 
     // the promise is rejected if not settled within the given time
-    // and the rejected callback is expected to be called
+
+    // the rejected callback is expected to be called
     expect_function_call(rejected_callback);
     expect_value(rejected_callback, status, AMXP_PROMISE_STATUS_TIMEOUT);
     expect_value(rejected_callback, promise, p1);
-    // the final must be called
-    expect_function_call(chain_final);
-    expect_value(chain_final, provider_priv, NULL);
 
-    // and the current pending is canceled
+    // the current pending is canceled
     expect_function_call(cancel_callback);
     expect_value(cancel_callback, status, AMXP_PROMISE_STATUS_CANCELED);
     expect_value(cancel_callback, promise, p1->info.chained.current);
     expect_value(cancel_callback, provider_priv, NULL);
+
+    // the final must be called
+    expect_function_call(chain_final);
+    expect_value(chain_final, provider_priv, NULL);
 
     // emulate event-loop and watch SIGALRM
     read_sigalrm();
