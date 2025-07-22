@@ -396,14 +396,14 @@ static void amxp_promise_chain_cancel(amxp_promise_t* chained, void* const priv)
     // no need to try and continue the chain,
 
     amxp_promise_when(chained->info.chained.current, amxp_promise_state_settled, NULL, NULL);
+    // delete the current promise
+    amxp_promise_delete(&chained->info.chained.current);
     if(chained->info.chained.final != NULL) {
         // call the final.
         // this allows the future of the chained promise to be set
         // because of cancellation, don't provide the current. it will be canceled as well.
         chained->info.chained.final(chained, NULL, chained->future, priv);
     }
-    // delete the current promise
-    amxp_promise_delete(&chained->info.chained.current);
 
     // stop the chain
     amxc_llist_clean(&chained->watches, amxp_promise_remove_chain);
