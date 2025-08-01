@@ -71,6 +71,7 @@ extern "C"
 #include <amxp/amxp_proc_ctrl.h>
 #include <amxp/amxp_cron.h>
 #include <amxp/amxp_connection.h>
+#include <amxp/amxp_promise.h>
 
 #ifdef __cplusplus
 }

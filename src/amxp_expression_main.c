@@ -62,7 +62,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
-#include <regex.h>
 
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
@@ -81,12 +80,6 @@ typedef struct _amxp_expr_bfunc {
     amxp_expr_bool_func_t fn;
 } amxp_expr_bfunc_t;
 
-typedef struct _amxp_regexp {
-    amxc_htable_it_t hit;
-    amxc_llist_it_t lit;
-    regex_t regexp;
-} amxp_regexp_t;
-
 static amxc_htable_t value_funcs;
 static amxc_htable_t bool_funcs;
 static amxc_htable_t regexp_store;
@@ -99,12 +92,52 @@ static void amxp_regexp_clean(amxc_llist_it_t* it) {
     free(amxp_regexp);
 }
 
-static amxp_regexp_t* amxp_regexp_get(const char* regexp_str) {
+amxp_regexp_t* amxp_regexp_get(const char* regexp_str) {
     amxp_regexp_t* regexp = NULL;
     amxc_htable_it_t* it = amxc_htable_get(&regexp_store, regexp_str);
     if(it != NULL) {
         regexp = amxc_container_of(it, amxp_regexp_t, hit);
         amxc_llist_append(&regexp_store_list, &regexp->lit);
+    }
+
+    return regexp;
+}
+
+amxp_regexp_t* amxp_regexp_create(amxp_expr_t* expr, const char* regexp_str) {
+    amxp_regexp_t* regexp = NULL;
+
+    regexp = (amxp_regexp_t*) calloc(1, sizeof(amxp_regexp_t));
+    if(expr != NULL) {
+        when_null_status(regexp, exit, expr->status = amxp_expr_status_invalid_regexp);
+    } else {
+        when_null(regexp, exit);
+    }
+    if(regcomp(&regexp->regexp, regexp_str, REG_EXTENDED) != 0) {
+        if(expr != NULL) {
+            expr->status = amxp_expr_status_invalid_regexp;
+        }
+        free(regexp);
+        regexp = NULL;
+        goto exit;
+    }
+    amxc_htable_insert(&regexp_store, regexp_str, &regexp->hit);
+    amxc_llist_append(&regexp_store_list, &regexp->lit);
+
+    if(amxc_htable_size(&regexp_store) > REGEXP_STORE_SIZE) {
+        amxc_llist_it_t* it = amxc_llist_take_first(&regexp_store_list);
+        amxp_regexp_clean(it);
+    }
+
+exit:
+    return regexp;
+}
+
+amxp_regexp_t* amxp_regexp_get_or_create(amxp_expr_t* expr, const char* regexp_str) {
+    amxp_regexp_t* regexp = NULL;
+    regexp = amxp_regexp_get(regexp_str);
+
+    if(regexp == NULL) {
+        regexp = amxp_regexp_create(expr, regexp_str);
     }
 
     return regexp;
@@ -142,22 +175,6 @@ static ssize_t amxp_expr_string_reader(amxp_expr_t* expr,
     return result;
 }
 
-static bool amxp_expr_value_is_string(const amxc_var_t* value) {
-    bool retval = false;
-    switch(amxc_var_type_of(value)) {
-    case AMXC_VAR_ID_CSTRING:
-    case AMXC_VAR_ID_CSV_STRING:
-    case AMXC_VAR_ID_SSV_STRING:
-        retval = true;
-        break;
-    default:
-        retval = false;
-        break;
-    }
-
-    return retval;
-}
-
 static bool amxp_expr_match_regexp(amxp_expr_t* expr,
                                    const amxc_var_t* lvalue,
                                    const amxc_var_t* rvalue) {
@@ -181,23 +198,8 @@ static bool amxp_expr_match_regexp(amxp_expr_t* expr,
         regexp_str = regexp_str_owned;
     }
 
-    regexp = amxp_regexp_get(regexp_str);
-    if(regexp == NULL) {
-        regexp = (amxp_regexp_t*) calloc(1, sizeof(amxp_regexp_t));
-        when_null_status(regexp, exit, expr->status = amxp_expr_status_invalid_regexp);
-        if(regcomp(&regexp->regexp, regexp_str, REG_EXTENDED) != 0) {
-            expr->status = amxp_expr_status_invalid_regexp;
-            free(regexp);
-            goto exit;
-        }
-        amxc_htable_insert(&regexp_store, regexp_str, &regexp->hit);
-        amxc_llist_append(&regexp_store_list, &regexp->lit);
-
-        if(amxc_htable_size(&regexp_store) > REGEXP_STORE_SIZE) {
-            amxc_llist_it_t* it = amxc_llist_take_first(&regexp_store_list);
-            amxp_regexp_clean(it);
-        }
-    }
+    regexp = amxp_regexp_get_or_create(expr, regexp_str);
+    when_null(regexp, exit);
 
     if(regexec(&regexp->regexp, value_str, 0, NULL, 0) == 0) {
         retval = true;
@@ -334,17 +336,6 @@ static bool amxp_expr_equals_ignorecase(const amxc_var_t* lvalue,
     return retval;
 }
 
-static bool amxp_expr_is_simple_type(const amxc_var_t* value) {
-    int type = amxc_var_type_of(value);
-    return !(type == AMXC_VAR_ID_HTABLE || type == AMXC_VAR_ID_LIST);
-}
-
-static bool amxp_expr_are_simple_types(const amxc_var_t* lvalue,
-                                       const amxc_var_t* rvalue) {
-    return (amxp_expr_is_simple_type(lvalue) &&
-            amxp_expr_is_simple_type(rvalue));
-}
-
 static bool amxp_expr_in(amxp_expr_t* expr,
                          const amxc_var_t* lvalue,
                          const amxc_var_t* rvalue) {
@@ -372,11 +363,6 @@ static bool amxp_expr_in(amxp_expr_t* expr,
         amxc_var_clean(&converted);
     }
     break;
-    case AMXC_VAR_ID_BOOL:
-        if(!expr->verify) {
-            expr->status = amxp_expr_status_invalid_value;
-        }
-        break;
     default:
         expr->status = amxp_expr_status_invalid_value;
         break;
@@ -539,7 +525,7 @@ static amxp_expr_status_t amxp_expr_parse(amxp_expr_t* expr) {
     yyparse_rv = yyparse(expr->scanner);
     amxp_expr_destroy_lex(expr);
 
-    if(yyparse_rv != 0) {
+    if((yyparse_rv != 0) || (expr->status != amxp_expr_status_ok)) {
         amxp_expr_node_t* node = NULL;
         expr->status = amxp_expr_status_syntax_error;
         node = amxp_expr_node_pop(&expr->nodes);
@@ -611,10 +597,6 @@ bool amxp_expr_compare(amxp_expr_t* expr,
         break;
     }
 
-    if(expr->verify) {
-        retval = true;
-    }
-
 exit:
     return retval;
 }
@@ -628,9 +610,8 @@ amxp_expr_status_t amxp_expr_call_value_func(amxp_expr_t* expr,
 
     expr->status = amxp_expr_status_function_not_found;
     when_null(it, exit);
-    if(expr->verify) {
-        expr->status = amxp_expr_status_ok;
-    } else {
+
+    if(fn != NULL) {
         expr->status = fn->fn(expr, args, ret);
     }
 
@@ -648,11 +629,7 @@ bool amxp_expr_call_bool_func(amxp_expr_t* expr,
     expr->status = amxp_expr_status_function_not_found;
     when_null(it, exit);
     expr->status = amxp_expr_status_ok;
-    if(expr->verify) {
-        retval = true;
-    } else {
-        retval = fn->fn(expr, args);
-    }
+    retval = fn->fn(expr, args);
 
 exit:
     return retval;
@@ -664,13 +641,6 @@ amxp_expr_status_t amxp_expr_get_field(amxp_expr_t* expr,
     amxp_expr_status_t retval = amxp_expr_status_unknown_error;
     amxp_expr_get_field_t fn = expr->get_field;
 
-    //amxc_var_clean(value);
-    if(expr->verify) {
-        amxc_var_set(bool, value, true);
-        retval = amxp_expr_status_ok;
-        goto exit;
-    }
-
     if(fn != NULL) {
         retval = fn(expr, value, path, expr->priv);
     }
@@ -681,7 +651,6 @@ amxp_expr_status_t amxp_expr_get_field(amxp_expr_t* expr,
     }
     expr->status = retval;
 
-exit:
     return retval;
 }
 
@@ -689,12 +658,6 @@ amxc_var_t* amxp_expr_fetch_field(amxp_expr_t* expr,
                                   const char* path) {
     amxc_var_t* value = NULL;
     amxp_expr_fetch_field_t fn = expr->fetch_field;
-
-    //amxc_var_clean(value);
-    if(expr->verify) {
-        expr->status = amxp_expr_status_ok;
-        goto exit;
-    }
 
     if(fn != NULL) {
         value = fn(expr, path, expr->priv);
@@ -705,7 +668,6 @@ amxc_var_t* amxp_expr_fetch_field(amxp_expr_t* expr,
         amxp_expr_msg(expr, "Field not found - %s -", path);
     }
 
-exit:
     return value;
 }
 
@@ -779,7 +741,6 @@ amxp_expr_status_t amxp_expr_init(amxp_expr_t* expr,
 
     expr->expression = NULL;
     expr->status = amxp_expr_status_ok;
-    expr->verify = false;
     expr->get_field = NULL;
     expr->fetch_field = NULL;
     amxc_rbuffer_init(&expr->rbuffer, 0);
@@ -791,12 +752,6 @@ amxp_expr_status_t amxp_expr_init(amxp_expr_t* expr,
     when_null(expr->expression, exit);
 
     retval = amxp_expr_parse(expr);
-    if(retval == 0) {
-        expr->verify = true;
-        amxp_expr_node_eval(expr, amxp_expr_get_node(expr));
-        expr->verify = false;
-        retval = expr->status;
-    }
 
 exit:
     if((retval != amxp_expr_status_ok) && (expr != NULL)) {

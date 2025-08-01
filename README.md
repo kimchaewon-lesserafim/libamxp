@@ -85,6 +85,19 @@ graph TD;
 ```
 ---
 
+#### Kernel and libcap-ng support for PR_CAP_AMBIENT
+
+The preferred method to pass capabilities to a child process is through libcap-ng's `capng_apply(CAPNG_SELECT_AMBIENT)`. However, this depends on kernel `prctl(PR_CAP_AMBIENT)` support and it is available only on libcap-ng-0.8 or greater.
+
+`amxp_subproc_vstart` function will use the following methods before calling `execve` syscall:
+- if both kernel and libcap-ng supports ambient capabilities, they will be configured `capng_apply(CAPNG_SELECT_AMBIENT)`
+- when ambient capabilities are supported only by the kernel, they will be configured through `prctl(PR_CAP_AMBIENT)`
+- otherwise capabilities will be set through `capng_apply_caps_fd(fd)`; this method requires that the binary executable passed to `execve` to be writable, in which case security extended attributes of the file will be modified accordingly
+
+The following pre-processsing macros are used in #ifdef statements to select the method:
+- `PR_CAP_AMBIENT` defined in <linux/prctl.h>
+- `CAPNG_SUPPORTS_AMBIENT` defined in <cap-ng.h>
+
 #### Build libamxp
 
 1. Clone the git repository

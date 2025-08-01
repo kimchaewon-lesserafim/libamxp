@@ -137,6 +137,36 @@ static void amxp_subproc_close_fds(void) {
     }
 }
 
+#ifdef PR_CAP_AMBIENT
+static int amxp_subproc_set_capabilities_via_ambient(void) {
+    int rc = -1;
+
+#ifdef CAPNG_SUPPORTS_AMBIENT
+    for(int cap = 0; cap <= CAP_LAST_CAP; cap++) {
+        if(capng_have_capability(CAPNG_INHERITABLE, cap)) {
+            when_failed(capng_update(CAPNG_ADD, CAPNG_AMBIENT, cap), exit);
+        }
+    }
+
+    when_failed(capng_apply(CAPNG_SELECT_AMBIENT), exit);
+#else
+    /* Clear them all */
+    when_failed(prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_CLEAR_ALL, 0, 0, 0), exit);
+
+    for(int cap = 0; cap <= CAP_LAST_CAP; cap++) {
+        if(capng_have_capability(CAPNG_INHERITABLE, cap)) {
+            when_failed(prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_RAISE, cap, 0, 0), exit);
+        }
+    }
+#endif
+
+    rc = 0;
+
+exit:
+    return rc;
+}
+#endif
+
 static void amxp_subproc_set_capabilities(const char* file) {
     amxc_string_t path_env_str;
     amxc_llist_t list_path;
@@ -148,6 +178,16 @@ static void amxp_subproc_set_capabilities(const char* file) {
 
     when_str_empty(file, exit);
     when_false(geteuid() != 0, exit);
+    when_failed(capng_get_caps_process(), exit);
+
+#ifdef PR_CAP_AMBIENT
+    /*
+     * Try the ambient method first, capng_apply_caps_fd() requires writable fds
+     * which will result in binary being copied to overlayfs partition.
+     */
+    when_true(amxp_subproc_set_capabilities_via_ambient() == 0, exit);
+#endif
+
     when_false(capng_have_capability(CAPNG_EFFECTIVE, CAP_SETFCAP) == 1, exit);
 
     if(file[0] == '/') {
@@ -169,7 +209,6 @@ static void amxp_subproc_set_capabilities(const char* file) {
     }
 
     when_true(fd < 0, exit);
-    when_failed_status(capng_get_caps_process(), exit, close(fd));
     for(int cap = 0; cap <= CAP_LAST_CAP; cap++) {
         capng_update(CAPNG_DROP, CAPNG_PERMITTED, cap);
     }
@@ -384,6 +423,7 @@ int amxp_subproc_vstart(amxp_subproc_t* const subproc,
         retval = 0;
         goto exit;
     } else if(pid == -1) {
+        sigprocmask(SIG_SETMASK, &original_mask, NULL);
         goto exit;
     }
 

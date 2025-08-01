@@ -86,5 +86,9 @@ void test_buildf_are_strings_safe(void** state);
 void test_get_string(void** state);
 void test_get_string_null(void** state);
 void test_expression_with_invalid_list_does_not_memory_leak(void** state);
+void test_node_access_functions(void** state);
+void test_node_access_function_name(void** state);
+void test_node_access_functions_null_node(void** state);
+void test_iterating_nodes(void** state);
 
 #endif // __TEST_EXPRESSION_H__
