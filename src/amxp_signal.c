@@ -165,6 +165,24 @@ static void amxp_free_queued_signals(amxc_lqueue_it_t* it) {
     amxp_signal_queue_item_delete(item);
 }
 
+static int amxp_sgmngr_sort_priority(amxc_llist_it_t* it1, amxc_llist_it_t* it2) {
+    int rv = 0;
+
+    if((it1 == NULL) && (it2 == NULL)) {
+        rv = 0;
+    } else if((it1 != NULL) && (it2 == NULL)) {
+        rv = -1;
+    } else if((it1 == NULL) && (it2 != NULL)) {
+        rv = 1;
+    } else {
+        amxp_signal_mngr_t* sigmngr1 = amxc_container_of(it1, amxp_signal_mngr_t, it);
+        amxp_signal_mngr_t* sigmngr2 = amxc_container_of(it2, amxp_signal_mngr_t, it);
+        rv = sigmngr2->priority - sigmngr1->priority;
+    }
+
+    return rv;
+}
+
 static int amxp_signal_queue(const amxp_signal_t* const signal,
                              signal_queue_item_t* item) {
     int retval = -1;
@@ -173,7 +191,13 @@ static int amxp_signal_queue(const amxp_signal_t* const signal,
     amxc_lqueue_add(&signal->mngr->signal_queue, &item->it);
 
     if(!signal->mngr->suspended) {
-        amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &signal->mngr->it);
+        // If the signal manager is not yet in the pending list,
+        // add it to the pending list and sort that list on signal manager's priority
+        // If it is already in the pending list nothing changes.
+        if(signal->mngr->it.llist != &amxp_sigctrl.pending_sigmngrs) {
+            amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &signal->mngr->it);
+            amxc_llist_sort(&amxp_sigctrl.pending_sigmngrs, amxp_sgmngr_sort_priority);
+        }
     }
 
     retval = 0;
@@ -197,7 +221,13 @@ static int amxp_deferred_queue(amxp_signal_mngr_t* sigmngr,
     amxc_lqueue_add(&sigmngr->signal_queue, &item->it);
 
     if(!sigmngr->suspended) {
-        amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &sigmngr->it);
+        // If the signal manager is not yet in the pending list,
+        // add it to the pending list and sort that list on signal manager's priority
+        // If it is already in the pending list nothing changes.
+        if(sigmngr->it.llist != &amxp_sigctrl.pending_sigmngrs) {
+            amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &sigmngr->it);
+            amxc_llist_sort(&amxp_sigctrl.pending_sigmngrs, amxp_sgmngr_sort_priority);
+        }
     }
 
     retval = 0;
@@ -230,9 +260,16 @@ static signal_queue_item_t* amxp_signal_dequeue(void) {
     when_null(it, exit);
 
     sig_mngr = amxc_llist_it_get_data(it, amxp_signal_mngr_t, it);
-    amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &sig_mngr->it);
-
     item = amxp_sigmngr_dequeue_signal(sig_mngr);
+
+    // a signal is taken from the signal managers and will be handled.
+    // the signal is now removed from the signal manager's signal list.
+    // if the signal manager has more pending signals, move it to the back of
+    // the pending list and sort the list on signal manager's priority.
+    if(sig_mngr->it.llist == &amxp_sigctrl.pending_sigmngrs) {
+        amxc_llist_append(&amxp_sigctrl.pending_sigmngrs, &sig_mngr->it);
+        amxc_llist_sort(&amxp_sigctrl.pending_sigmngrs, amxp_sgmngr_sort_priority);
+    }
 
 exit:
     return item;
@@ -509,6 +546,21 @@ int amxp_sigmngr_clean(amxp_signal_mngr_t* sig_mngr) {
 exit:
 
     return retval;
+}
+
+void amxp_sigmngr_set_priority(amxp_signal_mngr_t* sig_mngr, amxp_sigmnr_priority_t priority) {
+    when_null(sig_mngr, exit);
+    when_true(sig_mngr->priority == priority, exit);
+
+    // priority is changed, set new priority and sort the pending signal manager list
+    // if the signal manager has pending signals
+    sig_mngr->priority = priority;
+    if(sig_mngr->it.llist == &amxp_sigctrl.pending_sigmngrs) {
+        amxc_llist_sort(&amxp_sigctrl.pending_sigmngrs, amxp_sgmngr_sort_priority);
+    }
+
+exit:
+    return;
 }
 
 int amxp_sigmngr_add_signal(amxp_signal_mngr_t* const sig_mngr,
