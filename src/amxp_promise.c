@@ -610,7 +610,7 @@ static amxp_promise_t* amxp_promise_get_next(amxp_promise_t* chained, amxp_promi
     }
     next_item = amxc_container_of(next_it, amxp_promise_chain_item_t, it);
 
-    next_promise = next_item->next(chained, chained->info.chained.current, chained->future, chained->provider_priv);
+    next_promise = next_item->next(chained, current, chained->future, chained->provider_priv);
     // the next item doesn't return a promise
     // this is allowed to stop the chain
     if((next_promise == NULL) || (next_promise == chained)) {
