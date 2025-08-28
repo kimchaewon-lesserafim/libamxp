@@ -98,6 +98,17 @@ extern "C"
 /**
    @ingroup amxp_signal_mngr
    @brief
+   Signal manager priorities
+ */
+typedef enum _axmp_sigmnr_priority {
+    amxp_sigmngr_low,
+    amxp_sigmngr_medium,
+    amxp_sigmngr_high
+} amxp_sigmnr_priority_t;
+
+/**
+   @ingroup amxp_signal_mngr
+   @brief
    Structure containing the signal manager information
  */
 typedef struct _amxp_signal_mngr {
@@ -109,6 +120,7 @@ typedef struct _amxp_signal_mngr {
     bool deleted;                     /**< Signal manager is deleted while handling signals */
     bool triggered;                   /**< Signal manager is currently handling signals */
     bool suspended;                   /**< Signal manager is suspended, all events are queued but not handled until resumed  */
+    amxp_sigmnr_priority_t priority;  /**< Signal manager priority */
 } amxp_signal_mngr_t;
 
 /**
@@ -195,6 +207,19 @@ int amxp_sigmngr_init(amxp_signal_mngr_t* sig_mngr);
    0 when successful, otherwise an error code
  */
 int amxp_sigmngr_clean(amxp_signal_mngr_t* sig_mngr);
+
+/**
+   @ingroup amxp_signal_mngr
+   @brief
+   Set the priority of the signal manager.
+
+   Signals of a higher priority signal managers will be handled first.
+
+   @param sig_mngr pointer to a @ref amxp_signal_mngr_t structure
+   @param priority the new priority
+
+ */
+void amxp_sigmngr_set_priority(amxp_signal_mngr_t* sig_mngr, amxp_sigmnr_priority_t priority);
 
 /**
    @ingroup amxp_signal_mngr
